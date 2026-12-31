@@ -1,10 +1,3 @@
-.lead {
-  max-width: 36em;
-  margin: 0 0 24px;
-  font-size: 18px;
-  color: var(--soft);
-}
-
 .start {
   display: grid;
   grid-template-columns: minmax(0, 560px) auto;
@@ -21,7 +14,7 @@
 
 .home h1 {
   font-size: clamp(36px, 6.4vw, 72px);
-  margin-top: 28px;
+  margin-block: 28px;
 }
 
 .home h2 {
@@ -30,11 +23,14 @@
   line-height: 1.2;
 }
 
-.home h3,
+.steps li,
 .faq dt {
-  margin: 0 0 4px;
   font-size: 18px;
   font-weight: 600;
+}
+
+.faq dt {
+  margin: 0 0 4px;
 }
 
 .split {
@@ -44,7 +40,6 @@
   padding-block: 48px;
 }
 
-.split p,
 .faq dd {
   margin: 0;
   max-width: 44em;
@@ -60,6 +55,7 @@
 }
 
 .steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
   counter-reset: step;
 }
@@ -67,12 +63,13 @@
 .steps li {
   counter-increment: step;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
 }
 
 .steps li::before {
   content: counter(step);
-  grid-row: span 2;
   display: grid;
   place-items: center;
   width: 28px;
@@ -102,7 +99,12 @@
     padding-block: 28px;
   }
 
-  .start {
+  .start,
+  .steps {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    gap: 16px;
   }
 }

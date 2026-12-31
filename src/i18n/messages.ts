@@ -36,22 +36,11 @@ const zh = {
 
   // 首页
   heroTitle: '输入名字，马上看到 Logo',
-  heroText: (styles: number) => `${styles} 种风格，中文英文都行。挑一个，调一调，下载就能用。`,
   heroButton: '去挑 Logo',
   showcase: '用你的名字做的几个样子',
   allStyles: (styles: number) => `看全部 ${styles} 种风格`,
   stepsTitle: '三步做好',
-  steps: [
-    ['输入名字', '品牌、店铺或项目名都可以，副标题和行业选填。'],
-    [
-      '挑一个，再微调',
-      '换字体、配色、图标、字距和排列，旁边就能看到放进导航栏、浏览器标签和 App 图标里的样子。',
-    ],
-    [
-      '下载',
-      '一次拿到整套：各种底色和单色的 Logo、头像、网站图标和 App 图标；也可以只要一个 SVG 或 PNG。',
-    ],
-  ],
+  steps: ['输入名字', '挑一个，再微调', '下载'],
   faqTitle: '常见问题',
   faq: [
     [
@@ -77,7 +66,6 @@ const zh = {
   more: '再来一些',
   filterLabel: '按风格筛选',
   all: '全部',
-  favoritesNote: '收藏只保存在这台设备的浏览器里。',
   hiddenNote: (items: { name: string; why: string }[]) =>
     `有 ${items.length} 种风格暂时隐藏：${items.map((i) => `${i.name}（${i.why}）`).join('、')}。`,
   missingNote: (chars: string[]) => `字体里没有这些字符，Logo 里先去掉了：${chars.join(' ')}。`,
@@ -224,12 +212,9 @@ const zh = {
   } satisfies Record<ToastMessage, string> as Record<ToastMessage, string>,
 
   // 页脚和找不到页面
-  footer:
-    '字体均为可商用的开源字体（OFL、Apache 或 UFL 许可），图标来自 Lucide（ISC 许可）。正式使用前，请自行确认名字和图形没有与他人商标冲突。',
   notAffiliated: 'Logoly 和 Pornhub 没有任何关系。',
   source: '源代码',
   notFoundTitle: '没有这个页面',
-  notFoundText: '网址可能写错了，或者页面已经搬走。',
   backHome: '回首页',
   crashTitle: '页面出错了',
   crashText: '刷新一下通常就好。一直这样的话，请到 GitHub 告诉我们。',
@@ -254,23 +239,11 @@ const en: Messages = {
   save: 'Save',
 
   heroTitle: 'Type a name, see your logo',
-  heroText: (styles) =>
-    `${styles} styles for English and Chinese names. Pick one, adjust it, download it.`,
   heroButton: 'See logos',
   showcase: 'A few logos made with your name',
   allStyles: (styles) => `See all ${styles} styles`,
   stepsTitle: 'Three steps',
-  steps: [
-    ['Type a name', 'A brand, a shop or a project. The tagline and industry are optional.'],
-    [
-      'Pick one and adjust it',
-      'Change the font, colors, icon, spacing and layout, and see it in a navigation bar, a browser tab and as an app icon.',
-    ],
-    [
-      'Download',
-      'Get the full set: logos for any background and in one color, an avatar, website and app icons. Or take just one SVG or PNG.',
-    ],
-  ],
+  steps: ['Type a name', 'Pick one and adjust it', 'Download'],
   faqTitle: 'Questions',
   faq: [
     [
@@ -298,7 +271,6 @@ const en: Messages = {
   more: 'Show more',
   filterLabel: 'Filter by style',
   all: 'All',
-  favoritesNote: 'Saved logos are kept only in this browser on this device.',
   hiddenNote: (items) =>
     `${items.length} ${items.length === 1 ? 'style is' : 'styles are'} hidden for now: ${items
       .map((i) => `${i.name} (${i.why})`)
@@ -430,12 +402,9 @@ const en: Messages = {
     changesKept: 'Your changes stay on the wall. Press the heart to keep them.',
   },
 
-  footer:
-    'All fonts are open source and free for commercial use (OFL, Apache or UFL license). Icons come from Lucide (ISC license). Before you use a logo, check that the name and the design don’t conflict with someone else’s trademark.',
   notAffiliated: 'Logoly is not affiliated with Pornhub.',
   source: 'Source code',
   notFoundTitle: 'Page not found',
-  notFoundText: 'The address may be wrong, or the page has moved.',
   backHome: 'Go to the home page',
   crashTitle: 'Something went wrong',
   crashText: 'Refreshing usually helps. If it keeps happening, please tell us on GitHub.',

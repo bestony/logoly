@@ -97,7 +97,7 @@ export function MakePage({ view, stackedFirst, onViewChange }: Props) {
   const available = STYLES.filter(({ id }) => fits(id, brief.name, brief.sub));
   const hidden = usableName ? STYLES.filter((item) => !available.includes(item)) : [];
   const note = showingFavorites
-    ? t.favoritesNote
+    ? ''
     : [
         bad.length > 0 && t.missingNote(bad),
         hidden.length > 0 &&

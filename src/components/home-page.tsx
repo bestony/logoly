@@ -32,7 +32,6 @@ export function HomePage() {
     <main className="home">
       <section className="wrap">
         <h1>{t.heroTitle}</h1>
-        <p className="lead">{t.heroText(STYLES.length)}</p>
         <form
           className="start"
           onSubmit={(event) => {
@@ -72,11 +71,8 @@ export function HomePage() {
       <section className="wrap split">
         <h2>{t.stepsTitle}</h2>
         <ol className="steps">
-          {t.steps.map(([title, text]) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
+          {t.steps.map((step) => (
+            <li key={step}>{step}</li>
           ))}
         </ol>
       </section>

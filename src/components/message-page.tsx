@@ -7,7 +7,6 @@ export function NotFound() {
   return (
     <main className="message wrap">
       <h1>{t.notFoundTitle}</h1>
-      <p>{t.notFoundText}</p>
       <Link to="/{-$locale}" params={{ locale: localeParam(locale) }} className="main">
         {t.backHome}
       </Link>
