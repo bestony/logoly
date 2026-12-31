@@ -1,4 +1,13 @@
-import { type Drawing, fontOf, isDark, mark, onGround, render, STYLES } from '~/engine/engine.js';
+import {
+  type Drawing,
+  fontOf,
+  info,
+  isDark,
+  mark,
+  onGround,
+  render,
+  STYLES,
+} from '~/engine/engine.js';
 import type { ColorKey, FullSpec } from '~/engine/types';
 import { fontName, styleName } from '~/i18n/engine-labels';
 import type { Locale } from '~/i18n/locales';
@@ -116,12 +125,17 @@ function kitItems(spec: FullSpec): KitItem[] {
   ];
 }
 
+/** 下标是字体清单里的许可编号 */
+const FONT_LICENSES = ['SIL OFL 1.1', 'Apache 2.0', 'Ubuntu Font Licence 1.0'];
+
 function readme(spec: FullSpec, locale: Locale): PackedFile {
   const t = MESSAGES[locale];
+  const font = fontOf(spec, spec.name);
   const text = t.kitReadme({
     name: spec.name,
     style: styleName(locale, spec.style),
-    font: fontName(locale, fontOf(spec, spec.name)),
+    font: fontName(locale, font),
+    fontLicense: FONT_LICENSES[info(font).lic ?? 0],
     usesIcons: Boolean(STYLES[spec.style].icon),
     darkBackground: isDark(spec.p.bg),
     colors: colorKeys(STYLES[spec.style]).map((key: ColorKey) => [

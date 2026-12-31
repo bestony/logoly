@@ -5,7 +5,7 @@
   "outputDirectory": "dist/client",
   "headers": [
     {
-      "source": "/fonts/(.*)",
+      "source": "/fonts/(.*).woff",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     }
   ]

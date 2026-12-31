@@ -6,11 +6,18 @@ import { iconMarkup } from '~/lib/specs';
 export interface AsyncResult<T> {
   value: T | undefined;
   failed: boolean;
+  retry: () => void;
 }
 
 /** 异步画图，draw 要用 useCallback 包好。换内容时先留着旧图，新图好了再换，避免闪一下空白 */
 export function useDrawing<T>(draw: () => Promise<T>): AsyncResult<T> {
-  const [result, setResult] = useState<AsyncResult<T>>({ value: undefined, failed: false });
+  const [result, setResult] = useState<{ value: T | undefined; failed: boolean }>({
+    value: undefined,
+    failed: false,
+  });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt 变了就再画一次
   useEffect(() => {
     let stale = false;
     draw().then(
@@ -25,8 +32,8 @@ export function useDrawing<T>(draw: () => Promise<T>): AsyncResult<T> {
     return () => {
       stale = true;
     };
-  }, [draw]);
-  return result;
+  }, [draw, attempt]);
+  return { ...result, retry };
 }
 
 export const useLogo = (spec: FullSpec) =>

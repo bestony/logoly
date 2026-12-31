@@ -53,6 +53,7 @@
           },
           "correctness": {
             "noUnusedVariables": "off",
+            "useParseIntRadix": "off",
             "noUnusedFunctionParameters": "off",
             "noComponentHookFactories": "off"
           },

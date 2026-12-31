@@ -1,25 +1,16 @@
-import { type ReactNode, useCallback, useState } from 'react';
-import {
-  autoSplit,
-  CJK,
-  clean,
-  FONTS,
-  fontOf,
-  fontsFor,
-  lineSplit,
-  render,
-  STYLES,
-  twoLines,
-} from '~/engine/engine.js';
+import { useState } from 'react';
+import { autoSplit, clean, fontOf, info, lineSplit, STYLES, twoLines } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
-import type { ColorKey, FontId, FullSpec, LetterCase, Palette } from '~/engine/types';
-import { fieldName, fontName, optionName, optionValueName } from '~/i18n/engine-labels';
+import type { ColorKey, FullSpec, LetterCase, Palette } from '~/engine/types';
+import { fieldName, optionName, optionValueName } from '~/i18n/engine-labels';
 import { useI18n } from '~/i18n/use-i18n';
 import { colorKeys, palettesFor } from '~/lib/palettes';
 import { ALL_ICONS } from '~/lib/specs';
 import { DEFAULT_NAME } from '~/stores/generator';
-import { IconGlyph, Markup, useDrawing } from '../logo-svg';
+import { IconGlyph } from '../logo-svg';
 import { TextInput } from '../text-input';
+import { Choices, Section } from './fields';
+import { FontPicker } from './font-picker';
 import type { ChangeDraft } from './use-draft';
 
 interface Props {
@@ -37,7 +28,6 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
   const name = clean(spec.name).t || DEFAULT_NAME;
   const length = [...name].length;
   const font = fontOf(spec, name);
-  const fonts = fontsFor(style.id, name);
   const two = twoLines(spec, name);
   const drawsIcon = style.icon && !(style.id === 'ring' && spec.o.mid !== 'icon');
   const badge = style.id === 'badge' || style.id === 'combo';
@@ -76,27 +66,7 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
 
-      {fonts.length > 1 && (
-        <Section label={t.font}>
-          <div className="fonts">
-            {fonts.map((id) => (
-              <FontButton
-                key={id}
-                id={id}
-                name={name}
-                pressed={id === font}
-                onPress={() =>
-                  change(`font${id}`, () => ({
-                    [CJK.test(name) ? 'fc' : 'fl']: id,
-                    track: undefined,
-                    cs: undefined,
-                  }))
-                }
-              />
-            ))}
-          </div>
-        </Section>
-      )}
+      <FontPicker spec={spec} name={name} change={change} />
 
       <Section label={t.palette}>
         <Colors spec={spec} change={change} />
@@ -156,7 +126,7 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
       {/[A-Za-z]/.test(name) && !style.noText && (
         <Section label={t.letterCase}>
           <Choices
-            value={spec.cs || style.cs || FONTS[font].cs}
+            value={spec.cs || style.cs || info(font).cs}
             items={Object.entries(t.cases)}
             onChange={(value) => change(`cs${value}`, () => ({ cs: value as LetterCase }))}
           />
@@ -170,7 +140,7 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
             min={-0.1}
             max={0.5}
             step={0.01}
-            value={spec.track ?? FONTS[font].track}
+            value={spec.track ?? info(font).track}
             aria-label={t.tracking}
             onChange={(event) => {
               const track = Number(event.target.value);
@@ -190,65 +160,6 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
     </>
-  );
-}
-
-function Section({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section>
-      <span className="label">{label}</span>
-      {children}
-    </section>
-  );
-}
-
-interface ChoicesProps {
-  value: string;
-  items: [value: string, label: string][];
-  onChange: (value: string) => void;
-}
-
-function Choices({ value, items, onChange }: ChoicesProps) {
-  return (
-    <div className="choices">
-      {items.map(([item, label]) => (
-        <button
-          key={item}
-          type="button"
-          aria-pressed={item === value}
-          onClick={() => onChange(item)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-interface FontButtonProps {
-  id: FontId;
-  name: string;
-  pressed: boolean;
-  onPress: () => void;
-}
-
-/** 直接用这款字体写出名字 */
-function FontButton({ id, name, pressed, onPress }: FontButtonProps) {
-  const { locale } = useI18n();
-  const label = fontName(locale, id);
-  const draw = useCallback(
-    () =>
-      render(
-        { style: 'word', fl: id, fc: id, p: { fg: 'currentColor', bg: '#ffffff' }, o: { ln: '1' } },
-        name,
-      ),
-    [id, name],
-  );
-  const { value, failed } = useDrawing(draw);
-  return (
-    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={onPress}>
-      {failed ? label : <Markup svg={value?.svg} />}
-    </button>
   );
 }
 

@@ -5,6 +5,21 @@ export interface FontDef {
   track: number;
   cs: LetterCase;
   group: string;
+  /** 许可：0 或没有是 OFL，1 是 Apache 2.0，2 是 UFL */
+  lic?: number;
+}
+
+/** Google Fonts 里的一款英文字体 */
+export interface GoogleFamily {
+  /** 字体名 */
+  n: string;
+  /** 分类，GF.cats 的下标 */
+  c: number;
+  /** 默认字重和全部字重 */
+  w: number;
+  ws: number[];
+  /** 斜体的默认字重和全部字重 */
+  it?: { w: number; ws: number[] };
 }
 
 export interface Drawing {
@@ -32,6 +47,24 @@ type Drawable = Pick<Spec, 'style' | 'fl' | 'fc' | 'o'> &
   Partial<Omit<Spec, 'p'>> & { p: Partial<Palette> };
 
 export const FONTS: Record<FontId, FontDef>;
+/** Google Fonts 全库，library() 下载清单以后才有内容 */
+export const GF: { list: GoogleFamily[]; cats: string[] };
+export function library(): Promise<unknown>;
+/** 全库里适合这种风格和名字的字体。c 是分类，中文字体是 -1 */
+export function libraryFor(
+  style: string,
+  name: string,
+  italic?: boolean,
+): { id: FontId; name: string; c: number }[];
+/** 内置或全库的字体信息，不认识的给一份默认值 */
+export function info(id: FontId): FontDef;
+/** 字体 id 对应的 Google 字体，内置的几款也认得 */
+export function familyOf(id: FontId): GoogleFamily | undefined;
+export function weightOf(id: FontId): number;
+export function weightId(family: GoogleFamily, weight: number, italic?: boolean): FontId;
+export function ital(id: FontId): boolean;
+/** 换成同一款字体的斜体或正体，字重取最接近的 */
+export function slant(id: FontId, italic: boolean): FontId;
 export const STYLES: StyleDef[] & Record<string, StyleDef>;
 export const CJK: RegExp;
 /** 字体下载进度，on 在每次变化时调用 */

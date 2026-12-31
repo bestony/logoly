@@ -1,4 +1,6 @@
 import { CHARS } from './chars.js';
+import { withoutLigatures } from './font-file.js';
+import { CHINESE_CHUNK, LATIN_CHUNK } from './google-fonts-layout.js';
 
 // Logo 引擎：输入名字和参数，输出纯 SVG 路径（不依赖字体文件）
 const FONTS = {};
@@ -37,6 +39,39 @@ addF('noto-sans-sc-500|思源黑体 中|0', 'part');
 addF('noto-sans-sc-300|思源黑体 细|0', 'part');
 addF('fusion-pixel|缝合像素|0', 'cjkpixel');
 const grp = (...g) => Object.keys(FONTS).filter((k) => g.includes(FONTS[k].group));
+// Google Fonts 全库：id 是 gf:字体名:字重（英文，斜体在字重后加 i）或 gc:字体名（中文）；清单 fonts/google/index.json 用到时才取
+const GF = {
+  fams: new Map(),
+  slug: new Map(),
+  cjk: new Map(),
+  list: [],
+  cats: ['sans', 'serif', 'display', 'hand', 'mono'],
+};
+const isG = (id) => typeof id === 'string' && /^g[fc]:/.test(id);
+const ital = (id) => typeof id === 'string' && /^gf:.*i$/.test(id);
+const slugOf = (n) => n.toLowerCase().replace(/ /g, '-');
+const GTRACK = [-0.03, -0.01, -0.01, 0, -0.04],
+  NOTE = { track: -0.02, cs: 'as' };
+// 字体信息；清单没到之前也能从 id 里读出名字
+const info = (id) => {
+  if (FONTS[id]) return FONTS[id];
+  if (!isG(id)) return FONTS['outfit-700'];
+  const [k, n, w] = id.split(':'),
+    f = k === 'gf' ? GF.fams.get(n) : GF.cjk.get(n);
+  if (!f) return { name: n, weight: parseInt(w) || 400, ...NOTE };
+  return (FONTS[id] =
+    k === 'gf'
+      ? {
+          name: n,
+          weight: parseInt(w),
+          track: GTRACK[f.c],
+          cs: 'as',
+          group: 'gf',
+          lack: ital(id) ? f.it?.lack : f.lack,
+          lic: f.lic,
+        }
+      : { name: n, weight: 400, track: 0, cs: 'as', group: 'gc' });
+};
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff]/;
 
 // 繁体、生僻字和假名放在扩展字体里，按需加载；中文字体里混排的英文，必要时换成配对的英文字体
@@ -55,6 +90,13 @@ const LAT = new Set(CHARS.LAT),
   BASE = new Set(CHARS.BASE),
   PXNO = new Set(CHARS.PXNO),
   EXT = new Map(CHARS.EXT.flatMap((t, i) => [...t].map((ch) => [ch, i + 1])));
+const ORDER = new Map([...CHARS.BASE, ...CHARS.EXT.join('')].map((ch, i) => [ch, i])),
+  CHUNK = CHINESE_CHUNK;
+const covers = (id, ch) => {
+  const f = GF.cjk.get(id.slice(3)),
+    i = ORDER.get(ch);
+  return !f || i === undefined || !!(f.cov[i >> 3] & (1 << (i & 7)));
+};
 const LOWLAT = /^[ -~·]$/; // 中文字体自带的英文字符
 // 去掉没有字形的字符（表情、韩文等）；bad 是去掉的，ext 是要用扩展字体的
 const cleaned = new Map();
@@ -108,24 +150,76 @@ async function bytes(r) {
   }
   return u.buffer;
 }
+const grab = (url) =>
+  (stat.todo++, tick(), fetch(url))
+    .then((r) => {
+      if (!r.ok) throw Error('加载失败：' + url);
+      return bytes(r);
+    })
+    .finally(() => {
+      stat.done++;
+      if (stat.done === stat.todo) stat.done = stat.todo = stat.bytes = 0;
+      tick();
+    });
+const text8 = (b) => new TextDecoder().decode(b),
+  unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)).buffer;
+const json = (name) =>
+  grab(`${import.meta.env.BASE_URL}fonts/google/${name}.json`).then((b) => JSON.parse(text8(b)));
+let idx;
+const library = () =>
+  (idx ||= json('index')
+    .then((d) => {
+      GF.list = d.fonts.map(([n, c, w, ws, l, lic, it], i) => {
+        const f = {
+          n,
+          c,
+          w,
+          ws: ws || [w],
+          lack: d.lack[l],
+          lic,
+          it: it && { w: it[0], ws: it[1], lack: d.lack[it[2]] },
+          urls: 'latin-' + Math.floor(i / LATIN_CHUNK),
+        };
+        GF.fams.set(n, f);
+        GF.slug.set(slugOf(n), f);
+        return f;
+      });
+      d.cjk.forEach(([n, , cov, lack], i) =>
+        GF.cjk.set(n, { n, cov: new Uint8Array(unb64(cov)), lack, urls: 'chinese-' + i }),
+      );
+      return GF;
+    })
+    .catch((e) => {
+      idx = null;
+      throw e;
+    }));
+// 每款字体的文件网址分成小份存着，用到才取
+const lists = {},
+  urlList = (k) =>
+    (lists[k] ||= json(k).catch((e) => {
+      delete lists[k];
+      throw e;
+    }));
+// 取一款 Google 字体的字形文件；中文的 id 可以带 #n，表示第 n 段
+async function gfile(id) {
+  await library();
+  const [k, n, w] = id.split(':'),
+    [nm, i] = n.split('#'),
+    f = (k === 'gc' ? GF.cjk : GF.fams).get(nm);
+  if (!f) throw Error('没有这款字体：' + nm);
+  const url = (await urlList(f.urls))[k === 'gc' ? (i === undefined ? 0 : +i + 1) : n + ':' + w];
+  if (!url) throw Error('没有这个字重：' + id);
+  return grab('https://fonts.gstatic.com/' + url);
+}
 const load = (id) =>
   loaded[id]
     ? Promise.resolve(loaded[id])
-    : (pending[id] ||= (stat.todo++, tick(), fetch(`${import.meta.env.BASE_URL}fonts/${id}.woff`))
-        .then((r) => {
-          if (!r.ok) throw Error('字体加载失败：' + id);
-          return bytes(r);
-        })
+    : (pending[id] ||= (isG(id) ? gfile(id) : grab(`${import.meta.env.BASE_URL}fonts/${id}.woff`))
         .then(async (b) => {
           const { parse } = await import('opentype.js');
-          const f = parse(b);
+          const f = parse(withoutLigatures(b));
           f._g = {};
           return (loaded[id] = f);
-        })
-        .finally(() => {
-          stat.done++;
-          if (stat.done === stat.todo) stat.done = stat.todo = stat.bytes = 0;
-          tick();
         })
         .catch((e) => {
           delete pending[id];
@@ -151,12 +245,21 @@ const swapLat = (id, text) =>
   (id === 'zcool-kuaile'
     ? /[A-Za-z]/.test(text)
     : [...text].some((ch) => LAT.has(ch) && !LOWLAT.test(ch) && !BASE.has(ch)));
-const pick = (id, ch, sw) =>
-  EXT.has(ch) && PAIR[id]
+function pick(id, ch, sw) {
+  if (isG(id)) {
+    if (LAT.has(ch) || ch === ' ')
+      return (id[1] === 'c' ? GF.cjk.get(id.slice(3)) : info(id))?.lack?.includes(ch)
+        ? ['outfit-700', 1]
+        : [id, 1];
+    if (id[1] === 'c' && covers(id, ch)) return [id + '#' + Math.floor(ORDER.get(ch) / CHUNK), 1];
+    return EXT.has(ch) ? [EXTF[0] + '-x' + EXT.get(ch), 1] : [EXTF[0], 1];
+  }
+  return EXT.has(ch) && PAIR[id]
     ? [(EXTF.includes(id) ? id : EXTF[0]) + '-x' + EXT.get(ch), 1]
     : PAIR[id] && LAT.has(ch) && (sw || (ch === '·' && !loaded[id]?.charToGlyphIndex(ch)))
       ? [PAIR[id], 1.06]
       : [id, 1];
+}
 function run(id, text, track = 0, k0 = 1) {
   let x = 0,
     prev;
@@ -966,7 +1069,7 @@ const STYLES = [
     ],
     draw(c) {
       const [a, b] = halves(c),
-        th = this.thin[c.f],
+        th = c.th,
         ra = run(c.order === 'bold' ? c.f : th, a, c.track),
         rb = run(c.order === 'bold' ? th : c.f, b, c.track),
         x = ra.x1 - ra.x0 + (spaced(c) ? 26 : 5 + c.track * 40);
@@ -1910,6 +2013,7 @@ STYLES.forEach((s) => (STYLES[s.id] = s));
 // 名字里有扩展字时只能用两款带扩展字的中文字体
 function fontOf(cfg, name) {
   if (!CJK.test(name)) return cfg.fl;
+  if (isG(cfg.fc)) return cfg.fc;
   if (!clean(name).ext.length || EXTF.includes(cfg.fc)) return cfg.fc;
   return cfg.fc === 'zcool-xiaowei' && STYLES[cfg.style]?.fc.includes(EXTF[1]) ? EXTF[1] : EXTF[0];
 }
@@ -1917,6 +2021,66 @@ const fontsFor = (id, name) => {
   const s = STYLES[id],
     cj = CJK.test(name);
   return cj && clean(name).ext.length ? s.fc.filter((f) => EXTF.includes(f)) : cj ? s.fc : s.fl;
+};
+const PIXELS =
+  /^(Pixelify|Press Start|VT323|Silkscreen|Tiny5|Jersey (10|15|20|25)$|Micro 5$|DotGothic|Bitcount|Sixtyfour|Workbench|Handjet|Jacquard|Geo$|Doto|Rubik Pixels)/;
+// 全库里适合这个名字的字体；“粗细对比”只要有细体的
+function libraryFor(id, name, it) {
+  const q = clean(name).t,
+    s = STYLES[id],
+    chars = [...new Set(q)].filter((ch) => ch !== ' ');
+  if (CJK.test(q))
+    return s.thin || !s.fc.length || id === 'pixel'
+      ? []
+      : [...GF.cjk.values()]
+          .filter((f) =>
+            chars.every((ch) => (LAT.has(ch) ? !f.lack.includes(ch) : covers('gc:' + f.n, ch))),
+          )
+          .map((f) => ({ id: 'gc:' + f.n, name: f.n, c: -1 }));
+  return GF.list
+    .filter((f) => !it || f.it)
+    .map((f) => [f, it ? f.it : f])
+    .filter(
+      ([f, v]) =>
+        !(s.thin && (v.ws[0] > 300 || v.w < 600)) &&
+        (id !== 'pixel' || PIXELS.test(f.n)) &&
+        !(v.lack && chars.some((ch) => v.lack.includes(ch))),
+    )
+    .map(([f, v]) => ({ id: `gf:${f.n}:${v.w}${it ? 'i' : ''}`, name: f.n, c: f.c }));
+}
+// 同一款字体的其他字重，内置的几款也认得出来
+const familyOf = (id) => {
+  const m = /^(.+)-(\d+)$/.exec(id);
+  return isG(id) ? GF.fams.get(id.split(':')[1]) : m ? GF.slug.get(m[1]) : undefined;
+};
+const weightOf = (id) =>
+  isG(id) ? parseInt(id.split(':')[2]) || 400 : +(/-(\d+)$/.exec(id)?.[1] || 400);
+const weightId = (f, w, it) => {
+  if (it) return `gf:${f.n}:${w}i`;
+  const k = slugOf(f.n) + '-' + w;
+  return FONTS[k] && FONTS[k].group !== 'part' ? k : `gf:${f.n}:${w}`;
+};
+const lightest = (ws) => (ws.includes(200) ? 200 : ws[0]);
+const thinOf = (s, f) => {
+  if (!s.thin) return;
+  if (s.thin[f]) return s.thin[f];
+  const g = familyOf(f);
+  return g
+    ? weightId(g, lightest(ital(f) && g.it ? g.it.ws : g.ws), ital(f) && g.it)
+    : 'outfit-200';
+};
+// 正体和斜体互换，字重取最接近的
+const slant = (id, on) => {
+  const g = familyOf(id),
+    w = weightOf(id),
+    ws = on ? g?.it?.ws : g?.ws;
+  return ws
+    ? weightId(
+        g,
+        ws.reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a)),
+        on,
+      )
+    : id;
 };
 // 不适合时返回原因，适合时返回空串
 function why(id, name, sub) {
@@ -1942,7 +2106,7 @@ function need(cfg, name) {
       for (const ch of t) out.add(pick(id, ch, sw)[0]);
     };
   add(f, name);
-  add(s.thin?.[f], name);
+  add(thinOf(s, f), name);
   add(s.sym, '');
   if (s.id === 'sub') add(subFont(cfg.sub), cfg.sub);
   return [...out];
@@ -1952,7 +2116,7 @@ const setup = (cfg, raw) => {
     sub = clean(cfg.sub || '').t,
     s = STYLES[cfg.style],
     f = fontOf(cfg, name),
-    F = FONTS[f],
+    F = info(f),
     cs = cfg.cs || s.cs || F.cs;
   return {
     name,
@@ -1963,6 +2127,7 @@ const setup = (cfg, raw) => {
       ...cfg.o,
       t: setCase(name, cs),
       f,
+      th: thinOf(s, f),
       track: cfg.track ?? F.track,
       split: cfg.split,
       sub,
@@ -2004,6 +2169,7 @@ async function render(
   icon,
   { pad = 0, bg = false, square = false, ratio = square ? 1 : 0, size = 0, mono = '' } = {},
 ) {
+  if (isG(cfg.fl) || isG(cfg.fc)) await library();
   const { s, need: fonts, c } = setup(cfg, raw);
   await Promise.all(fonts.map(load));
   const [svg, b] = s.draw({ ...c, icon, ...(mono && { mono: 1, p: { ...INK, ...s.mono?.(c) } }) });
@@ -2033,6 +2199,7 @@ async function render(
 }
 // 小图标：从当前设计里取首字母、图标或图案，做成方形。full 铺满（App 图标、头像），否则带圆角
 async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
+  if (isG(cfg.fl) || isG(cfg.fc)) await library();
   const { s, f, need: fonts, c, name } = setup(cfg, raw),
     p = c.p,
     S = 100,
@@ -2158,11 +2325,17 @@ export {
   clean,
   contrast,
   FONTS,
+  familyOf,
   fits,
   fontOf,
   fontsFor,
+  GF,
+  info,
   isDark,
+  ital,
   len,
+  library,
+  libraryFor,
   lineSplit,
   load,
   loaded,
@@ -2170,8 +2343,11 @@ export {
   onGround,
   render,
   STYLES,
+  slant,
   stat,
   subFont,
   twoLines,
+  weightId,
+  weightOf,
   why,
 };

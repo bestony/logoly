@@ -6,6 +6,7 @@ export interface KitFacts {
   name: string;
   style: string;
   font: string;
+  fontLicense: string;
   usesIcons: boolean;
   darkBackground: boolean;
   /** [颜色用途, 色值] */
@@ -55,11 +56,11 @@ const zh = {
   faq: [
     [
       '做出来的 Logo 能商用吗？',
-      '可以。字体都用 OFL 开源许可，图标来自 Lucide（ISC 许可），都允许商用。正式使用前，请自己确认名字和图形没有和别人的商标冲突。',
+      '可以。字体都是开源的（OFL、Apache 或 UFL 许可），图标来自 Lucide（ISC 许可），都允许商用。正式使用前，请自己确认名字和图形没有和别人的商标冲突。',
     ],
     [
       '名字会上传到服务器吗？',
-      '不会。Logo 在你的浏览器里画出来，收藏也只存在这台设备上。网站用 Google Analytics 统计访问量和下载次数，不包含你输入的内容。',
+      '不会。Logo 在你的浏览器里画出来，收藏也只存在这台设备上。更多字体在用到时从 Google 下载，只取字体文件，不带你的名字。网站用 Google Analytics 统计访问量和下载次数，不包含你输入的内容。',
     ],
     ['下载的 SVG 需要另外装字体吗？', '不需要。文字已经转成路径，在哪里打开都一样。'],
   ],
@@ -97,6 +98,37 @@ const zh = {
   close: '关闭',
   subShort: '副标题',
   font: '字体',
+  searchFonts: '搜字体名',
+  fontCategory: '字体分类',
+  allFonts: '全部',
+  recommendedFonts: '推荐',
+  fontCategories: {
+    sans: '无衬线',
+    serif: '衬线',
+    display: '装饰',
+    hand: '手写',
+    mono: '等宽',
+  } as Record<string, string>,
+  fontCount: (count: number) => `${count} 款字体`,
+  noFont: '没有找到。换个名字搜，或者这款字体里没有这个名字要用的字。',
+  loadingLibrary: '正在加载更多字体…',
+  libraryFailed: '更多字体没有加载成功。',
+  retry: '重试',
+  italicFonts: '斜体',
+  slant: '正体或斜体',
+  slants: { upright: '正体', italic: '斜体' },
+  weight: '字重',
+  weights: {
+    100: '极细',
+    200: '纤细',
+    300: '细',
+    400: '常规',
+    500: '中等',
+    600: '半粗',
+    700: '粗',
+    800: '特粗',
+    900: '超粗',
+  } as Record<number, string>,
   palette: '配色',
   paletteItem: (index: number) => `配色 ${index}`,
   colors: {
@@ -132,7 +164,7 @@ const zh = {
   notFit: (name: string, style: string, why: string) => `“${name}”不适合“${style}”，${why}。`,
   fontMissing: (chars: string[]) => `字体里没有这些字符，先去掉了：${chars.join(' ')}`,
   lowContrast: '有两种颜色太接近，字可能看不清。',
-  fontRetry: '字体没有加载成功，请重试。',
+  fontRetry: '字体没有加载成功。',
 
   // 导出
   pngSize: 'PNG 尺寸',
@@ -150,11 +182,19 @@ const zh = {
   packing: (step: number, total: number) => `正在打包 ${step}/${total}…`,
   savedKit: '整套文件已保存，用法写在“说明.txt”里。',
   kitReadmeName: '说明.txt',
-  kitReadme: ({ name, style, font, usesIcons, darkBackground, colors }: KitFacts): string[] => [
+  kitReadme: ({
+    name,
+    style,
+    font,
+    fontLicense,
+    usesIcons,
+    darkBackground,
+    colors,
+  }: KitFacts): string[] => [
     `${name} Logo 文件`,
     '',
     `风格：${style}`,
-    `字体：${font}（SIL OFL 1.1 开源许可，可商用）`,
+    `字体：${font}（${fontLicense} 开源许可，可商用）`,
     ...(usesIcons ? ['图标：Lucide（ISC 许可，可商用）'] : []),
     '',
     '颜色',
@@ -185,7 +225,7 @@ const zh = {
 
   // 页脚和找不到页面
   footer:
-    '字体均为可商用的开源字体（OFL 许可），图标来自 Lucide（ISC 许可）。正式使用前，请自行确认名字和图形没有与他人商标冲突。',
+    '字体均为可商用的开源字体（OFL、Apache 或 UFL 许可），图标来自 Lucide（ISC 许可）。正式使用前，请自行确认名字和图形没有与他人商标冲突。',
   source: '源代码',
   notFoundTitle: '没有这个页面',
   notFoundText: '网址可能写错了，或者页面已经搬走。',
@@ -234,11 +274,11 @@ const en: Messages = {
   faq: [
     [
       'Can I use the logos commercially?',
-      'Yes. The fonts use the open source OFL license and the icons come from Lucide (ISC license); both allow commercial use. Before you use a logo, check that the name and the design don’t conflict with someone else’s trademark.',
+      'Yes. The fonts are open source (OFL, Apache or UFL license) and the icons come from Lucide (ISC license); both allow commercial use. Before you use a logo, check that the name and the design don’t conflict with someone else’s trademark.',
     ],
     [
       'Is my name sent to a server?',
-      'No. Logos are drawn in your browser, and saved ones stay on this device. The site counts visits and downloads with Google Analytics, without anything you type.',
+      'No. Logos are drawn in your browser, and saved ones stay on this device. Extra fonts are downloaded from Google when you view them, without your name. The site counts visits and downloads with Google Analytics, without anything you type.',
     ],
     [
       'Do I need to install fonts to use the SVG?',
@@ -279,6 +319,37 @@ const en: Messages = {
   close: 'Close',
   subShort: 'Tagline',
   font: 'Font',
+  searchFonts: 'Search fonts',
+  fontCategory: 'Font category',
+  allFonts: 'All',
+  recommendedFonts: 'Recommended',
+  fontCategories: {
+    sans: 'Sans serif',
+    serif: 'Serif',
+    display: 'Display',
+    hand: 'Handwriting',
+    mono: 'Monospace',
+  },
+  fontCount: (count) => (count === 1 ? '1 font' : `${count} fonts`),
+  noFont: 'No fonts found. Try another name, or the font may lack a character in this name.',
+  loadingLibrary: 'Loading more fonts…',
+  libraryFailed: 'More fonts didn’t load.',
+  retry: 'Try again',
+  italicFonts: 'Italic',
+  slant: 'Upright or italic',
+  slants: { upright: 'Upright', italic: 'Italic' },
+  weight: 'Weight',
+  weights: {
+    100: 'Thin',
+    200: 'Extra light',
+    300: 'Light',
+    400: 'Regular',
+    500: 'Medium',
+    600: 'Semibold',
+    700: 'Bold',
+    800: 'Extra bold',
+    900: 'Black',
+  },
   palette: 'Colors',
   paletteItem: (index) => `Palette ${index}`,
   colors: {
@@ -309,7 +380,7 @@ const en: Messages = {
   notFit: (name, style, why) => `“${name}” doesn’t work with “${style}”: ${why}.`,
   fontMissing: (chars) => `Left out, because the fonts don’t have them: ${chars.join(' ')}`,
   lowContrast: 'Two colors are very close, so the text may be hard to read.',
-  fontRetry: 'The font didn’t load. Please try again.',
+  fontRetry: 'The font didn’t load.',
 
   pngSize: 'PNG size',
   withBackground: 'Background',
@@ -326,11 +397,11 @@ const en: Messages = {
   packing: (step, total) => `Packing ${step}/${total}…`,
   savedKit: 'Full set downloaded. README.txt explains each file.',
   kitReadmeName: 'README.txt',
-  kitReadme: ({ name, style, font, usesIcons, darkBackground, colors }) => [
+  kitReadme: ({ name, style, font, fontLicense, usesIcons, darkBackground, colors }) => [
     `${name} logo files`,
     '',
     `Style: ${style}`,
-    `Font: ${font} (SIL OFL 1.1, free for commercial use)`,
+    `Font: ${font} (${fontLicense}, free for commercial use)`,
     ...(usesIcons ? ['Icons: Lucide (ISC license, free for commercial use)'] : []),
     '',
     'Colors',
@@ -359,7 +430,7 @@ const en: Messages = {
   },
 
   footer:
-    'All fonts are open source and free for commercial use (OFL license). Icons come from Lucide (ISC license). Before you use a logo, check that the name and the design don’t conflict with someone else’s trademark.',
+    'All fonts are open source and free for commercial use (OFL, Apache or UFL license). Icons come from Lucide (ISC license). Before you use a logo, check that the name and the design don’t conflict with someone else’s trademark.',
   source: 'Source code',
   notFoundTitle: 'Page not found',
   notFoundText: 'The address may be wrong, or the page has moved.',

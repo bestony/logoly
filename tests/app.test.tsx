@@ -186,6 +186,59 @@ describe('微调', () => {
     expect(kit.disabled).toBe(true);
   });
 
+  it('从 Google Fonts 全库里搜字体，换字重和斜体，再撤销', async () => {
+    const dialog = await openFirst('word');
+    const press = (name: string) =>
+      fireEvent.click(within(dialog).getByRole('button', { name, pressed: false }));
+    expect(await within(dialog).findByText(/^1\d{3} 款字体$/)).toBeTruthy();
+
+    type('搜字体名', 'work sans', dialog);
+    expect(await within(dialog).findByText('1 款字体')).toBeTruthy();
+    press('Work Sans');
+    press('超粗');
+    expect(within(dialog).getByRole('button', { name: '超粗' }).ariaPressed).toBe('true');
+    press('斜体');
+    expect(within(dialog).getByRole('button', { name: '斜体' }).ariaPressed).toBe('true');
+    fireEvent.click(within(dialog).getByRole('button', { name: '收藏' }));
+    expect(stored().favs[0].fl).toBe('gf:Work Sans:900i');
+    fireEvent.click(within(dialog).getAllByRole('button', { name: '撤销' })[0]);
+    expect(within(dialog).getByRole('button', { name: '正体' }).ariaPressed).toBe('true');
+  });
+
+  it('只看有斜体的字体', async () => {
+    const dialog = await openFirst('word');
+    await within(dialog).findByText(/^1\d{3} 款字体$/);
+    fireEvent.change(within(dialog).getByLabelText('字体分类'), { target: { value: 'italic' } });
+    expect(await within(dialog).findByText(/^3\d{2} 款字体$/)).toBeTruthy();
+  });
+
+  it('中文名字列出 Google 上的中文字体', async () => {
+    const dialog = await openFirst('word');
+    type('名字', '山野咖啡', dialog);
+    fireEvent.click(await within(dialog).findByRole('button', { name: '霞鹜文楷 TC' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: '收藏' }));
+    expect(stored().favs[0].fc).toBe('gc:LXGW WenKai TC');
+  });
+
+  it('Google 的字体取不到时可以重试', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const online = globalThis.fetch;
+    const offline = vi.fn(async (url: string) => {
+      if (url.startsWith('https://')) throw new Error('offline');
+      return online(url);
+    });
+    vi.stubGlobal('fetch', offline);
+    const dialog = await openFirst('word');
+    await within(dialog).findByText(/^1\d{3} 款字体$/);
+    type('搜字体名', 'karla', dialog);
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Karla' }));
+    const retry = await within(dialog).findByRole('button', { name: '重试' });
+    vi.stubGlobal('fetch', online);
+    fireEvent.click(retry);
+    await waitFor(() => expect(dialog.querySelector('.big .art path')).toBeTruthy());
+    expect(within(dialog).queryByRole('button', { name: '重试' })).toBeNull();
+  });
+
   it('颜色太接近时提醒', async () => {
     const dialog = await openFirst('word');
     type('底色', '#ffffff', dialog);

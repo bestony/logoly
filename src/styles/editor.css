@@ -252,29 +252,89 @@ html:has(.editor[open]) {
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 
+.font-filter {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.font-filter input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+
+.font-filter select {
+  width: auto;
+  height: 44px;
+}
+
 .fonts {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 76px;
   gap: 6px;
-  max-height: 248px;
+  max-height: min(420px, 52vh);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 2px;
 }
 
 .fonts button {
-  height: 58px;
+  min-width: 0;
   border: 2px solid var(--line);
   border-radius: 8px;
   background: none;
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
-  padding: 6px 10px;
+  padding: 6px 10px 5px;
+}
+
+.fonts .art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* 还没画出来的先占个位 */
+.fonts .art:empty::after {
+  content: "";
+  width: 44%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
 }
 
 .fonts svg {
   width: 100%;
   max-width: 100%;
-  height: 26px;
+  height: 30px;
+}
+
+.fonts small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--soft);
+}
+
+.font-note {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 8px;
+  text-decoration: underline;
 }
 
 .palettes {

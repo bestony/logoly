@@ -6,6 +6,7 @@
 - Added a logo engine with 25 styles for English, Chinese and Japanese kana.
 - Added an editor with undo, and downloads as SVG, PNG or a full set of files.
 - Added a home page, and English and Chinese versions.
+- Added the whole Google Fonts library to the editor, with search, categories, weights and italics.
 - Kept Google Analytics on the live site. It counts visits and downloads, never what people type.
 
 ## 2025.11.14

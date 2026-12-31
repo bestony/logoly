@@ -16,7 +16,8 @@
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fonts": "node scripts/google-fonts.mjs"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.172.1",

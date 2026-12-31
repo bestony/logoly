@@ -25,7 +25,7 @@ export function Preview({ spec, usable, onStep }: Props) {
     ]);
     return { logo: logo.svg, small: small.svg, black: black.svg, white: white.svg };
   }, [spec, usable]);
-  const { value, failed } = useDrawing(draw);
+  const { value, failed, retry } = useDrawing(draw);
 
   const { bg, fg } = spec.p;
   return (
@@ -34,7 +34,16 @@ export function Preview({ spec, usable, onStep }: Props) {
         className={isSquare(spec) ? 'big sq' : 'big'}
         style={{ background: bg, color: isDark(bg) ? '#ffffff' : '#111113' }}
       >
-        {failed ? <p className="empty">{t.fontRetry}</p> : <Markup svg={value?.logo} />}
+        {failed ? (
+          <p className="empty">
+            {t.fontRetry}
+            <button type="button" className="link" onClick={retry}>
+              {t.retry}
+            </button>
+          </p>
+        ) : (
+          <Markup svg={value?.logo} />
+        )}
         {onStep && (
           <>
             <button

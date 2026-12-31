@@ -1,3 +1,4 @@
+/** 内置字体的文件名，或 gf:字体名:字重（斜体在后面加 i）、gc:中文字体名 */
 export type FontId = string;
 export type LetterCase = 'as' | 'lower' | 'upper' | 'title';
 
@@ -23,6 +24,8 @@ export interface StyleDef {
   split?: 1;
   icon?: 1;
   tri?: 1;
+  /** 自己配一款细体 */
+  thin?: Record<FontId, FontId>;
   /** 名字可以排成两行 */
   lines?: 1;
   sq?: 1;
