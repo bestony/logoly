@@ -192,6 +192,14 @@ const sl: Messages = {
 
   language: 'Jezik',
 
+  stats: {
+    title: 'Statistika obiskov',
+    text: 'Ali smemo z Google Analytics in Microsoft Clarity ugotavljati, kako se uporablja spletno mesto? Nastavita piškotke ter beležita odprte strani, klike in pomikanje, ne pa vaših imen in logotipov. Če zavrnete, vse še vedno deluje.',
+    agree: 'Strinjam se',
+    decline: 'Zavrni',
+    choice: 'Izbira piškotkov',
+  },
+
   makeTitle: 'Izdelava logotipa: {style}',
   makeDescription:
     'Vnesite ime in takoj ga boste videli v izvedbi »{style}«. Spremenite pisavo, barve in postavitev, nato pa prenesite SVG, PDF ali PNG. Brezplačno, tudi za komercialno uporabo.',

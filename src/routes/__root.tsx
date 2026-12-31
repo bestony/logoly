@@ -5,7 +5,7 @@ import { SiteFrame } from '~/components/site-frame';
 import { languageOf, splitPath } from '~/i18n/locales';
 import { loadMessages } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
-import { startAnalytics } from '~/lib/analytics';
+import { initConsent } from '~/stores/consent';
 import { restore } from '~/stores/generator';
 import appCss from '~/styles/app.css?url';
 
@@ -34,7 +34,9 @@ function Root() {
   const { lang, rtl } = languageOf(locale);
   const direction = rtl ? 'rtl' : 'ltr';
   useEffect(restore, []);
-  useEffect(() => startAnalytics(), []);
+  useEffect(() => {
+    initConsent();
+  }, []);
   return (
     <html lang={lang} dir={direction}>
       <head>

@@ -186,6 +186,14 @@ const nl: Messages = {
 
   language: 'Taal',
 
+  stats: {
+    title: 'Bezoekersstatistieken',
+    text: 'Mogen we Google Analytics en Microsoft Clarity gebruiken om te zien hoe de site wordt gebruikt? Ze plaatsen cookies en leggen geopende pagina’s, klikken en scrollen vast, maar niet je namen of logo’s. Als je weigert, blijft alles werken.',
+    agree: 'Akkoord',
+    decline: 'Weigeren',
+    choice: 'Cookiekeuzes',
+  },
+
   // De pagina van elke stijl. {style} is de naam van een stijl, zoals Pixel
   makeTitle: 'Logo maken: {style}',
   makeDescription:

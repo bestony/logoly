@@ -25,6 +25,12 @@ We use Microsoft Clarity to see how people use the site and what gets in their w
 
 The names, taglines and logos on the page are masked before anything is sent, so a recording shows an empty space in their place. Microsoft explains how it uses the data in its [privacy statement](https://privacy.microsoft.com/privacystatement).
 
+## Your choice about statistics
+
+In the European Economic Area, the United Kingdom and Switzerland, we ask for your consent first. Until you agree, Google Analytics and Microsoft Clarity are not loaded, so they set no cookies and receive nothing. To know whether to ask, we use the country that Vercel works out from your IP address, and we do not store it. If the country is unknown, we ask too. In other places, both start when you open the site.
+
+You can change your choice at any time with “Cookie choices” at the bottom of every page, wherever you are. If you decline, both stop and the cookies they set on this site are deleted. Your choice is kept in your browser. In the places named above, we ask again after six months.
+
 ## Fonts
 
 When a logo or the font list needs an extra font, your browser downloads it from Google’s servers (fonts.gstatic.com). As with any file you download, Google sees your IP address, your browser and which font file you asked for. Your name is never sent. Large fonts, such as Chinese and Korean ones, come in parts, and which parts are downloaded depends on the characters in the name.

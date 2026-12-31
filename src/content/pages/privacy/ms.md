@@ -25,6 +25,12 @@ Kami menggunakan Microsoft Clarity untuk melihat cara orang menggunakan laman in
 
 Nama, slogan dan logo pada halaman disembunyikan sebelum apa-apa dihantar, jadi rakaman hanya menunjukkan ruang kosong di tempatnya. Microsoft menerangkan cara data ini digunakan dalam [pernyataan privasinya](https://privacy.microsoft.com/privacystatement).
 
+## Pilihan anda tentang statistik
+
+Di Kawasan Ekonomi Eropah, United Kingdom dan Switzerland, kami meminta persetujuan anda dahulu. Sebelum anda bersetuju, Google Analytics dan Microsoft Clarity tidak dimuatkan, jadi kedua-duanya tidak menetapkan kuki dan tidak menerima apa-apa. Untuk mengetahui sama ada kami perlu bertanya, kami menggunakan negara yang dianggarkan oleh Vercel daripada alamat IP anda, dan kami tidak menyimpannya. Jika negara tidak diketahui, kami juga bertanya. Di tempat lain, kedua-duanya bermula apabila anda membuka laman.
+
+Di mana-mana sahaja anda berada, anda boleh menukar pilihan pada bila-bila masa melalui “Pilihan kuki” di bahagian bawah setiap halaman. Jika anda menolak, kedua-duanya berhenti dan kuki yang ditetapkan di laman ini dipadamkan. Pilihan anda disimpan dalam pelayar. Di kawasan yang disebut di atas, kami bertanya lagi selepas enam bulan.
+
 ## Fon
 
 Apabila logo atau senarai fon memerlukan fon tambahan, pelayar anda memuat turunnya daripada pelayan Google (fonts.gstatic.com). Seperti mana-mana fail yang anda muat turun, Google melihat alamat IP anda, pelayar anda dan fail fon yang anda minta. Nama anda tidak sekali-kali dihantar. Fon yang besar, seperti fon Cina dan Korea, dimuat turun dalam beberapa bahagian, dan bahagian yang dimuat turun bergantung pada aksara dalam nama itu.

@@ -186,6 +186,14 @@ const no: Messages = {
 
   language: 'Språk',
 
+  stats: {
+    title: 'Besøksstatistikk',
+    text: 'Kan vi bruke Google Analytics og Microsoft Clarity for å se hvordan nettstedet brukes? De setter informasjonskapsler og registrerer åpnede sider, klikk og rulling, men ikke navnene eller logoene dine. Hvis du avslår, fungerer alt likevel.',
+    agree: 'Godta',
+    decline: 'Avslå',
+    choice: 'Valg om informasjonskapsler',
+  },
+
   // Siden for hver stil
   makeTitle: 'Logogenerator: {style}',
   makeDescription:

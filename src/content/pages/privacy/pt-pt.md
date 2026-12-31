@@ -25,6 +25,12 @@ Usamos o Microsoft Clarity para ver como as pessoas utilizam o site e o que as a
 
 Os nomes, os slogans e os logótipos da página são ocultados antes de ser enviado seja o que for, pelo que a gravação mostra um espaço vazio no seu lugar. A Microsoft explica como utiliza os dados na sua [declaração de privacidade](https://privacy.microsoft.com/privacystatement).
 
+## A sua escolha sobre as estatísticas
+
+No Espaço Económico Europeu, no Reino Unido e na Suíça, pedimos primeiro o seu consentimento. Até aceitar, o Google Analytics e o Microsoft Clarity não são carregados, por isso não definem cookies nem recebem nada. Para saber se temos de perguntar, usamos o país que a Vercel determina a partir do seu endereço IP e não o guardamos. Se o país for desconhecido, também perguntamos. Noutros lugares, ambos começam quando abre o site.
+
+Onde quer que esteja, pode mudar a sua escolha a qualquer momento em “Opções de cookies”, no fundo de cada página. Se recusar, ambos param e os cookies que definiram neste site são eliminados. A sua escolha fica guardada no seu navegador. Nos lugares indicados acima, voltamos a perguntar ao fim de seis meses.
+
 ## Tipos de letra
 
 Quando um logótipo ou a lista de tipos de letra precisa de um tipo de letra adicional, o seu navegador transfere-o dos servidores da Google (fonts.gstatic.com). Tal como acontece com qualquer ficheiro que transfira, a Google vê o seu endereço IP, o seu navegador e que ficheiro de tipo de letra pediu. O seu nome nunca é enviado. Os tipos de letra grandes, como os chineses e os coreanos, vêm em partes, e as partes que são transferidas dependem dos caracteres do nome.

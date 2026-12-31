@@ -186,6 +186,14 @@ const sv: Messages = {
 
   language: 'Språk',
 
+  stats: {
+    title: 'Besöksstatistik',
+    text: 'Får vi använda Google Analytics och Microsoft Clarity för att se hur webbplatsen används? De sätter cookies och registrerar öppnade sidor, klick och rullning, men inte dina namn eller logotyper. Om du nekar fungerar allt ändå.',
+    agree: 'Godkänn',
+    decline: 'Neka',
+    choice: 'Cookieval',
+  },
+
   // Sidan för varje stil
   makeTitle: 'Logotypgenerator: {style}',
   makeDescription:

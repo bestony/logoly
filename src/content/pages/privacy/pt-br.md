@@ -25,6 +25,12 @@ Usamos o Microsoft Clarity para ver como as pessoas usam o site e o que as atrap
 
 Os nomes, os slogans e os logos da página são ocultados antes que qualquer coisa seja enviada, então a gravação mostra um espaço vazio no lugar deles. A Microsoft explica como usa os dados na sua [política de privacidade](https://privacy.microsoft.com/privacystatement).
 
+## Sua escolha sobre as estatísticas
+
+No Espaço Econômico Europeu, no Reino Unido e na Suíça, primeiro pedimos seu consentimento. Até você aceitar, o Google Analytics e o Microsoft Clarity não são carregados, então não definem cookies nem recebem nada. Para saber se precisamos perguntar, usamos o país que a Vercel identifica pelo seu endereço IP e não o armazenamos. Se o país for desconhecido, também perguntamos. Em outros lugares, os dois começam quando você abre o site.
+
+Onde quer que esteja, você pode mudar sua escolha a qualquer momento em “Opções de cookies”, no fim de cada página. Se você recusar, os dois param e os cookies que definiram neste site são excluídos. Sua escolha fica guardada no seu navegador. Nos lugares citados acima, perguntamos de novo depois de seis meses.
+
 ## Fontes
 
 Quando um logo ou a lista de fontes precisa de uma fonte adicional, seu navegador a baixa dos servidores do Google (fonts.gstatic.com). Como acontece com qualquer arquivo que você baixa, o Google vê seu endereço IP, seu navegador e qual arquivo de fonte você pediu. O seu nome nunca é enviado. Fontes grandes, como as chinesas e as coreanas, vêm em partes, e as partes baixadas dependem dos caracteres do nome.

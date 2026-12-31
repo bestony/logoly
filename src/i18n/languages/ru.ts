@@ -193,6 +193,14 @@ const ru: Messages = {
 
   language: 'Язык',
 
+  stats: {
+    title: 'Статистика посещений',
+    text: 'Можно ли использовать Google Analytics и Microsoft Clarity, чтобы видеть, как пользуются сайтом? Они сохраняют файлы cookie и записывают открытые страницы, клики и прокрутку, но не ваши названия и логотипы. Если вы откажетесь, всё будет работать как прежде.',
+    agree: 'Согласиться',
+    decline: 'Отказаться',
+    choice: 'Выбор файлов cookie',
+  },
+
   // The page of each style. {style} is a style name, such as Pixel
   makeTitle: 'Генератор логотипов: {style}',
   makeDescription:

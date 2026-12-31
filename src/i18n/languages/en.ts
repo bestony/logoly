@@ -179,6 +179,15 @@ const en = {
 
   language: 'Language',
 
+  // The notice that asks before counting visits, and the footer link that opens it again
+  stats: {
+    title: 'Visitor statistics',
+    text: 'May we use Google Analytics and Microsoft Clarity to see how the site is used? They set cookies and record the pages you open, clicks and scrolling, but not your names or logos. If you decline, everything still works.',
+    agree: 'Agree',
+    decline: 'Decline',
+    choice: 'Cookie choices',
+  },
+
   // The page of each style. {style} is a style name, such as Pixel
   makeTitle: '{style} logo maker',
   makeDescription:

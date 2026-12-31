@@ -186,6 +186,14 @@ const ptBr: Messages = {
 
   language: 'Idioma',
 
+  stats: {
+    title: 'Estatísticas de visitas',
+    text: 'Podemos usar o Google Analytics e o Microsoft Clarity para ver como o site é usado? Eles definem cookies e registram as páginas que você abre, os cliques e a rolagem, mas não seus nomes nem seus logotipos. Se você recusar, tudo continua funcionando.',
+    agree: 'Aceitar',
+    decline: 'Recusar',
+    choice: 'Opções de cookies',
+  },
+
   makeTitle: 'Criador de logos: {style}',
   makeDescription:
     'Digite um nome e veja na hora como ele fica no estilo “{style}”. Mude a fonte, as cores e o layout e baixe em SVG, PDF ou PNG. Grátis, inclusive para uso comercial.',

@@ -12,7 +12,7 @@
 - Gave every style its own address, such as `/overlap/make`, and a page for a text about it.
 - Added about, contact, privacy, terms and license pages.
 - Selects, the font list, the editor dialog and messages use Base UI.
-- Kept Google Analytics and added Microsoft Clarity on the live site. Neither gets what people type.
+- Kept Google Analytics and added Microsoft Clarity on the live site. Neither gets what people type. Visitors in Europe are asked first, and everyone can change their choice from the footer.
 
 ## 2025.11.14
 

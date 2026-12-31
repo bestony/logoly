@@ -184,6 +184,14 @@ const he: Messages = {
 
   language: 'שפה',
 
+  stats: {
+    title: 'סטטיסטיקת ביקורים',
+    text: 'אפשר להשתמש ב-Google Analytics וב-Microsoft Clarity כדי לראות איך משתמשים באתר? הם שומרים קובצי Cookie ומתעדים את הדפים שאתם פותחים, לחיצות וגלילה, אבל לא את השמות והלוגואים שלכם. גם אם תסרבו, הכול ימשיך לעבוד.',
+    agree: 'מסכימים',
+    decline: 'מסרבים',
+    choice: 'בחירת קובצי Cookie',
+  },
+
   // The page of each style. {style} is a style name, such as Pixel
   makeTitle: 'מחולל לוגו: {style}',
   makeDescription:

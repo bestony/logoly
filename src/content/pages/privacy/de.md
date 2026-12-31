@@ -25,6 +25,12 @@ Wir nutzen Microsoft Clarity, um zu sehen, wie die Website genutzt wird und was 
 
 Die Namen, Slogans und Logos auf der Seite werden unkenntlich gemacht, bevor etwas gesendet wird. In einer Aufzeichnung ist an ihrer Stelle nur eine leere Fläche zu sehen. Wie Microsoft die Daten verwendet, steht in der [Datenschutzerklärung von Microsoft](https://privacy.microsoft.com/privacystatement).
 
+## Deine Wahl zur Statistik
+
+Im Europäischen Wirtschaftsraum, im Vereinigten Königreich und in der Schweiz fragen wir zuerst nach deiner Einwilligung. Bis du zustimmst, werden Google Analytics und Microsoft Clarity nicht geladen. Sie setzen also keine Cookies und erhalten nichts. Um zu wissen, ob wir fragen müssen, nutzen wir das Land, das Vercel aus deiner IP-Adresse ermittelt. Wir speichern es nicht. Ist das Land unbekannt, fragen wir ebenfalls. Anderswo starten beide, sobald du die Website öffnest.
+
+Du kannst deine Wahl überall und jederzeit über „Cookie-Auswahl“ am Ende jeder Seite ändern. Wenn du ablehnst, werden beide gestoppt und die Cookies gelöscht, die sie auf dieser Website gesetzt haben. Deine Wahl wird in deinem Browser gespeichert. In den oben genannten Gebieten fragen wir nach sechs Monaten erneut.
+
 ## Schriften
 
 Wenn ein Logo oder die Schriftliste eine weitere Schrift braucht, lädt dein Browser sie von den Servern von Google (fonts.gstatic.com). Wie bei jeder Datei, die du herunterlädst, sieht Google dabei deine IP-Adresse, deinen Browser und welche Schriftdatei du angefordert hast. Dein Name wird nie gesendet. Große Schriften, etwa chinesische und koreanische, werden in Teilen geladen. Welche Teile das sind, hängt von den Zeichen im Namen ab.

@@ -186,6 +186,14 @@ const el: Messages = {
 
   language: 'Γλώσσα',
 
+  stats: {
+    title: 'Στατιστικά επισκέψεων',
+    text: 'Μπορούμε να χρησιμοποιούμε το Google Analytics και το Microsoft Clarity για να βλέπουμε πώς χρησιμοποιείται ο ιστότοπος; Τοποθετούν cookies και καταγράφουν τις σελίδες που ανοίγετε, τα κλικ και την κύλιση, αλλά όχι τα ονόματα ή τα λογότυπά σας. Αν αρνηθείτε, όλα λειτουργούν κανονικά.',
+    agree: 'Αποδοχή',
+    decline: 'Απόρριψη',
+    choice: 'Επιλογές cookies',
+  },
+
   // The page of each style. {style} is a style name, such as Pixel
   makeTitle: 'Δημιουργία λογότυπου: {style}',
   makeDescription:

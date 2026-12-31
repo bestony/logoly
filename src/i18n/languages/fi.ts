@@ -186,6 +186,14 @@ const fi: Messages = {
 
   language: 'Kieli',
 
+  stats: {
+    title: 'Kävijätilastot',
+    text: 'Saammeko käyttää Google Analyticsia ja Microsoft Claritya nähdäksemme, miten sivustoa käytetään? Ne asettavat evästeitä ja tallentavat avatut sivut, napsautukset ja vieritykset, mutta eivät nimiäsi tai logojasi. Jos kieltäydyt, kaikki toimii silti.',
+    agree: 'Hyväksy',
+    decline: 'Kieltäydy',
+    choice: 'Evästevalinnat',
+  },
+
   // Kunkin tyylin oma sivu
   makeTitle: 'Logogeneraattori: {style}',
   makeDescription:

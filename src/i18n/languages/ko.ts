@@ -180,6 +180,14 @@ const ko: Messages = {
 
   language: '언어',
 
+  stats: {
+    title: '방문 통계',
+    text: '사이트 이용 방식을 파악하기 위해 Google Analytics와 Microsoft Clarity를 사용해도 될까요? 쿠키를 설정하고 열어 본 페이지, 클릭, 스크롤을 기록하지만 입력한 이름과 로고는 포함되지 않습니다. 거부해도 모든 기능을 사용할 수 있습니다.',
+    agree: '동의',
+    decline: '거부',
+    choice: '쿠키 선택',
+  },
+
   makeTitle: '{style} 로고 만들기',
   makeDescription:
     '이름을 입력하면 ‘{style}’ 로고를 바로 볼 수 있습니다. 글꼴, 색상, 레이아웃을 바꾸고 SVG, PDF, PNG로 다운로드하세요. 무료이며 상업적으로도 사용할 수 있습니다.',

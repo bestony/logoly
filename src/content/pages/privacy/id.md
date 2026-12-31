@@ -25,6 +25,12 @@ Kami menggunakan Microsoft Clarity untuk melihat cara orang memakai situs ini da
 
 Nama, slogan, dan logo di halaman disamarkan sebelum apa pun dikirim, sehingga rekaman hanya menampilkan ruang kosong di tempatnya. Microsoft menjelaskan cara penggunaan data ini dalam [pernyataan privasinya](https://privacy.microsoft.com/privacystatement).
 
+## Pilihan Anda tentang statistik
+
+Di Wilayah Ekonomi Eropa, Britania Raya, dan Swiss, kami meminta persetujuan Anda terlebih dahulu. Sebelum Anda setuju, Google Analytics dan Microsoft Clarity tidak dimuat, sehingga keduanya tidak memasang cookie dan tidak menerima apa pun. Untuk mengetahui apakah kami perlu bertanya, kami menggunakan negara yang diperkirakan Vercel dari alamat IP Anda, dan kami tidak menyimpannya. Jika negara tidak diketahui, kami juga bertanya. Di tempat lain, keduanya mulai berjalan saat Anda membuka situs.
+
+Di mana pun Anda berada, Anda dapat mengubah pilihan kapan saja melalui “Pilihan cookie” di bagian bawah setiap halaman. Jika Anda menolak, keduanya berhenti dan cookie yang dipasang di situs ini dihapus. Pilihan Anda disimpan di browser. Di wilayah yang disebutkan di atas, kami bertanya lagi setelah enam bulan.
+
 ## Font
 
 Saat logo atau daftar font membutuhkan font tambahan, browser Anda mengunduhnya dari server Google (fonts.gstatic.com). Seperti pada file apa pun yang Anda unduh, Google melihat alamat IP Anda, browser Anda, dan file font mana yang Anda minta. Nama Anda tidak pernah dikirim. Font berukuran besar, seperti font Tionghoa dan Korea, diunduh dalam beberapa bagian, dan bagian mana yang diunduh bergantung pada karakter dalam nama.

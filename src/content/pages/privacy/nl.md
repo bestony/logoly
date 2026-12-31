@@ -25,6 +25,12 @@ We gebruiken Microsoft Clarity om te zien hoe mensen de site gebruiken en wat he
 
 De namen, slogans en logo’s op de pagina worden afgeschermd voordat er iets wordt verstuurd, zodat een opname op die plek een lege ruimte laat zien. Microsoft legt in zijn [privacyverklaring](https://privacy.microsoft.com/privacystatement) uit hoe het de gegevens gebruikt.
 
+## Je keuze over statistieken
+
+In de Europese Economische Ruimte, het Verenigd Koninkrijk en Zwitserland vragen we eerst je toestemming. Tot je akkoord gaat, worden Google Analytics en Microsoft Clarity niet geladen. Ze plaatsen dus geen cookies en ontvangen niets. Om te weten of we het moeten vragen, gebruiken we het land dat Vercel uit je IP-adres afleidt. We bewaren het niet. Is het land onbekend, dan vragen we het ook. Elders starten beide zodra je de site opent.
+
+Waar je ook bent, je kunt je keuze altijd wijzigen via “Cookiekeuzes” onder aan elke pagina. Als je weigert, stoppen beide en worden de cookies verwijderd die ze op deze site hebben geplaatst. Je keuze wordt in je browser bewaard. In de hierboven genoemde gebieden vragen we het na zes maanden opnieuw.
+
 ## Lettertypen
 
 Als een logo of de lijst met lettertypen een extra lettertype nodig heeft, downloadt je browser dat van de servers van Google (fonts.gstatic.com). Zoals bij elk bestand dat je downloadt, ziet Google je IP-adres, je browser en welk lettertypebestand je hebt opgevraagd. Je naam wordt nooit verstuurd. Grote lettertypen, zoals Chinese en Koreaanse, komen in delen binnen. Welke delen worden gedownload, hangt af van de tekens in de naam.

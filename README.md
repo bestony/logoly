@@ -68,6 +68,8 @@ To make Chinese the default language, change `DEFAULT_LOCALE` in `src/i18n/local
 
 Google Analytics and Microsoft Clarity start only on `logoly.pro` and `www.logoly.pro`, see `src/lib/analytics.ts`. Clarity records the page, so everything that shows a name carries `data-clarity-mask="true"`, and logos are drawn as images, because Clarity can't mask the paths of an SVG in the page. `tests/pages.test.tsx` checks this.
 
+In the European Economic Area, the United Kingdom and Switzerland, neither script is loaded until the visitor agrees, see `src/stores/consent.ts`. The pages are static, so the country comes from Vercel: the `/region` rules in `vercel.json` answer with one of two files in `public/geo`. When the country is unknown the site asks too. On other hosts nothing is asked or loaded, but “Cookie choices” in the footer still shows the notice.
+
 ## Contributing
 
 Open an [issue](https://github.com/bestony/logoly/issues/new/choose) to report a bug or ask for a feature. To work on the code, read the [contributing guide](Contributing.md). Changes are listed in the [changelog](Changelog.md).

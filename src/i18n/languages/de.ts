@@ -189,6 +189,14 @@ const de: Messages = {
 
   language: 'Sprache',
 
+  stats: {
+    title: 'Besucherstatistik',
+    text: 'Dürfen wir mit Google Analytics und Microsoft Clarity sehen, wie die Website genutzt wird? Beide setzen Cookies und erfassen geöffnete Seiten, Klicks und Scrollen, aber nicht deine Namen und Logos. Wenn du ablehnst, funktioniert trotzdem alles.',
+    agree: 'Zustimmen',
+    decline: 'Ablehnen',
+    choice: 'Cookie-Auswahl',
+  },
+
   // Die Seite jedes Stils. {style} ist der Name eines Stils, zum Beispiel Pixel
   makeTitle: 'Logo-Generator: {style}',
   makeDescription:

@@ -25,6 +25,12 @@ Pomocí Microsoft Clarity zjišťujeme, jak lidé web používají a co jim pře
 
 Názvy, slogany a loga na stránce se zakryjí dřív, než se cokoli odešle, takže na záznamu je místo nich prázdné místo. Jak Microsoft údaje používá, vysvětluje ve svém [prohlášení o zásadách ochrany osobních údajů](https://privacy.microsoft.com/privacystatement).
 
+## Vaše volba ohledně statistiky
+
+V Evropském hospodářském prostoru, Spojeném království a Švýcarsku vás nejdříve žádáme o souhlas. Dokud nesouhlasíte, Google Analytics ani Microsoft Clarity se nenačtou, takže neukládají soubory cookie a nic nedostávají. Abychom věděli, zda se máme ptát, používáme zemi, kterou Vercel zjistí z vaší IP adresy, a neukládáme ji. Když země není známá, ptáme se také. Jinde se obě služby spustí po otevření webu.
+
+Ať jste kdekoli, můžete svou volbu kdykoli změnit přes „Volba cookies“ dole na každé stránce. Když odmítnete, obě služby se zastaví a soubory cookie, které na tomto webu uložily, se smažou. Vaše volba zůstává ve vašem prohlížeči. Na výše uvedených místech se po šesti měsících zeptáme znovu.
+
 ## Písma
 
 Když logo nebo seznam písem potřebuje další písmo, váš prohlížeč ho stáhne ze serverů Googlu (fonts.gstatic.com). Stejně jako u každého stahovaného souboru Google vidí vaši IP adresu, prohlížeč a to, o který soubor písma jste požádali. Váš název se nikdy neodesílá. Velká písma, například čínská a korejská, se stahují po částech, a které části to jsou, závisí na znacích v názvu.

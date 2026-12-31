@@ -25,6 +25,12 @@ A Microsoft Clarity segítségével látjuk, hogyan használják az emberek a we
 
 Az oldalon látható neveket, szlogeneket és logókat a rendszer kitakarja, mielőtt bármit elküldene, ezért a felvételen üres hely látszik helyettük. A Microsoft az [adatvédelmi nyilatkozatában](https://privacy.microsoft.com/privacystatement) ismerteti, hogyan használja fel az adatokat.
 
+## A statisztikával kapcsolatos döntésed
+
+Az Európai Gazdasági Térségben, az Egyesült Királyságban és Svájcban először a hozzájárulásodat kérjük. Amíg nem fogadod el, a Google Analytics és a Microsoft Clarity nem töltődik be, így nem helyeznek el cookie-kat, és semmit sem kapnak meg. Hogy tudjuk, kell-e kérdeznünk, azt az országot használjuk, amelyet a Vercel az IP-címedből állapít meg, és nem tároljuk. Ha az ország ismeretlen, akkor is megkérdezünk. Máshol mindkettő elindul, amikor megnyitod a webhelyet.
+
+Bárhol vagy, bármikor módosíthatod a döntésedet az oldalak alján található „Cookie-beállítások” gombbal. Ha elutasítod, mindkettő leáll, és törlődnek a cookie-k, amelyeket ezen a webhelyen elhelyeztek. A döntésedet a böngésződ őrzi meg. A fent említett helyeken hat hónap múlva újra megkérdezünk.
+
 ## Betűtípusok
 
 Ha egy logóhoz vagy a betűtípusok listájához további betűtípusra van szükség, a böngésződ a Google szervereiről (fonts.gstatic.com) tölti le. Mint minden fájl letöltésekor, a Google látja az IP-címedet, a böngésződet és azt, hogy melyik betűtípusfájlt kérted. A beírt nevet soha nem küldjük el. A nagy betűtípusok, például a kínaiak és a koreaiak, részletekben érkeznek, és az, hogy mely részek töltődnek le, a névben szereplő karakterektől függ.

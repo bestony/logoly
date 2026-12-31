@@ -183,6 +183,14 @@ const id: Messages = {
 
   language: 'Bahasa',
 
+  stats: {
+    title: 'Statistik kunjungan',
+    text: 'Bolehkah kami menggunakan Google Analytics dan Microsoft Clarity untuk melihat cara situs ini digunakan? Keduanya memasang cookie dan merekam halaman yang Anda buka, klik, dan guliran, tetapi bukan nama atau logo Anda. Jika Anda menolak, semuanya tetap berfungsi.',
+    agree: 'Setuju',
+    decline: 'Tolak',
+    choice: 'Pilihan cookie',
+  },
+
   // Halaman setiap gaya. {style} adalah nama gaya, misalnya Piksel
   makeTitle: 'Pembuat logo: {style}',
   makeDescription:

@@ -25,6 +25,12 @@ Pomoću alata Microsoft Clarity saznajemo kako ljudi koriste web-mjesto i što i
 
 Nazivi, slogani i logotipi na stranici prekrivaju se prije nego što se išta pošalje, pa je na snimci na njihovu mjestu prazan prostor. Microsoft u svojoj [izjavi o privatnosti](https://privacy.microsoft.com/privacystatement) objašnjava kako koristi podatke.
 
+## Vaš odabir o statistici
+
+U Europskom gospodarskom prostoru, Ujedinjenom Kraljevstvu i Švicarskoj prvo tražimo vašu privolu. Dok ne prihvatite, Google Analytics i Microsoft Clarity se ne učitavaju, pa ne postavljaju kolačiće i ne primaju ništa. Da bismo znali trebamo li pitati, koristimo državu koju Vercel utvrđuje iz vaše IP adrese i ne pohranjujemo je. Ako država nije poznata, također pitamo. Drugdje se oba alata pokreću kad otvorite web-mjesto.
+
+Gdje god bili, svoj odabir možete promijeniti u bilo kojem trenutku putem „Odabir kolačića” na dnu svake stranice. Ako odbijete, oba se alata zaustavljaju, a kolačići koje su postavili na ovom web-mjestu brišu se. Vaš odabir ostaje u vašem pregledniku. Na gore navedenim područjima ponovno pitamo nakon šest mjeseci.
+
 ## Fontovi
 
 Kad logotip ili popis fontova treba dodatni font, vaš ga preglednik preuzima s Googleovih poslužitelja (fonts.gstatic.com). Kao i kod svake datoteke koju preuzmete, Google vidi vašu IP adresu, preglednik i koju ste datoteku fonta zatražili. Vaš se naziv nikad ne šalje. Veliki fontovi, na primjer kineski i korejski, preuzimaju se u dijelovima, a koji će se dijelovi preuzeti ovisi o znakovima u nazivu.

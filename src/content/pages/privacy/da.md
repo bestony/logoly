@@ -25,6 +25,12 @@ Vi bruger Microsoft Clarity til at se, hvordan folk bruger webstedet, og hvad de
 
 Navne, slogans og logoer på siden maskeres, før noget sendes, så en optagelse viser et tomt felt i stedet. Microsoft forklarer i sin [erklæring om beskyttelse af personlige oplysninger](https://privacy.microsoft.com/privacystatement), hvordan dataene bruges.
 
+## Dit valg om statistik
+
+I Det Europæiske Økonomiske Samarbejdsområde, Storbritannien og Schweiz beder vi først om dit samtykke. Indtil du accepterer, indlæses Google Analytics og Microsoft Clarity ikke, så de sætter ingen cookies og modtager intet. For at vide, om vi skal spørge, bruger vi det land, som Vercel udleder af din IP-adresse, og vi gemmer det ikke. Hvis landet er ukendt, spørger vi også. Andre steder starter begge, når du åbner webstedet.
+
+Uanset hvor du er, kan du altid ændre dit valg med ”Cookievalg” nederst på hver side. Hvis du afviser, stopper begge, og de cookies, de har sat på dette websted, slettes. Dit valg gemmes i din browser. I de områder, der er nævnt ovenfor, spørger vi igen efter seks måneder.
+
 ## Skrifttyper
 
 Når et logo eller listen over skrifttyper har brug for en ekstra skrifttype, henter din browser den fra Googles servere (fonts.gstatic.com). Som ved enhver anden fil, du henter, ser Google din IP-adresse, din browser og hvilken skrifttypefil du bad om. Dit navn sendes aldrig. Store skrifttyper, f.eks. kinesiske og koreanske, er delt op, og hvilke dele der hentes, afhænger af tegnene i navnet.

@@ -188,6 +188,14 @@ const hr: Messages = {
 
   language: 'Jezik',
 
+  stats: {
+    title: 'Statistika posjeta',
+    text: 'Smijemo li pomoću alata Google Analytics i Microsoft Clarity vidjeti kako se web-mjesto koristi? Postavljaju kolačiće i bilježe otvorene stranice, klikove i pomicanje, ali ne i vaše nazive ni logotipe. Ako odbijete, sve i dalje radi.',
+    agree: 'Prihvaćam',
+    decline: 'Odbijam',
+    choice: 'Odabir kolačića',
+  },
+
   makeTitle: 'Izrada logotipa: {style}',
   makeDescription:
     'Upišite naziv i odmah ga pogledajte u izvedbi „{style}”. Promijenite font, boje i raspored, a zatim preuzmite SVG, PDF ili PNG. Besplatno, i za komercijalnu upotrebu.',

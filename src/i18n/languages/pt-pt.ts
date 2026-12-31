@@ -189,6 +189,14 @@ const ptPt: Messages = {
 
   language: 'Idioma',
 
+  stats: {
+    title: 'Estatísticas de visitas',
+    text: 'Podemos usar o Google Analytics e o Microsoft Clarity para ver como o site é utilizado? Definem cookies e registam as páginas que abre, os cliques e os deslocamentos, mas não os seus nomes nem os seus logótipos. Se recusar, tudo continua a funcionar.',
+    agree: 'Aceitar',
+    decline: 'Recusar',
+    choice: 'Opções de cookies',
+  },
+
   makeTitle: 'Criador de logótipos: {style}',
   makeDescription:
     'Escreva um nome e veja de imediato como fica no estilo “{style}”. Altere o tipo de letra, as cores e a disposição e transfira em SVG, PDF ou PNG. Gratuito, também para utilização comercial.',

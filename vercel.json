@@ -13,6 +13,24 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/region",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-vercel-ip-country",
+          "value": "(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|IS|LI|NO|GB|CH|AX|GF|GP|MF|MQ|RE|YT|GI|EU|XX|ZZ|AP)"
+        }
+      ],
+      "destination": "/geo/europe.txt"
+    },
+    {
+      "source": "/region",
+      "has": [{ "type": "header", "key": "x-vercel-ip-country", "value": "[A-Z]{2}" }],
+      "destination": "/geo/other.txt"
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*).woff",

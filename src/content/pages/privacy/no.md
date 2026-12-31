@@ -25,6 +25,12 @@ Vi bruker Microsoft Clarity for å se hvordan folk bruker nettstedet, og hva som
 
 Navn, slagord og logoer på siden maskeres før noe sendes, så et opptak viser et tomt felt i stedet. Microsoft forklarer hvordan dataene brukes, i sin [personvernerklæring](https://privacy.microsoft.com/privacystatement).
 
+## Valget ditt om statistikk
+
+I EØS, Storbritannia og Sveits ber vi først om samtykke. Før du godtar, lastes ikke Google Analytics og Microsoft Clarity inn, så de setter ingen informasjonskapsler og mottar ingenting. For å vite om vi må spørre, bruker vi landet Vercel utleder fra IP-adressen din, og vi lagrer det ikke. Hvis landet er ukjent, spør vi også. Andre steder starter begge når du åpner nettstedet.
+
+Uansett hvor du er, kan du når som helst endre valget med «Valg om informasjonskapsler» nederst på hver side. Hvis du avslår, stopper begge, og informasjonskapslene de har satt på dette nettstedet, slettes. Valget lagres i nettleseren din. I områdene nevnt over spør vi igjen etter seks måneder.
+
 ## Skrifttyper
 
 Når en logo eller listen over skrifttyper trenger en ekstra skrifttype, laster nettleseren den ned fra Googles servere (fonts.gstatic.com). Som med alle andre filer du laster ned, ser Google IP-adressen din, nettleseren din og hvilken skrifttypefil du ba om. Navnet ditt sendes aldri. Store skrifttyper, for eksempel kinesiske og koreanske, er delt opp, og hvilke deler som lastes ned, avhenger av tegnene i navnet.

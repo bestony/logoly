@@ -179,6 +179,14 @@ const hu: Messages = {
 
   language: 'Nyelv',
 
+  stats: {
+    title: 'Látogatási statisztika',
+    text: 'Használhatjuk a Google Analyticset és a Microsoft Clarityt, hogy lássuk, hogyan használják a webhelyet? Cookie-kat helyeznek el, és rögzítik a megnyitott oldalakat, a kattintásokat és a görgetést, de a neveidet és a logóidat nem. Ha elutasítod, minden ugyanúgy működik.',
+    agree: 'Elfogadom',
+    decline: 'Elutasítom',
+    choice: 'Cookie-beállítások',
+  },
+
   // The page of each style. {style} is a style name, such as Pixel
   makeTitle: 'Logókészítő: {style}',
   makeDescription:

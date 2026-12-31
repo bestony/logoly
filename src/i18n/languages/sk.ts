@@ -192,6 +192,14 @@ const sk: Messages = {
 
   language: 'Jazyk',
 
+  stats: {
+    title: 'Štatistika návštev',
+    text: 'Môžeme pomocou Google Analytics a Microsoft Clarity zisťovať, ako sa web používa? Ukladajú súbory cookie a zaznamenávajú otvorené stránky, kliknutia a posúvanie, ale nie vaše názvy ani logá. Ak odmietnete, všetko bude fungovať ďalej.',
+    agree: 'Súhlasím',
+    decline: 'Odmietnuť',
+    choice: 'Voľba cookies',
+  },
+
   makeTitle: 'Tvorba loga: {style}',
   makeDescription:
     'Zadajte názov a hneď ho uvidíte vo vyhotovení „{style}“. Zmeňte písmo, farby a rozloženie a stiahnite si SVG, PDF alebo PNG. Zadarmo, aj na komerčné použitie.',

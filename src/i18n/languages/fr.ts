@@ -192,6 +192,14 @@ const fr: Messages = {
 
   language: 'Langue',
 
+  stats: {
+    title: 'Statistiques de visite',
+    text: 'Pouvons-nous utiliser Google Analytics et Microsoft Clarity pour voir comment le site est utilisé ? Ils déposent des cookies et enregistrent les pages ouvertes, les clics et le défilement, mais pas vos noms ni vos logos. Si vous refusez, tout fonctionne quand même.',
+    agree: 'Accepter',
+    decline: 'Refuser',
+    choice: 'Choix des cookies',
+  },
+
   // The page of each style. {style} is a style name, such as Pixel
   makeTitle: 'Créateur de logo : {style}',
   makeDescription:

@@ -178,6 +178,14 @@ const zh: Messages = {
 
   language: '语言',
 
+  stats: {
+    title: '访问统计',
+    text: '可以用 Google Analytics 和 Microsoft Clarity 了解大家怎样使用网站吗？它们会设置 Cookie，记录你打开的页面、点击和滚动，不包含你的名字和 Logo。拒绝也能正常使用全部功能。',
+    agree: '同意',
+    decline: '拒绝',
+    choice: 'Cookie 选择',
+  },
+
   // 每种风格自己的页面
   makeTitle: '{style} Logo 生成器',
   makeDescription:

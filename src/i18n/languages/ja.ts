@@ -180,6 +180,14 @@ const ja: Messages = {
 
   language: '言語',
 
+  stats: {
+    title: 'アクセス統計',
+    text: 'サイトの使われ方を知るために、Google AnalyticsとMicrosoft Clarityを使用してもよろしいですか？Cookieを設定し、開いたページ、クリック、スクロールを記録しますが、入力した名前やロゴは含まれません。拒否しても、すべての機能を使えます。',
+    agree: '同意する',
+    decline: '拒否する',
+    choice: 'Cookieの選択',
+  },
+
   makeTitle: '{style}のロゴメーカー',
   makeDescription:
     '名前を入力するだけで、「{style}」のロゴがすぐに見られます。フォント、配色、レイアウトを変えて、SVG、PDF、PNGでダウンロードできます。無料で、商用利用もできます。',

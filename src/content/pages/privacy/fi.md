@@ -25,6 +25,12 @@ Näemme Microsoft Clarityn avulla, miten ihmiset käyttävät sivustoa ja mikä 
 
 Sivulla näkyvät nimet, sloganit ja logot peitetään ennen kuin mitään lähetetään, joten tallenteessa näkyy niiden kohdalla tyhjä alue. Microsoft kertoo tietojen käytöstä omassa [tietosuojalausunnossaan](https://privacy.microsoft.com/privacystatement).
 
+## Valintasi tilastoista
+
+Euroopan talousalueella, Isossa-Britanniassa ja Sveitsissä pyydämme ensin suostumuksesi. Ennen kuin hyväksyt, Google Analyticsia ja Microsoft Claritya ei ladata, joten ne eivät aseta evästeitä eivätkä saa mitään tietoja. Tarvitsemme tiedon maasta tietääksemme, pitääkö kysyä. Käytämme maata, jonka Vercel päättelee IP-osoitteestasi, emmekä tallenna sitä. Jos maata ei tunneta, kysymme myös. Muualla molemmat käynnistyvät, kun avaat sivuston.
+
+Voit muuttaa valintaasi milloin tahansa ja missä tahansa jokaisen sivun alareunan kohdasta ”Evästevalinnat”. Jos kieltäydyt, molemmat pysähtyvät ja niiden tälle sivustolle asettamat evästeet poistetaan. Valintasi säilyy selaimessasi. Edellä mainituilla alueilla kysymme uudelleen kuuden kuukauden kuluttua.
+
 ## Fontit
 
 Kun logo tai fonttiluettelo tarvitsee lisäfontin, selaimesi lataa sen Googlen palvelimilta (fonts.gstatic.com). Kuten minkä tahansa ladattavan tiedoston kohdalla Google näkee IP-osoitteesi, selaimesi ja sen, mitä fonttitiedostoa pyysit. Nimeäsi ei koskaan lähetetä. Suuret fontit, kuten kiinalaiset ja korealaiset, on jaettu osiin, ja ladattavat osat riippuvat nimen merkeistä.

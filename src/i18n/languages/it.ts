@@ -187,6 +187,14 @@ const it: Messages = {
 
   language: 'Lingua',
 
+  stats: {
+    title: 'Statistiche di visita',
+    text: 'Possiamo usare Google Analytics e Microsoft Clarity per capire come viene usato il sito? Impostano dei cookie e registrano le pagine aperte, i clic e gli scorrimenti, ma non i tuoi nomi e i tuoi loghi. Se rifiuti, tutto continua a funzionare.',
+    agree: 'Accetta',
+    decline: 'Rifiuta',
+    choice: 'Scelte sui cookie',
+  },
+
   makeTitle: 'Generatore di loghi: {style}',
   makeDescription:
     'Scrivi un nome e guardalo subito nello stile “{style}”. Cambia font, colori e disposizione, poi scarica SVG, PDF o PNG. Gratuito, anche per uso commerciale.',

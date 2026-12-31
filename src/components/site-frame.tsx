@@ -5,7 +5,9 @@ import { localeParam } from '~/i18n/locales';
 import { useI18n } from '~/i18n/use-i18n';
 import { AUTHOR_URL, OPERATOR, PAGES, REPO_URL } from '~/lib/site';
 import { useShowingFavorites } from '~/lib/use-search';
+import { openConsent } from '~/stores/consent';
 import { generatorStore } from '~/stores/generator';
+import { ConsentNotice } from './consent-notice';
 import { LanguageMenu } from './language-menu';
 import { Toasts } from './toast';
 
@@ -17,41 +19,47 @@ export function SiteFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="app">
-      <header className="site-header wrap">
-        <Link
-          to="/{-$locale}"
-          params={params}
-          className="brand"
-          dir="ltr"
-          aria-label={`Logoly, ${t.home}`}
-        >
-          Logo<b>ly</b>
-        </Link>
-        <nav className="site-nav" aria-label="Logoly">
-          <LanguageMenu />
+      <ConsentNotice />
+      <div>
+        <header className="site-header wrap">
           <Link
             to="/{-$locale}"
             params={params}
-            search={showingFavorites ? {} : { view: 'fav' }}
-            className={showingFavorites ? 'plain on' : 'plain'}
+            className="brand"
+            dir="ltr"
+            aria-label={`Logoly, ${t.home}`}
           >
-            {t.favorites} {favorites}
+            Logo<b>ly</b>
           </Link>
-        </nav>
-      </header>
-      {children}
-      <footer className="site-footer wrap">
-        <nav aria-label="Logoly">
-          {PAGES.map((page) => (
-            <Link key={page} to="/{-$locale}/$page" params={{ ...params, page }}>
-              {t.pages[page]}
+          <nav className="site-nav" aria-label="Logoly">
+            <LanguageMenu />
+            <Link
+              to="/{-$locale}"
+              params={params}
+              search={showingFavorites ? {} : { view: 'fav' }}
+              className={showingFavorites ? 'plain on' : 'plain'}
+            >
+              {t.favorites} {favorites}
             </Link>
-          ))}
-          <a href={REPO_URL}>{t.source}</a>
-          <a href={AUTHOR_URL}>© {OPERATOR}</a>
-        </nav>
-        <p>{t.notAffiliated}</p>
-      </footer>
+          </nav>
+        </header>
+        {children}
+        <footer className="site-footer wrap">
+          <nav aria-label="Logoly">
+            {PAGES.map((page) => (
+              <Link key={page} to="/{-$locale}/$page" params={{ ...params, page }}>
+                {t.pages[page]}
+              </Link>
+            ))}
+            <button type="button" id="stats-choice" className="link" onClick={openConsent}>
+              {t.stats.choice}
+            </button>
+            <a href={REPO_URL}>{t.source}</a>
+            <a href={AUTHOR_URL}>© {OPERATOR}</a>
+          </nav>
+          <p>{t.notAffiliated}</p>
+        </footer>
+      </div>
       <Toasts />
     </div>
   );

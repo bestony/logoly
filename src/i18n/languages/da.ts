@@ -186,6 +186,14 @@ const da: Messages = {
 
   language: 'Sprog',
 
+  stats: {
+    title: 'Besøgsstatistik',
+    text: 'Må vi bruge Google Analytics og Microsoft Clarity til at se, hvordan webstedet bruges? De sætter cookies og registrerer åbnede sider, klik og rulning, men ikke dine navne eller logoer. Hvis du afviser, virker alt stadig.',
+    agree: 'Accepter',
+    decline: 'Afvis',
+    choice: 'Cookievalg',
+  },
+
   // Siden for hver stil
   makeTitle: 'Logogenerator: {style}',
   makeDescription:

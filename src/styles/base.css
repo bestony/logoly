@@ -211,8 +211,16 @@ input[type="range"] {
 }
 
 /* 手指点得准 */
-.site-footer nav a {
+.site-footer nav :is(a, button) {
   padding-block: 6px;
+}
+
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
 }
 
 .site-footer p {
@@ -239,6 +247,78 @@ input[type="range"] {
 
 .app {
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 统计询问条。代码里在最前面，键盘先走到；看上去贴在底部，页面滚到底时不盖住页脚 */
+
+.notice-slot {
+  order: 1;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+}
+
+.notice {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-block: 14px;
+  border-top: 2px solid var(--ink);
+  background: var(--bg);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.12);
+}
+
+.notice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+
+.notice-row > div:first-child {
+  flex: 1 1 420px;
+}
+
+.notice h2 {
+  margin: 0;
+  font-size: 16px;
+  outline: 0;
+}
+
+.notice p {
+  margin: 2px 0 0;
+  max-width: 76ch;
+  font-size: 14px;
+}
+
+/* 两个按钮一样大、一样醒目 */
+.notice-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 0 1 320px;
+}
+
+.notice-answers .plain {
+  border-color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .notice-answers {
+    flex-basis: 100%;
+  }
+}
+
+/* 用 Tab 走到的按钮不藏在询问条后面，提示条改到上面 */
+html:has(.notice) {
+  scroll-padding-bottom: 240px;
+}
+
+body:has(.notice) .toasts {
+  top: 16px;
+  bottom: auto;
 }
 
 .glyph {

@@ -25,6 +25,12 @@ Z Microsoft Clarity ugotavljamo, kako ljudje uporabljajo spletno mesto in kaj ji
 
 Imena, slogani in logotipi na strani se zakrijejo, preden se kar koli pošlje, zato je na posnetku na njihovem mestu prazen prostor. Microsoft v svoji [izjavi o zasebnosti](https://privacy.microsoft.com/privacystatement) pojasnjuje, kako podatke uporablja.
 
+## Vaša izbira glede statistike
+
+V Evropskem gospodarskem prostoru, Združenem kraljestvu in Švici vas najprej prosimo za soglasje. Dokler se ne strinjate, se Google Analytics in Microsoft Clarity ne naložita, zato ne nastavita piškotkov in ne prejmeta ničesar. Da vemo, ali moramo vprašati, uporabimo državo, ki jo Vercel ugotovi iz vašega naslova IP, in je ne shranimo. Če država ni znana, prav tako vprašamo. Drugje se obe orodji zaženeta, ko odprete spletno mesto.
+
+Kjer koli ste, lahko svojo izbiro kadar koli spremenite z »Izbira piškotkov« na dnu vsake strani. Če zavrnete, se obe orodji ustavita, piškotki, ki sta jih nastavili na tem spletnem mestu, pa se izbrišejo. Vaša izbira ostane v vašem brskalniku. Na zgoraj navedenih območjih po šestih mesecih vprašamo znova.
+
 ## Pisave
 
 Ko logotip ali seznam pisav potrebuje dodatno pisavo, jo vaš brskalnik prenese z Googlovih strežnikov (fonts.gstatic.com). Kot pri vsaki preneseni datoteki Google vidi vaš naslov IP, brskalnik in to, katero datoteko pisave ste zahtevali. Vaše ime se nikoli ne pošlje. Velike pisave, na primer kitajske in korejske, se prenašajo po delih, kateri deli se prenesejo, pa je odvisno od znakov v imenu.

@@ -183,6 +183,14 @@ const ms: Messages = {
 
   language: 'Bahasa',
 
+  stats: {
+    title: 'Statistik lawatan',
+    text: 'Bolehkah kami menggunakan Google Analytics dan Microsoft Clarity untuk melihat cara laman ini digunakan? Kedua-duanya menetapkan kuki dan merekodkan halaman yang anda buka, klik dan tatalan, tetapi bukan nama atau logo anda. Jika anda menolak, semuanya tetap berfungsi.',
+    agree: 'Setuju',
+    decline: 'Tolak',
+    choice: 'Pilihan kuki',
+  },
+
   // Halaman setiap gaya. {style} ialah nama gaya, contohnya Piksel
   makeTitle: 'Pembuat logo: {style}',
   makeDescription:

@@ -169,6 +169,14 @@ const zhTw: Messages = {
 
   language: '語言',
 
+  stats: {
+    title: '造訪統計',
+    text: '可以使用 Google Analytics 和 Microsoft Clarity 瞭解大家如何使用網站嗎？它們會設定 Cookie，記錄你開啟的頁面、點擊和捲動，不包含你的名字和 Logo。拒絕後所有功能仍可正常使用。',
+    agree: '同意',
+    decline: '拒絕',
+    choice: 'Cookie 選擇',
+  },
+
   makeTitle: '{style} Logo 產生器',
   makeDescription:
     '輸入名稱，馬上看到「{style}」的 Logo。更換字型、配色和排列方式，再下載 SVG、PDF 或 PNG。免費，也可以商用。',

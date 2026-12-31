@@ -25,6 +25,12 @@ Używamy Microsoft Clarity, aby zobaczyć, jak ludzie korzystają z serwisu i co
 
 Nazwy, slogany i logo na stronie są maskowane przed wysłaniem czegokolwiek, więc na nagraniu w ich miejscu widać puste pole. Microsoft wyjaśnia, jak wykorzystuje te dane, w swoim [oświadczeniu o ochronie prywatności](https://privacy.microsoft.com/privacystatement).
 
+## Twój wybór dotyczący statystyk
+
+W Europejskim Obszarze Gospodarczym, Wielkiej Brytanii i Szwajcarii najpierw prosimy o zgodę. Dopóki jej nie wyrazisz, Google Analytics i Microsoft Clarity nie są ładowane, więc nie zapisują plików cookie i niczego nie otrzymują. Aby wiedzieć, czy trzeba zapytać, używamy kraju, który Vercel ustala na podstawie adresu IP, i nie zapisujemy go. Jeśli kraj jest nieznany, również pytamy. W innych miejscach obie usługi uruchamiają się po otwarciu serwisu.
+
+Niezależnie od miejsca możesz w każdej chwili zmienić wybór, używając „Wybór plików cookie” na dole każdej strony. Jeśli odmówisz, obie usługi zostaną zatrzymane, a pliki cookie zapisane przez nie w tym serwisie zostaną usunięte. Twój wybór jest przechowywany w przeglądarce. W wymienionych wyżej miejscach pytamy ponownie po sześciu miesiącach.
+
 ## Fonty
 
 Gdy logo lub lista fontów wymaga dodatkowego fontu, przeglądarka pobiera go z serwerów Google (fonts.gstatic.com). Tak jak przy pobieraniu każdego pliku, Google widzi Twój adres IP, przeglądarkę i to, o który plik fontu prosisz. Wpisana nazwa nigdy nie jest wysyłana. Duże fonty, na przykład chińskie i koreańskie, są podzielone na części, a to, które części zostaną pobrane, zależy od znaków w nazwie.

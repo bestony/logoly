@@ -25,6 +25,12 @@ Nous utilisons Microsoft Clarity pour voir comment le site est utilisé et ce qu
 
 Les noms, les slogans et les logos présents sur la page sont masqués avant tout envoi : un enregistrement montre donc un espace vide à leur place. Microsoft explique comment il utilise les données dans sa [déclaration de confidentialité](https://privacy.microsoft.com/privacystatement).
 
+## Votre choix concernant les statistiques
+
+Dans l’Espace économique européen, au Royaume-Uni et en Suisse, nous demandons d’abord votre consentement. Tant que vous n’avez pas accepté, Google Analytics et Microsoft Clarity ne sont pas chargés : ils ne déposent aucun cookie et ne reçoivent rien. Pour savoir s’il faut vous poser la question, nous utilisons le pays que Vercel déduit de votre adresse IP, sans le conserver. Si le pays est inconnu, nous posons aussi la question. Ailleurs, les deux démarrent à l’ouverture du site.
+
+Où que vous soyez, vous pouvez changer d’avis à tout moment avec « Choix des cookies » en bas de chaque page. Si vous refusez, les deux s’arrêtent et les cookies qu’ils ont déposés sur ce site sont supprimés. Votre choix est conservé dans votre navigateur. Dans les pays mentionnés ci-dessus, nous vous reposons la question au bout de six mois.
+
 ## Polices
 
 Quand un logo ou la liste des polices a besoin d’une police supplémentaire, votre navigateur la télécharge depuis les serveurs de Google (fonts.gstatic.com). Comme pour tout fichier téléchargé, Google voit votre adresse IP, votre navigateur et le fichier de police demandé. Votre nom n’est jamais envoyé. Les polices volumineuses, comme les polices chinoises et coréennes, sont divisées en plusieurs parties, et les parties téléchargées dépendent des caractères du nom.
