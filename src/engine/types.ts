@@ -1,4 +1,4 @@
-/** 内置字体的文件名，或 gf:字体名:字重（斜体在后面加 i）、gc:中文字体名 */
+/** 内置字体的文件名，或 gf:字体名:字重（斜体在后面加 i）、gc:中文字体名、gh:韩文字体名:字重 */
 export type FontId = string;
 export type LetterCase = 'as' | 'lower' | 'upper' | 'title';
 

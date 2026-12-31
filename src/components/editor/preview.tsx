@@ -82,7 +82,7 @@ export function Preview({ spec, usable, onStep }: Props) {
         <div>
           <div className="mock-tab">
             <Markup svg={value?.small} />
-            <b>{clean(spec.name).t}</b>
+            <b>{clean(spec.name).text}</b>
           </div>
           <p className="label">{t.mockTab}</p>
         </div>

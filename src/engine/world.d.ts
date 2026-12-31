@@ -1,0 +1,11 @@
+export function scriptOf(ch: string): string | undefined;
+export function scriptsOf(text: string): string;
+export function joinMarks(text: string): string;
+export function splitMarks(text: string): string;
+export function initialLetters(word: string): string[];
+export function isRtl(text: string): boolean;
+export function toVisual(text: string, rtl?: boolean): string;
+export function upperOf(ch: string): string;
+export const FALLBACKS: Record<'sans' | 'serif' | 'script' | 'mono' | 'pixel', string[]>;
+export const LAST_RESORT: string[];
+export const KOREAN_FOR: Record<string, string>;

@@ -123,7 +123,7 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
 
-      {/[A-Za-z]/.test(name) && !style.noText && (
+      {/\p{Lu}|\p{Ll}/u.test(name) && !style.noText && (
         <Section label={t.letterCase}>
           <Choices
             value={spec.cs || style.cs || info(font).cs}

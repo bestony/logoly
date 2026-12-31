@@ -20,6 +20,8 @@ export interface GoogleFamily {
   ws: number[];
   /** 斜体的默认字重和全部字重 */
   it?: { w: number; ws: number[] };
+  /** 除了英文还能写哪些文字，见 scripts.js 的 ALPHABETS */
+  scripts: string;
 }
 
 export interface Drawing {
@@ -48,9 +50,14 @@ type Drawable = Pick<Spec, 'style' | 'fl' | 'fc' | 'o'> &
 
 export const FONTS: Record<FontId, FontDef>;
 /** Google Fonts 全库，library() 下载清单以后才有内容 */
-export const GF: { list: GoogleFamily[]; cats: string[] };
+export const GF: {
+  list: GoogleFamily[];
+  cats: string[];
+  fams: Map<string, GoogleFamily>;
+  korean: Map<string, unknown>;
+};
 export function library(): Promise<unknown>;
-/** 全库里适合这种风格和名字的字体。c 是分类，中文字体是 -1 */
+/** 全库里适合这种风格和名字的字体。c 是分类，中文和韩文字体是 -1 */
 export function libraryFor(
   style: string,
   name: string,
@@ -66,6 +73,7 @@ export function ital(id: FontId): boolean;
 /** 换成同一款字体的斜体或正体，字重取最接近的 */
 export function slant(id: FontId, italic: boolean): FontId;
 export const STYLES: StyleDef[] & Record<string, StyleDef>;
+/** 汉字、假名和韩文字 */
 export const CJK: RegExp;
 /** 字体下载进度，on 在每次变化时调用 */
 export const stat: {
@@ -75,8 +83,8 @@ export const stat: {
   on: ((stat: { todo: number; bytes: number }) => void) | null;
 };
 export function load(id: FontId): Promise<unknown>;
-/** 去掉没有字形的字符。t 是留下的，bad 是去掉的 */
-export function clean(name: string): { t: string; bad: string[]; ext: string[] };
+/** 去掉没有字形的字符。text 是留下的文字，t 是给引擎用的同一段字（泰文一个组合算一个字符），bad 是去掉的 */
+export function clean(name: string): { t: string; text: string; bad: string[]; ext: string[] };
 /** 不适合时返回中文原因，适合时返回空串 */
 export function why(style: string, name: string, sub?: string): string;
 export function fits(style: string, name: string, sub?: string): boolean;

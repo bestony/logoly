@@ -1,6 +1,21 @@
 import { CHARS } from './chars.js';
 import { withoutLigatures } from './font-file.js';
 import { CHINESE_CHUNK, LATIN_CHUNK } from './google-fonts-layout.js';
+import { COMMON_HANGUL, HANGUL, hangulOrder, KOREAN_CHUNK } from './scripts.js';
+import {
+  clusterGlyph,
+  FALLBACKS,
+  initialLetters,
+  isRtl,
+  joinMarks,
+  KOREAN_FOR,
+  LAST_RESORT,
+  scriptOf,
+  scriptsOf,
+  splitMarks,
+  toVisual,
+  upperOf,
+} from './world.js';
 
 // Logo 引擎：输入名字和参数，输出纯 SVG 路径（不依赖字体文件）
 const FONTS = {};
@@ -39,15 +54,16 @@ addF('noto-sans-sc-500|思源黑体 中|0', 'part');
 addF('noto-sans-sc-300|思源黑体 细|0', 'part');
 addF('fusion-pixel|缝合像素|0', 'cjkpixel');
 const grp = (...g) => Object.keys(FONTS).filter((k) => g.includes(FONTS[k].group));
-// Google Fonts 全库：id 是 gf:字体名:字重（英文，斜体在字重后加 i）或 gc:字体名（中文）；清单 fonts/google/index.json 用到时才取
+// Google Fonts 全库：id 是 gf:字体名:字重（英文，斜体在字重后加 i）、gc:字体名（中文）、gh:字体名:字重（韩文）；清单 fonts/google/index.json 用到时才取
 const GF = {
   fams: new Map(),
   slug: new Map(),
   cjk: new Map(),
+  korean: new Map(),
   list: [],
   cats: ['sans', 'serif', 'display', 'hand', 'mono'],
 };
-const isG = (id) => typeof id === 'string' && /^g[fc]:/.test(id);
+const isG = (id) => typeof id === 'string' && /^g[fch]:/.test(id);
 const ital = (id) => typeof id === 'string' && /^gf:.*i$/.test(id);
 const slugOf = (n) => n.toLowerCase().replace(/ /g, '-');
 const GTRACK = [-0.03, -0.01, -0.01, 0, -0.04],
@@ -56,8 +72,9 @@ const GTRACK = [-0.03, -0.01, -0.01, 0, -0.04],
 const info = (id) => {
   if (FONTS[id]) return FONTS[id];
   if (!isG(id)) return FONTS['outfit-700'];
-  const [k, n, w] = id.split(':'),
-    f = k === 'gf' ? GF.fams.get(n) : GF.cjk.get(n);
+  const [k, n, w] = id.split(':');
+  if (k === 'gh') return { name: n, weight: +w, ...NOTE, track: 0, group: 'gh' };
+  const f = k === 'gf' ? GF.fams.get(n) : GF.cjk.get(n);
   if (!f) return { name: n, weight: parseInt(w) || 400, ...NOTE };
   return (FONTS[id] =
     k === 'gf'
@@ -72,7 +89,8 @@ const info = (id) => {
         }
       : { name: n, weight: 400, track: 0, cs: 'as', group: 'gc' });
 };
-const CJK = /[\u2e80-\u9fff\uf900-\ufaff]/;
+// 韩文和中文一样是方块字，排版上按中文处理
+const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uac00-\ud7a3]/;
 
 // 繁体、生僻字和假名放在扩展字体里，按需加载；中文字体里混排的英文，必要时换成配对的英文字体
 const EXTF = ['noto-sans-sc-900', 'noto-serif-sc-700'];
@@ -97,27 +115,36 @@ const covers = (id, ch) => {
     i = ORDER.get(ch);
   return !f || i === undefined || !!(f.cov[i >> 3] & (1 << (i & 7)));
 };
+// 韩文字排在第几个；字体的分段按这个顺序
+let hangul;
+const hangulAt = (ch) => (hangul ||= new Map(hangulOrder().map((c, i) => [c, i]))).get(ch);
+const koreanHas = (id, ch) =>
+  hangulAt(ch) < COMMON_HANGUL || GF.korean.get(id.slice(3))?.full !== false;
 const LOWLAT = /^[ -~·]$/; // 中文字体自带的英文字符
-// 去掉没有字形的字符（表情、韩文等）；bad 是去掉的，ext 是要用扩展字体的
+// 去掉没有字形的字符（表情、阿拉伯文等）；bad 是去掉的，ext 是要用扩展字体的。
+// t 给引擎用，泰文的组合已经换成代替的字符；text 是能显示的文字
 const cleaned = new Map();
 function clean(name) {
   if (cleaned.has(name)) return cleaned.get(name);
   const bad = new Set(),
     ext = new Set();
   let t = '';
-  for (const ch of name.normalize('NFC')) {
+  for (const ch of splitMarks(name).normalize('NFC')) {
     if (/\s/.test(ch)) t += ' ';
     else if (LAT.has(ch) || BASE.has(ch)) t += ch;
     else if (EXT.has(ch)) {
       t += ch;
       ext.add(ch);
-    } else if (!/[\u200b-\u200f\ufe00-\ufe0f]/.test(ch)) bad.add(ch);
+    } else if (scriptOf(ch)) t += ch;
+    else if (!/[\u200b-\u200f\ufe00-\ufe0f]/.test(ch)) bad.add(ch);
   }
+  const text = splitMarks(t.replace(/ +/g, ' ').trim());
   const r = {
-    t: t.replace(/ +/g, ' ').trim(),
+    t: joinMarks(text),
+    text,
     bad: [...bad],
     ext: [...ext],
-    px: [...t].some((ch) => PXNO.has(ch)),
+    px: [...t].some((ch) => PXNO.has(ch) || HANGUL.test(ch)),
   };
   if (cleaned.size > 500) cleaned.clear();
   cleaned.set(name, r);
@@ -169,7 +196,7 @@ let idx;
 const library = () =>
   (idx ||= json('index')
     .then((d) => {
-      GF.list = d.fonts.map(([n, c, w, ws, l, lic, it], i) => {
+      GF.list = d.fonts.map(([n, c, w, ws, l, lic, it, scripts = ''], i) => {
         const f = {
           n,
           c,
@@ -177,7 +204,8 @@ const library = () =>
           ws: ws || [w],
           lack: d.lack[l],
           lic,
-          it: it && { w: it[0], ws: it[1], lack: d.lack[it[2]] },
+          scripts,
+          it: it ? { w: it[0], ws: it[1], lack: d.lack[it[2]] } : undefined,
           urls: 'latin-' + Math.floor(i / LATIN_CHUNK),
         };
         GF.fams.set(n, f);
@@ -186,6 +214,9 @@ const library = () =>
       });
       d.cjk.forEach(([n, , cov, lack], i) =>
         GF.cjk.set(n, { n, cov: new Uint8Array(unb64(cov)), lack, urls: 'chinese-' + i }),
+      );
+      (d.korean ?? []).forEach(([n, w, full, lack, listed], i) =>
+        GF.korean.set(n + ':' + w, { n, w, full: !!full, lack, listed, urls: 'korean-' + i }),
       );
       return GF;
     })
@@ -200,14 +231,14 @@ const lists = {},
       delete lists[k];
       throw e;
     }));
-// 取一款 Google 字体的字形文件；中文的 id 可以带 #n，表示第 n 段
+// 取一款 Google 字体的字形文件；中文和韩文的 id 可以带 #n，表示第 n 段
 async function gfile(id) {
   await library();
-  const [k, n, w] = id.split(':'),
-    [nm, i] = n.split('#'),
-    f = (k === 'gc' ? GF.cjk : GF.fams).get(nm);
-  if (!f) throw Error('没有这款字体：' + nm);
-  const url = (await urlList(f.urls))[k === 'gc' ? (i === undefined ? 0 : +i + 1) : n + ':' + w];
+  const [whole, i] = id.split('#'),
+    [k, n, w] = whole.split(':'),
+    f = k === 'gh' ? GF.korean.get(n + ':' + w) : (k === 'gc' ? GF.cjk : GF.fams).get(n);
+  if (!f) throw Error('没有这款字体：' + n);
+  const url = (await urlList(f.urls))[k === 'gf' ? n + ':' + w : i === undefined ? 0 : +i + 1];
   if (!url) throw Error('没有这个字重：' + id);
   return grab('https://fonts.gstatic.com/' + url);
 }
@@ -230,13 +261,13 @@ const E = 100,
   n2 = (v) => +v.toFixed(2);
 const glyph = (f, ch) =>
   (f._g[ch] ||= (() => {
-    const g = f.charToGlyph(ch),
+    const g = clusterGlyph(f, ch) || f.charToGlyph(ch),
       b = g.getPath(0, 0, E).getBoundingBox();
     return { g, b, empty: b.x1 === b.x2, aw: (g.advanceWidth * E) / f.unitsPerEm };
   })());
 const cap = (id) => {
   const f = loaded[id],
-    c = f.charToGlyphIndex('国') ? '国' : 'H';
+    c = ['国', '국'].find((ch) => f.charToGlyphIndex(ch)) || 'H';
   return -glyph(f, c).b.y1;
 };
 // 一行文字 -> 每个字的路径与外框
@@ -246,9 +277,19 @@ const swapLat = (id, text) =>
     ? /[A-Za-z]/.test(text)
     : [...text].some((ch) => LAT.has(ch) && !LOWLAT.test(ch) && !BASE.has(ch)));
 function pick(id, ch, sw) {
+  if (HANGUL.test(ch)) {
+    const k = koreanOf(id);
+    return [
+      (koreanHas(k, ch) ? k : KOREAN_FOR[EXTF[0]]) + '#' + Math.floor(hangulAt(ch) / KOREAN_CHUNK),
+      1,
+    ];
+  }
+  const sc = scriptOf(ch);
+  if (sc) return [scriptsOfFont(id).includes(sc) ? id : alphabetFont(id, sc), 1];
   if (isG(id)) {
+    const list = { c: GF.cjk, h: GF.korean }[id[1]];
     if (LAT.has(ch) || ch === ' ')
-      return (id[1] === 'c' ? GF.cjk.get(id.slice(3)) : info(id))?.lack?.includes(ch)
+      return (list ? list.get(id.slice(3)) : info(id))?.lack?.includes(ch)
         ? ['outfit-700', 1]
         : [id, 1];
     if (id[1] === 'c' && covers(id, ch)) return [id + '#' + Math.floor(ORDER.get(ch) / CHUNK), 1];
@@ -304,12 +345,7 @@ const box = (vis, gl = vis) => ({
   y1: Math.max(...vis.map((g) => g.y1)),
 });
 const dOf = (g, dx = 0, dy = 0) =>
-  g.q.empty
-    ? ''
-    : g.f
-        .charToGlyph(g.ch)
-        .getPath(g.x + dx, dy + (g.y || 0), E * g.k)
-        .toPathData(2);
+  g.q.empty ? '' : g.q.g.getPath(g.x + dx, dy + (g.y || 0), E * g.k).toPathData(2);
 const text = (r, fill, dx = 0, dy = 0) =>
   `<path fill="${fill}" d="${r.gl.map((g) => dOf(g, dx, dy)).join('')}"/>`;
 const rect = (x, y, w, h, fill, r = 0, x2 = '') =>
@@ -334,7 +370,7 @@ function autoSplit(t) {
   let m;
   if (n < 2) return 1;
   if ((m = t.trim().indexOf(' ')) > 0) return [...t.slice(0, m)].length;
-  for (let i = 1; i < n; i++) if (/[a-z]/.test(s[i - 1]) && /[A-Z]/.test(s[i])) return i;
+  for (let i = 1; i < n; i++) if (/\p{Ll}/u.test(s[i - 1]) && /\p{Lu}/u.test(s[i])) return i;
   if (CJK.test(t)) return n === 2 ? 1 : n === 3 ? 2 : Math.ceil(n / 2);
   for (const e of TAILS) if (t.toLowerCase().endsWith(e) && n - e.length >= 2) return n - e.length;
   return Math.max(1, Math.round(n * 0.55));
@@ -342,8 +378,8 @@ function autoSplit(t) {
 const up = (t) =>
   [...t]
     .map((ch) => {
-      const u = ch.toUpperCase();
-      return [...u].every((x) => LAT.has(x) || x === ' ') ? u : ch;
+      const u = upperOf(ch);
+      return [...u].every((x) => LAT.has(x) || x === ' ' || scriptOf(x)) ? u : ch;
     })
     .join(''); // 大写后没有字形的字符保持原样
 const setCase = (t, c) =>
@@ -352,21 +388,28 @@ const setCase = (t, c) =>
     : c === 'upper'
       ? up(t)
       : c === 'title'
-        ? t.toLowerCase().replace(/(^|\s)\S/g, up)
+        ? t
+            .toLowerCase()
+            .replace(/(^|\s)\S/g, (x) => (scriptsOf(x) === 'g' ? x.toUpperCase() : up(x)))
         : t;
 function initials(t, n) {
-  const w = t.trim().split(/\s+/);
-  if (n === 1) return up([...w[0]][0]);
-  if (w.length > 1) return up([...w[0]][0] + [...w[1]][0]);
-  const c = [...t].filter((x) => /[A-Z]/.test(x));
-  if (c.length > 1 && c.length < t.length) return c[0] + c[1];
-  return up([...w[0]].slice(0, 2).join(''));
+  const w = t.trim().split(/\s+/).map(initialLetters);
+  if (n === 1) return up(w[0][0]);
+  if (w.length > 1) return up(w[0][0] + w[1][0]);
+  const c = [...t].filter((x) => /\p{Lu}/u.test(x));
+  if (c.length > 1 && c.length < t.length) return up(c[0] + c[1]);
+  return up(w[0].slice(0, 2).join(''));
 }
-const halves = (c) => {
-  const s = [...c.t],
-    k = Math.min(Math.max(1, c.split || autoSplit(c.t)), s.length - 1);
-  return [s.slice(0, k).join('').trimEnd(), s.slice(k).join('').trimStart()];
+// 名字拆成两段。从左往右排时 [左, 右]，上下排时 [上, 下]：从右往左读的名字，前半段在右边或上面
+const halves = (c, stacked) => {
+  const s = [...c.L],
+    k = Math.min(Math.max(1, c.split || autoSplit(c.L)), s.length - 1),
+    parts = [s.slice(0, k).join('').trimEnd(), s.slice(k).join('').trimStart()].map((t) =>
+      toVisual(t, c.rtl),
+    );
+  return c.rtl && !stacked ? parts.reverse() : parts;
 };
+const flip = (c, key, a, b) => (c.rtl ? { ...c, [key]: c[key] === a ? b : a } : c);
 // 长名字自动排成两行
 const wide = (t) => [...t].reduce((n, ch) => n + (CJK.test(ch) ? 1.7 : 1), 0);
 const isTwo = (c) =>
@@ -387,10 +430,10 @@ function name1(c, center) {
   if (!isTwo(c)) {
     const r = run(c.f, c.t, c.track);
     r.mid = -cap(c.f) / 2;
-    r.end = [r.x1, 0];
+    r.end = [c.rtl ? r.x0 : r.x1, 0];
     return r;
   }
-  const [a, b] = halves({ ...c, split: c.split || lineSplit(c.t) }),
+  const [a, b] = halves({ ...c, split: c.split || lineSplit(c.L) }, 1),
     ra = run(c.f, a, c.track),
     rb = run(c.f, b, c.track),
     H = cap(c.f),
@@ -401,7 +444,7 @@ function name1(c, center) {
     [ra, 0],
     [rb, dy],
   ]) {
-    const dx = (center ? (W - (r.x1 - r.x0)) / 2 : 0) - r.x0;
+    const dx = (W - (r.x1 - r.x0)) * (center ? 0.5 : c.rtl ? 1 : 0) - r.x0;
     for (const g of r.gl)
       out.push({ ...g, x: g.x + dx, x0: g.x0 + dx, x1: g.x1 + dx, y, y0: g.y0 + y, y1: g.y1 + y });
   }
@@ -411,12 +454,12 @@ function name1(c, center) {
   );
   r.two = true;
   r.mid = (r.y0 + r.y1) / 2;
-  r.end = [out.at(-1).x1, dy];
+  r.end = [c.rtl ? Math.min(...out.filter((g) => g.y).map((g) => g.x0)) : out.at(-1).x1, dy];
   return r;
 }
 const spaced = (c) => {
-  const s = [...c.t],
-    k = c.split || autoSplit(c.t);
+  const s = [...c.L],
+    k = c.split || autoSplit(c.L);
   return s[k] === ' ' || s[k - 1] === ' ';
 };
 const mix = (a, b, dark) =>
@@ -471,7 +514,7 @@ function ink(r, y0, slope, xm) {
       px = x;
       py = y;
     };
-    for (const c of g.f.charToGlyph(g.ch).getPath(g.x, g.y || 0, E * g.k).commands) {
+    for (const c of g.q.g.getPath(g.x, g.y || 0, E * g.k).commands) {
       if (c.type === 'M') {
         [px, py] = [sx, sy] = T(c.x, c.y);
       } else if (c.type === 'Z') seg(sx, sy);
@@ -588,9 +631,11 @@ const STYLES = [
         px = H * 0.24,
         py = H * 0.4;
       // 每段的外框。色块上下留得一样多，有下伸笔画时再放宽
-      const [a, b] = halves(c).map((t, i) => {
+      const v = c.lay === 'v',
+        side = v ? c.side : flip(c, 'side', 'first', 'last').side;
+      const [a, b] = halves(c, v).map((t, i) => {
         const r = run(c.f, t, c.track),
-          box = (i === 0) === (c.side === 'first');
+          box = (i === 0) === (side === 'first');
         return {
           r,
           box,
@@ -599,8 +644,7 @@ const STYLES = [
           bot: box ? Math.max(py, r.y1 + H * 0.15) : Math.max(0, r.y1),
         };
       });
-      const v = c.lay === 'v',
-        W = Math.max(a.w, b.w);
+      const W = Math.max(a.w, b.w);
       // 上下排时色块和整个 Logo 一样宽
       const part = (s, x, y, w) =>
         (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, H * 0.17) : '') +
@@ -644,6 +688,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
+      c = flip(c, 'side', 'first', 'last');
       const [a, b] = halves(c),
         ra = run(c.f, a, c.track),
         rb = run(c.f, b, c.track),
@@ -767,7 +812,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
-      const r = run(c.f, initials(c.t, +c.n), -0.05),
+      const r = run(c.f, toVisual(initials(c.L, +c.n)), -0.05),
         w = r.x1 - r.x0,
         h = r.y1 - r.y0,
         S = Math.max(h * 2.05, w * (c.shape === 'circle' ? 1.65 : 1.5), cap(c.f) * 1.9);
@@ -814,11 +859,11 @@ const STYLES = [
         b = bx(r),
         q = H * 0.14;
       if (c.kind === 'dot') {
-        const x = r.end[0] + H * 0.09 + q,
+        const x = r.end[0] + (H * 0.09 + q) * (c.rtl ? -1 : 1),
           y = r.end[1];
         return [
           text(r, c.p.fg) + circ(x, y - q, q, c.p.ac),
-          [b[0], b[1], Math.max(b[2], x + q), Math.max(b[3], y)],
+          [Math.min(b[0], x - q), b[1], Math.max(b[2], x + q), Math.max(b[3], y)],
         ];
       }
       if (c.kind === 'top') {
@@ -894,7 +939,7 @@ const STYLES = [
           [r.x0 - p * 1.15 - o, y0 - o, r.x1 + p * 1.15 + o, y1 + o],
         ];
       }
-      const [a, b] = halves(c);
+      const [a, b] = halves(c, c.kind === 'two');
       let ra = run(c.f, a, c.track),
         rb = run(c.f, b, c.track);
       if (c.kind === 'pill') {
@@ -1128,6 +1173,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
+      c = flip(c, 'order', 'bold', 'thin');
       const [a, b] = halves(c),
         th = c.th,
         ra = run(c.order === 'bold' ? c.f : th, a, c.track),
@@ -1360,13 +1406,13 @@ const STYLES = [
         H = cap(c.f),
         b = bx(r);
       if (c.cur === 'none') return [text(r, c.p.fg), b];
-      const x = r.end[0] + H * 0.2,
+      const w = H * 0.7,
+        x = c.rtl ? r.end[0] - H * 0.2 - w : r.end[0] + H * 0.2,
         y = r.end[1],
-        w = H * 0.7,
         h = c.cur === 'under' ? H * 0.16 : H;
       return [
         text(r, c.p.fg) + rect(x, y - h, w, h, c.p.ac),
-        [b[0], b[1], Math.max(b[2], x + w), Math.max(y, b[3])],
+        [Math.min(b[0], x), b[1], Math.max(b[2], x + w), Math.max(y, b[3])],
       ];
     },
   },
@@ -1375,7 +1421,10 @@ const STYLES = [
     name: '堆叠方阵',
     fl: HEAVY.concat('rubik-700', 'space-grotesk-700'),
     fc: ALLC,
-    ok: (t) => len(t) >= 4 && len(t) <= 12 && !(CJK.test(t) && /[A-Za-z]/.test(t)),
+    ok: (t) =>
+      len(t) >= 4 &&
+      len(t) <= 12 &&
+      !((CJK.test(t) && /[A-Za-z]/.test(t)) || (isRtl(t) && /[A-Za-z0-9]/.test(t))),
     keys: 'fg,ac,on',
     why: '名字要在 4 到 12 个字之间，不能中英混排',
     cs: 'upper',
@@ -1399,7 +1448,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
-      const r = run(c.f, c.t.replace(/\s/g, '')),
+      const r = run(c.f, c.L.replace(/\s/g, '')),
         n = r.gl.length,
         H = cap(c.f),
         fill = c.base === 'fill';
@@ -1422,7 +1471,7 @@ const STYLES = [
         s += text(
           { gl: [g] },
           fill ? (alt ? second(c) : c.p.on) : alt ? c.p.ac : c.p.fg,
-          ((i % N) + 0.5) * W - (g.x0 + g.x1) / 2,
+          ((c.rtl ? N - 1 - (i % N) : i % N) + 0.5) * W - (g.x0 + g.x1) / 2,
           y * L,
         );
       });
@@ -1792,9 +1841,9 @@ const STYLES = [
         s += `<g transform="translate(${n2(-12 * z)} ${n2(-12 * z)}) scale(${n2(z)})" fill="none" color="${c.p.ac}" stroke="${c.p.ac}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>`;
       }
       if (c.mid === 'letter') {
-        const t0 = run(c.f, initials(c.t, 1)),
+        const t0 = run(c.f, initials(c.L, 1)),
           z = Math.min((Q * 0.85) / (t0.y1 - t0.y0), (Q * 0.95) / (t0.x1 - t0.x0)),
-          t = run(c.f, initials(c.t, 1), 0, z);
+          t = run(c.f, initials(c.L, 1), 0, z);
         s += text(t, c.p.ac, -(t.x0 + t.x1) / 2, -(t.y0 + t.y1) / 2);
       }
       const e = Q + H * 1.06;
@@ -1944,7 +1993,7 @@ const STYLES = [
           i = Math.ceil(words.length / 2),
           ls = words.length > 1 ? [words.slice(0, i).join(' '), words.slice(i).join(' ')] : [c.sub],
           k = ls.length > 1 ? 0.42 : 0.5,
-          R2 = ls.map((l) => run(sf, l, 0.01, k)),
+          R2 = ls.map((l) => run(sf, toVisual(l), 0.01, k)),
           sh = cap(sf) * k,
           lh = sh * 1.75,
           x = W + H * 0.42,
@@ -1958,11 +2007,14 @@ const STYLES = [
           [0, Math.min(r.y0, v0), tx + Math.max(...R2.map((q) => q.x1 - q.x0)), Math.max(r.y1, v1)],
         ];
       }
+      // 泰文字母上下带符号，不能拉得太开
+      const line1 = toVisual(cj ? c.sub : up(c.sub)),
+        wideTrack = cj ? 0.2 : scriptsOf(c.sub).includes('t') ? 0.06 : 0.22;
       let k = 0.3,
-        s = run(sf, cj ? c.sub : up(c.sub), cj ? 0.2 : 0.22, k);
+        s = run(sf, line1, wideTrack, k);
       const sw = s.x1 - s.x0,
         mx = Math.max(W, H * 2.6);
-      if (sw > mx) s = run(sf, cj ? c.sub : up(c.sub), cj ? 0.2 : 0.22, (k *= mx / sw));
+      if (sw > mx) s = run(sf, line1, wideTrack, (k *= mx / sw));
       const w = s.x1 - s.x0,
         T = Math.max(W, w),
         line = c.kind === 'line',
@@ -2034,7 +2086,12 @@ const STYLES = [
     },
   },
 ];
-const subFont = (s) => (CJK.test(s) ? 'noto-sans-sc-500' : 'jost-500');
+const subFont = (s) =>
+  HANGUL.test(s)
+    ? KOREAN_FOR['noto-sans-sc-500']
+    : CJK.test(s)
+      ? 'noto-sans-sc-500'
+      : alphabetFont('jost-500', scriptsOf(s), 500);
 // 由名字算出左右对称的图案；太满或太空就换一个种子重算
 function pattern(key, kind) {
   const m = kind === 'arc' ? 4 : 5;
@@ -2070,17 +2127,55 @@ function circ(x, y, r, f) {
 }
 STYLES.forEach((s) => (STYLES[s.id] = s));
 
+// 一款英文字体能写哪些文字。内置的几款文件里只有英文，看的是 Google 上完整的那份
+const scriptsOfFont = (id) => (isG(id) && id[1] === 'f' && familyOf(id)?.scripts) || '';
+// 名字里有英文以外的字母时，换成写得出来的字体：先找同一款的完整版，再按类别找替补。
+// 要先等 library()，清单没到时先给一款常用的
+function alphabetFont(id, scripts, weight) {
+  if (!scripts) return id;
+  const covers = (f) => f && [...scripts].every((key) => f.scripts.includes(key)),
+    own = familyOf(id);
+  if (covers(own)) return isG(id) ? id : `gf:${own.n}:${weightOf(id)}`;
+  const group = isG(id) ? ['sans', 'serif', 'sans', 'script', 'mono'][own?.c] : info(id).group,
+    list = (FALLBACKS[group] || FALLBACKS.sans).filter((x) => covers(GF.fams.get(x.split(':')[0]))),
+    rest = [...FALLBACKS.sans, ...LAST_RESORT].filter((x) => covers(GF.fams.get(x.split(':')[0]))),
+    pool = list.length ? list : rest.length ? rest : ['Rubik:700'];
+  // 按原来的字体分配，同一款总是换成同一款
+  let n = 0;
+  for (const ch of id) n = (n * 31 + ch.codePointAt(0)) % 9973;
+  const [family, w] = pool[n % pool.length].split(':'),
+    ws = GF.fams.get(family)?.ws || [+w];
+  return `gf:${family}:${weight ? ws.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a)) : w}`;
+}
+const koreanOf = (id) =>
+  /^gh:/.test(id) ? id.split('#')[0] : KOREAN_FOR[id] || KOREAN_FOR[EXTF[0]];
+// “粗细对比”的字体要有细体，像素字体要是像素的，不能随便换
+function stylish(style, id, scripts) {
+  if (!scripts) return id;
+  const font = alphabetFont(style === 'pixel' && isG(id) ? 'vt323-400' : id, scripts);
+  if (style !== 'weight' || familyOf(font)?.ws[0] <= 300) return font;
+  const pool = FALLBACKS.sans.filter((x) => {
+    const f = GF.fams.get(x.split(':')[0]);
+    return f && f.ws[0] <= 300 && f.w >= 600 && [...scripts].every((k) => f.scripts.includes(k));
+  });
+  return 'gf:' + (pool[id.length % pool.length] || 'Rubik:700');
+}
+
 // 名字里有扩展字时只能用两款带扩展字的中文字体
 function fontOf(cfg, name) {
-  if (!CJK.test(name)) return cfg.fl;
+  if (HANGUL.test(name)) return koreanOf(cfg.fc);
+  if (!CJK.test(name)) return stylish(cfg.style, cfg.fl, scriptsOf(clean(name).t));
+  if (/^gh:/.test(cfg.fc)) return EXTF[0];
   if (isG(cfg.fc)) return cfg.fc;
   if (!clean(name).ext.length || EXTF.includes(cfg.fc)) return cfg.fc;
   return cfg.fc === 'zcool-xiaowei' && STYLES[cfg.style]?.fc.includes(EXTF[1]) ? EXTF[1] : EXTF[0];
 }
 const fontsFor = (id, name) => {
   const s = STYLES[id],
-    cj = CJK.test(name);
-  return cj && clean(name).ext.length ? s.fc.filter((f) => EXTF.includes(f)) : cj ? s.fc : s.fl;
+    scripts = scriptsOf(clean(name).t);
+  if (HANGUL.test(name)) return [...new Set(s.fc.map(koreanOf))];
+  if (!CJK.test(name)) return [...new Set(s.fl.map((f) => stylish(id, f, scripts)))];
+  return clean(name).ext.length ? s.fc.filter((f) => EXTF.includes(f)) : s.fc;
 };
 const PIXELS =
   /^(Pixelify|Press Start|VT323|Silkscreen|Tiny5|Jersey (10|15|20|25)$|Micro 5$|DotGothic|Bitcount|Sixtyfour|Workbench|Handjet|Jacquard|Geo$|Doto|Rubik Pixels)/;
@@ -2089,6 +2184,19 @@ function libraryFor(id, name, it) {
   const q = clean(name).t,
     s = STYLES[id],
     chars = [...new Set(q)].filter((ch) => ch !== ' ');
+  const scripts = scriptsOf(q);
+  if (HANGUL.test(q))
+    return s.thin || !s.fc.length || id === 'pixel'
+      ? []
+      : [...GF.korean.values()]
+          .filter(
+            (f) =>
+              f.listed &&
+              chars.every((ch) =>
+                HANGUL.test(ch) ? f.full || hangulAt(ch) < COMMON_HANGUL : !f.lack.includes(ch),
+              ),
+          )
+          .map((f) => ({ id: `gh:${f.n}:${f.w}`, name: f.n, c: -1 }));
   if (CJK.test(q))
     return s.thin || !s.fc.length || id === 'pixel'
       ? []
@@ -2104,7 +2212,8 @@ function libraryFor(id, name, it) {
       ([f, v]) =>
         !(s.thin && (v.ws[0] > 300 || v.w < 600)) &&
         (id !== 'pixel' || PIXELS.test(f.n)) &&
-        !(v.lack && chars.some((ch) => v.lack.includes(ch))),
+        !(v.lack && chars.some((ch) => v.lack.includes(ch))) &&
+        [...scripts].every((key) => f.scripts.includes(key)),
     )
     .map(([f, v]) => ({ id: `gf:${f.n}:${v.w}${it ? 'i' : ''}`, name: f.n, c: f.c }));
 }
@@ -2122,6 +2231,7 @@ const weightId = (f, w, it) => {
 };
 const thinOf = (s, f) => {
   if (!s.thin) return;
+  if (/^gh:/.test(f)) return KOREAN_FOR['noto-sans-sc-300'];
   if (s.thin[f]) return s.thin[f];
   const g = familyOf(f);
   const it = ital(f) && g?.it;
@@ -2156,6 +2266,8 @@ function why(id, name, sub) {
     if (id === 'weight' && q.ext.length) return '繁体和生僻字没有细体';
     if (id === 'pixel' && (q.ext.length || q.px)) return '像素字体里缺少这些字';
   }
+  // 没有泰文的像素字体
+  if (id === 'pixel' && scriptsOf(q.t).includes('t')) return '像素字体里缺少这些字';
   return s.ok(q.t, clean(sub || '').t) ? '' : s.why || '名字太短';
 }
 const fits = (id, name, sub) => !why(id, name, sub);
@@ -2181,7 +2293,9 @@ const setup = (cfg, raw) => {
     s = STYLES[cfg.style],
     f = fontOf(cfg, name),
     F = info(f),
-    cs = cfg.cs || s.cs || F.cs;
+    cs = cfg.cs || s.cs || F.cs,
+    L = setCase(name, cs),
+    rtl = isRtl(L);
   return {
     name,
     s,
@@ -2189,7 +2303,10 @@ const setup = (cfg, raw) => {
     need: need({ ...cfg, sub }, name),
     c: {
       ...cfg.o,
-      t: setCase(name, cs),
+      // L 是阅读顺序，t 是从左到右的显示顺序；只有希伯来文两者不同
+      L,
+      t: toVisual(L),
+      rtl,
       f,
       th: thinOf(s, f),
       track: cfg.track ?? F.track,
@@ -2226,6 +2343,11 @@ const tint = (svg, color, x, y, w, h) => {
     rect(x, y, w, h, color, 0, ` mask="url(#${id})"`)
   );
 };
+// 用到 Google 字体，或者名字里有英文、中文以外的字时，要先有清单才知道用哪款
+const needsLibrary = (cfg, raw) =>
+  isG(cfg.fl) ||
+  isG(cfg.fc) ||
+  /[^\0-\u017f\u2000-\u9fff]|[\u0100-\u017f]/.test(raw + (cfg.sub || ''));
 // 完整渲染：pad 留白比例，bg 是否画底色，square 补成正方形，ratio 补成指定宽高比，mono 单色
 async function render(
   cfg,
@@ -2233,7 +2355,7 @@ async function render(
   icon,
   { pad = 0, bg = false, square = false, ratio = square ? 1 : 0, size = 0, mono = '' } = {},
 ) {
-  if (isG(cfg.fl) || isG(cfg.fc)) await library();
+  if (needsLibrary(cfg, raw)) await library();
   const { s, need: fonts, c } = setup(cfg, raw);
   await Promise.all(fonts.map(load));
   const [svg, b] = s.draw({ ...c, icon, ...(mono && { mono: 1, p: { ...INK, ...s.mono?.(c) } }) });
@@ -2263,7 +2385,7 @@ async function render(
 }
 // 小图标：从当前设计里取首字母、图标或图案，做成方形。full 铺满（App 图标、头像），否则带圆角
 async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
-  if (isG(cfg.fl) || isG(cfg.fc)) await library();
+  if (needsLibrary(cfg, raw)) await library();
   const { s, f, need: fonts, c, name } = setup(cfg, raw),
     p = c.p,
     S = 100,
@@ -2271,7 +2393,7 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
     n = cfg.mk || (/^(badge|combo)$/.test(id) ? c.n : '1');
   await Promise.all(fonts.map(load));
   const it = STYLES.swap === s && !/o/i.test(name) ? c.t.toUpperCase() : name,
-    txt = initials(it, +n);
+    txt = toVisual(initials(it, +n));
   const filled =
     id === 'icon'
       ? c.base === 'fill'
@@ -2309,7 +2431,10 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
     const [svg, b] = s.draw({ ...c, txt: 'no' });
     g = `<g transform="${glyphs({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }, 62, 62)[1]}">${svg}</g>`;
   } else if (id === 'overlap' && len(name) > 1) {
-    const [svg, b] = s.draw({ ...c, t: [...c.t.replace(/\s/g, '')].slice(0, 2).join('') });
+    const [svg, b] = s.draw({
+      ...c,
+      t: toVisual([...c.L.replace(/\s/g, '')].slice(0, 2).join('')),
+    });
     g = `<g transform="${glyphs({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }, 70, 56)[1]}">${svg}</g>`;
   } else {
     const r = run(f, txt, -0.05),
