@@ -1,0 +1,108 @@
+.lead {
+  max-width: 36em;
+  margin: 0 0 24px;
+  font-size: 18px;
+  color: var(--soft);
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) auto;
+  justify-content: start;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+/* 12 个样子，2、3、4、6 列都能排满 */
+.home .wall {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home h1 {
+  font-size: clamp(36px, 6.4vw, 72px);
+  margin-top: 28px;
+}
+
+.home h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+}
+
+.home h3,
+.faq dt {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 32px;
+  padding-block: 48px;
+}
+
+.split p,
+.faq dd {
+  margin: 0;
+  max-width: 44em;
+  color: var(--soft);
+}
+
+.steps,
+.faq {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--hot);
+  color: var(--on-hot);
+  font:
+    800 16px / 1 Archivo,
+    sans-serif;
+}
+
+@media (min-width: 1500px) {
+  .home .wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .home .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 28px;
+  }
+
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

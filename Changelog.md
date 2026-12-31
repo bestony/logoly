@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 (unreleased)
+
+- Rewrote the site in React with TanStack Start, Router and Store. The Vue app and its generators are not carried over.
+- Added a logo engine with 25 styles for English, Chinese and Japanese kana.
+- Added an editor with undo, and downloads as SVG, PNG or a full set of files.
+- Added a home page, and English and Chinese versions.
+
 ## 2025.11.14
 
 - Added a Vitest-based test harness (jsdom environment, global setup, and 99% coverage gates) and expanded suites for stores, generators, and font utilities.

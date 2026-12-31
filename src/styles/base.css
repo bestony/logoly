@@ -1,0 +1,254 @@
+@font-face {
+  font-family: Archivo;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/archivo-800.woff") format("woff");
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #111113);
+  --ink: light-dark(#111113, #f4f4f5);
+  --soft: light-dark(#5b5b63, #b2b2ba);
+  --line: light-dark(#d9d9de, #3a3a40);
+  --fill: light-dark(#f1f1f3, #212125);
+  --hot: #ffd60a;
+  --on-hot: #111113;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: 要盖过各处写的 display */
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px / 1.5 system-ui,
+    -apple-system,
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Noto Sans SC",
+    sans-serif;
+  overflow-x: clip;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #2f5bff;
+  outline-offset: 2px;
+}
+
+.wrap {
+  margin-inline: auto;
+  padding-inline: max(16px, 2.5vw);
+  max-width: 1680px;
+}
+
+h1 {
+  font-size: clamp(30px, 4.6vw, 48px);
+  line-height: 1.1;
+  margin: 14px 0 18px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* 按钮和输入框 */
+
+.main,
+.plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.main {
+  height: 52px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.plain {
+  height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  background: none;
+  font-weight: 500;
+}
+
+.plain.on,
+.plain[aria-pressed="true"] {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: var(--on-hot);
+}
+
+.main:disabled,
+.plain:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+label > span,
+.label {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+  margin-bottom: 4px;
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  height: 52px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 0 14px;
+}
+
+.name input {
+  font-size: 22px;
+  font-weight: 600;
+  border-color: var(--ink);
+}
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 32px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+
+/* 页头和页脚 */
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 14px;
+}
+
+.brand {
+  font:
+    800 24px / 1 Archivo,
+    sans-serif;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.brand b {
+  display: inline-block;
+  background: var(--hot);
+  color: var(--on-hot);
+  border-radius: 5px;
+  padding: 3px 5px 5px;
+  margin-left: 2px;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+
+.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-footer {
+  padding-block: 12px 36px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.site-footer p {
+  margin: 0 0 8px;
+}
+
+.site-footer a {
+  margin-right: 16px;
+}
+
+.message {
+  padding-block: 12vh 16vh;
+}
+
+.message p {
+  margin: 0 0 24px;
+  color: var(--soft);
+}
+
+/* 提示条 */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  width: max-content;
+  min-height: 48px;
+  padding: 4px 8px 4px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+}
+
+.toast button {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hot);
+  color: var(--on-hot);
+  font-weight: 600;
+  white-space: nowrap;
+}

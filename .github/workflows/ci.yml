@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - master
+      - v2-react
   pull_request:
     branches:
       - master
+      - v2-react
 
 jobs:
   test:
@@ -18,19 +20,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
+      - name: Check formatting and lint
+        run: npm run check
 
-      - name: Test with coverage
-        run: npm run test
-        env:
-          CI: true
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
 
       - name: Build
         run: npm run build

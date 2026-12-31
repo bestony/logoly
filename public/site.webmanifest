@@ -1,21 +1,10 @@
 {
-  "name": "Logoly.Pro",
+  "name": "Logoly",
   "short_name": "Logoly",
-  "description": "Generate Pornhub-style parody logos right in the browser and download them as PNG or SVG in seconds.",
-  "start_url": "/",
+  "description": "Type a name, pick a logo, download it as SVG or PNG.",
+  "start_url": "/make",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#050505",
-  "icons": [
-    {
-      "src": "/favicon.ico",
-      "sizes": "48x48 64x64 128x128 256x256",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "/social-share.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "background_color": "#ffffff",
+  "theme_color": "#111113",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

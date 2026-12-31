@@ -1,0 +1,479 @@
+.editor {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+}
+
+/* 左边：大图和用在各处的样子 */
+
+.stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.big {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.big > .art {
+  position: absolute;
+  inset: 0;
+}
+
+.big > .art svg {
+  width: 64%;
+  height: 46%;
+}
+
+.big.sq > .art svg {
+  height: 58%;
+}
+
+.step {
+  position: absolute;
+  top: calc(50% - 24px);
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  display: grid;
+  place-items: center;
+}
+
+.step.previous {
+  left: 12px;
+}
+
+.step.next {
+  right: 12px;
+}
+
+.step:hover,
+.step:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.step svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr) auto minmax(0, 1.3fr);
+  gap: 20px;
+  align-items: end;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+
+.mocks .label {
+  margin: 6px 0 0;
+  white-space: nowrap;
+}
+
+.mock-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 6px;
+}
+
+.mock-nav .art {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: 60%;
+  height: 22px;
+}
+
+.mock-nav svg {
+  height: 22px;
+  width: auto;
+  max-width: 100%;
+}
+
+.mock-nav i {
+  width: 32px;
+  height: 5px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.mock-nav i:first-of-type {
+  margin-left: auto;
+}
+
+.mock-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 10px 10px 0 0;
+  background: var(--fill);
+  font-size: 14px;
+}
+
+.mock-tab .art {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.mock-tab svg {
+  width: 16px;
+  height: 16px;
+}
+
+.mock-tab b {
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mock-app {
+  width: 48px;
+  height: 48px;
+}
+
+.mock-app svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 0.5px #8889);
+}
+
+.mock-mono {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mock-mono .art {
+  padding: 0 10px;
+  background: #fff;
+}
+
+.mock-mono .art + .art {
+  background: #111113;
+}
+
+.mock-mono svg {
+  width: 100%;
+  height: 22px;
+}
+
+/* 右边：调节和下载 */
+
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  border-left: 1px solid var(--line);
+}
+
+.bar {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar .close {
+  margin-left: auto;
+}
+
+.controls {
+  overflow-y: auto;
+  padding: 4px 16px 20px;
+}
+
+.controls section {
+  margin-top: 16px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choices button {
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: none;
+}
+
+.choices button[aria-pressed="true"],
+.fonts button[aria-pressed="true"],
+.icons button[aria-pressed="true"],
+.palettes button[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.fonts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-height: 248px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.fonts button {
+  height: 58px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  display: grid;
+  place-items: center;
+  padding: 6px 10px;
+}
+
+.fonts svg {
+  width: 100%;
+  max-width: 100%;
+  height: 26px;
+}
+
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.palettes button {
+  aspect-ratio: 1;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.palettes i {
+  display: block;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.colors label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.colors span {
+  margin: 0;
+}
+
+input[type="color"] {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  overflow: hidden;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: 0;
+}
+
+.icon-category {
+  height: 44px;
+  margin-bottom: 6px;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+  max-height: 196px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.icons button {
+  height: 44px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.icons svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.export {
+  border-top: 1px solid var(--line);
+  padding: 12px 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.row + .row,
+#single-file {
+  margin-top: 10px;
+}
+
+.row.primary > * {
+  flex: 1;
+}
+
+.export .main,
+.export .plain {
+  height: 46px;
+  padding: 0 16px;
+}
+
+.row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row label span {
+  margin: 0;
+}
+
+.row select {
+  width: auto;
+  height: 44px;
+  padding: 0 8px;
+}
+
+.hint {
+  min-height: 21px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.editor .toast {
+  bottom: auto;
+  top: 12px;
+  left: calc(50% - 200px);
+  max-width: min(560px, calc(100vw - 440px));
+}
+
+/* 手机：大图固定在上面，下载固定在下面，中间滚动 */
+@media (max-width: 860px) {
+  .editor-grid {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .stage {
+    display: contents;
+  }
+
+  .big {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 30vh;
+  }
+
+  .mocks {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 16px;
+    padding: 12px 16px;
+  }
+
+  .side {
+    display: block;
+    height: auto;
+    border: 0;
+    background: var(--bg);
+  }
+
+  .bar {
+    padding: 8px 16px;
+  }
+
+  .controls {
+    overflow: visible;
+  }
+
+  .export {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .hint:empty {
+    display: none;
+  }
+
+  .editor .toast {
+    left: 50%;
+    max-width: calc(100vw - 32px);
+  }
+}

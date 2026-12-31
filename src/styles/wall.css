@@ -1,0 +1,193 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 230px) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  overflow-x: auto;
+  padding-block: 16px 8px;
+  scrollbar-width: thin;
+}
+
+.tabs button {
+  flex: none;
+  height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.note,
+.progress {
+  margin-block: 0 8px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.progress {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, calc(50% - 2px)), 1fr));
+  gap: 4px;
+}
+
+/* 卡片：--b 是底色，--f 是压在上面看得清的字色 */
+
+.card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--b);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f) 14%, transparent);
+}
+
+.open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--f);
+}
+
+.art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.art svg {
+  display: block;
+}
+
+.open .art svg {
+  width: 62%;
+  height: 44%;
+}
+
+.card.sq .open .art svg {
+  height: 56%;
+}
+
+.open:hover .art svg {
+  transform: scale(1.05);
+}
+
+/* 还没画好时的占位 */
+.card.wait .open::after {
+  content: "";
+  position: absolute;
+  left: 33%;
+  top: calc(50% - 5px);
+  width: 34%;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--f);
+  opacity: 0.16;
+}
+
+.fav {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--f);
+  opacity: 0.55;
+  display: grid;
+  place-items: center;
+}
+
+.fav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.fav:hover,
+.fav[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.fav[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.card small {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  font-size: 13px;
+  color: var(--f);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  padding: 64px 0;
+  text-align: center;
+  color: var(--soft);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+  padding-block: 28px;
+}
+
+@media (max-width: 860px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .form label:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+  }
+
+  .tabs button {
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  .open .art svg {
+    width: 74%;
+  }
+
+  .card small {
+    left: 8px;
+    bottom: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .open .art svg {
+    transition: transform 0.15s;
+  }
+}
