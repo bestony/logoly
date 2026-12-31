@@ -53,6 +53,9 @@ addF(
 addF('noto-sans-sc-500|思源黑体 中|0', 'part');
 addF('noto-sans-sc-300|思源黑体 细|0', 'part');
 addF('fusion-pixel|缝合像素|0', 'cjkpixel');
+// 只放内置字体，定下来就不再变。全库里用到的字体另外记在 GINFO
+Object.freeze(FONTS);
+const GINFO = new Map();
 const grp = (...g) => Object.keys(FONTS).filter((k) => g.includes(FONTS[k].group));
 // Google Fonts 全库：id 是 gf:字体名:字重（英文，斜体在字重后加 i）、gc:字体名（中文）、gh:字体名:字重（韩文）；清单 fonts/google/index.json 用到时才取
 const GF = {
@@ -72,11 +75,12 @@ const GTRACK = [-0.03, -0.01, -0.01, 0, -0.04],
 const info = (id) => {
   if (FONTS[id]) return FONTS[id];
   if (!isG(id)) return FONTS['outfit-700'];
+  if (GINFO.has(id)) return GINFO.get(id);
   const [k, n, w] = id.split(':');
   if (k === 'gh') return { name: n, weight: +w, ...NOTE, track: 0, group: 'gh' };
   const f = k === 'gf' ? GF.fams.get(n) : GF.cjk.get(n);
   if (!f) return { name: n, weight: parseInt(w) || 400, ...NOTE };
-  return (FONTS[id] =
+  const font =
     k === 'gf'
       ? {
           name: n,
@@ -87,7 +91,9 @@ const info = (id) => {
           lack: ital(id) ? f.it?.lack : f.lack,
           lic: f.lic,
         }
-      : { name: n, weight: 400, track: 0, cs: 'as', group: 'gc' });
+      : { name: n, weight: 400, track: 0, cs: 'as', group: 'gc' };
+  GINFO.set(id, font);
+  return font;
 };
 // 韩文和中文一样是方块字，排版上按中文处理
 const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uac00-\ud7a3]/;

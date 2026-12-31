@@ -48,12 +48,14 @@ export interface RenderOptions {
 type Drawable = Pick<Spec, 'style' | 'fl' | 'fc' | 'o'> &
   Partial<Omit<Spec, 'p'>> & { p: Partial<Palette> };
 
+/** 只有放在本站的字体，不会变。全库的字体用 info() 查 */
 export const FONTS: Record<FontId, FontDef>;
 /** Google Fonts 全库，library() 下载清单以后才有内容 */
 export const GF: {
   list: GoogleFamily[];
   cats: string[];
   fams: Map<string, GoogleFamily>;
+  cjk: Map<string, unknown>;
   korean: Map<string, unknown>;
 };
 export function library(): Promise<unknown>;
