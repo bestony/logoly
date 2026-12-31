@@ -45,7 +45,7 @@ export const LogoCard = memo(function LogoCard({
       <button
         type="button"
         className="fav"
-        aria-label={t.favorites}
+        aria-label={t.save}
         aria-pressed={favorite}
         onClick={() => onToggleFavorite(spec)}
       >

@@ -31,6 +31,7 @@ const zh = {
 
   home: '首页',
   favorites: '收藏',
+  save: '收藏',
 
   // 首页
   heroTitle: '输入名字，马上看到 Logo',
@@ -206,6 +207,7 @@ const en: Messages = {
 
   home: 'Home',
   favorites: 'Saved',
+  save: 'Save',
 
   heroTitle: 'Type a name, see your logo',
   heroText: (styles) =>

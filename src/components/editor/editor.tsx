@@ -107,7 +107,7 @@ export function Editor({ ids, index, brief, onClose }: Props) {
               aria-pressed={ownFavorite || saved.has(specKey(spec))}
               onClick={() => toggleFavorite(spec, ownFavorite ? spec.id : undefined)}
             >
-              {t.favorites}
+              {t.save}
             </button>
             <button type="button" className="plain close" onClick={() => dialog.current?.close()}>
               {t.close}
