@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useSelector } from '@tanstack/react-store';
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { styleReason } from '~/i18n/engine-labels';
+import { languageOf } from '~/i18n/locales';
 import { useI18n } from '~/i18n/use-i18n';
 import { type Brief, resolveSpec, specKey } from '~/lib/specs';
 import { favoriteKeys, generatorStore, saveEdit, toggleFavorite } from '~/stores/generator';
@@ -24,7 +25,7 @@ const findSpec = (id: string) => {
 };
 
 export function Editor({ ids, index, brief, onClose }: Props) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [open, setOpen] = useState(true);
   const popup = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -78,7 +79,9 @@ export function Editor({ ids, index, brief, onClose }: Props) {
     if (event.metaKey || event.ctrlKey || event.altKey || target.matches('input')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      step(event.key === 'ArrowLeft' ? -1 : 1);
+      // 从右往左的语言里，下一个在左边
+      const next = languageOf(locale).rtl ? 'ArrowLeft' : 'ArrowRight';
+      step(event.key === next ? 1 : -1);
     }
   };
 

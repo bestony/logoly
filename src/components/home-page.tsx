@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clean, fits, STYLES, stat } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
 import type { Spec } from '~/engine/types';
@@ -98,6 +98,19 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
     [showingFavorites],
   );
 
+  // 窄屏上风格排成一行，选中的可能在画面外，滑过去让它看得见
+  const tabs = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 换了风格就再看一次
+  useEffect(() => {
+    const row = tabs.current;
+    const tab = row?.querySelector('.on');
+    if (!row || !tab) return;
+    const [outer, inner] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
+    if (inner.left < outer.left || inner.right > outer.right) {
+      row.scrollLeft += inner.left + inner.width / 2 - outer.left - outer.width / 2;
+    }
+  }, [style]);
+
   const available = STYLES.filter(({ id }) => fits(id, brief.name, brief.sub));
   const hidden = usableName ? STYLES.filter((item) => !available.includes(item)) : [];
   const note = showingFavorites
@@ -173,7 +186,7 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
         </div>
       </div>
 
-      <nav className="tabs wrap" aria-label={t.filterLabel}>
+      <nav className="tabs wrap" aria-label={t.filterLabel} ref={tabs}>
         <Link
           to="/{-$locale}"
           params={params}
