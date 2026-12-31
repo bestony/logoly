@@ -14,6 +14,7 @@ import {
   svgBlob,
 } from '~/lib/export';
 import { pdfBlob } from '~/lib/pdf';
+import { SelectBox } from '../select-box';
 
 /** 低于这个对比度，字基本看不清 */
 const LOWEST_CONTRAST = 1.6;
@@ -124,16 +125,13 @@ export function ExportBar({ spec, problem }: Props) {
       </div>
       <div id="single-file" hidden={!showSingle}>
         <div className="row">
-          <label>
-            <span>{t.pngSize}</span>
-            <select value={size} onChange={(event) => setSize(Number(event.target.value))}>
-              {PNG_SIZES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectBox
+            className="inline"
+            label={t.pngSize}
+            value={String(size)}
+            items={PNG_SIZES.map((value) => ({ value: String(value), label: String(value) }))}
+            onChange={(value) => setSize(Number(value))}
+          />
           <label>
             <input
               type="checkbox"

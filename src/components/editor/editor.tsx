@@ -1,10 +1,10 @@
+import { Dialog } from '@base-ui/react/dialog';
 import { useSelector } from '@tanstack/react-store';
-import { type KeyboardEvent, useEffect, useMemo, useRef } from 'react';
+import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { styleReason } from '~/i18n/engine-labels';
 import { useI18n } from '~/i18n/use-i18n';
 import { type Brief, resolveSpec, specKey } from '~/lib/specs';
 import { favoriteKeys, generatorStore, saveEdit, toggleFavorite } from '~/stores/generator';
-import { Toast } from '../toast';
 import { Controls } from './controls';
 import { ExportBar } from './export-bar';
 import { Preview } from './preview';
@@ -25,7 +25,8 @@ const findSpec = (id: string) => {
 
 export function Editor({ ids, index, brief, onClose }: Props) {
   const { locale, t } = useI18n();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(true);
+  const popup = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const at = useRef(index);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 打开时定下来，之后由 start 切换
@@ -40,12 +41,13 @@ export function Editor({ ids, index, brief, onClose }: Props) {
   const saved = useMemo(() => favoriteKeys(favorites, brief), [favorites, brief]);
   const ownFavorite = favorites.some((item) => item.id === spec.id);
 
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
   const keepChanges = () => {
     if (changed) saveEdit(spec.id, spec);
+  };
+
+  const close = () => {
+    keepChanges();
+    setOpen(false);
   };
 
   const step = (direction: 1 | -1) => {
@@ -64,6 +66,8 @@ export function Editor({ ids, index, brief, onClose }: Props) {
 
   const onKeyDown = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement;
+    // 下拉框的浮层不在这里面，按键归它自己管
+    if (!event.currentTarget.contains(target)) return;
     if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !event.shiftKey) {
       // 文字框里的撤销交给浏览器
       if (target.matches('input[type=text]')) return;
@@ -71,7 +75,7 @@ export function Editor({ ids, index, brief, onClose }: Props) {
       if (canUndo) undo();
       return;
     }
-    if (event.metaKey || event.ctrlKey || event.altKey || target.matches('input, select')) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || target.matches('input')) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       step(event.key === 'ArrowLeft' ? -1 : 1);
@@ -81,45 +85,59 @@ export function Editor({ ids, index, brief, onClose }: Props) {
   const problem = styleReason(locale, spec.style, spec.name, spec.sub);
 
   return (
-    <dialog
-      ref={dialog}
-      className="editor"
-      aria-label={t.editor}
-      onKeyDown={onKeyDown}
-      onClose={() => {
-        keepChanges();
-        onClose();
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) close();
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) onClose();
       }}
     >
-      <div className="editor-grid">
-        <Preview spec={spec} usable={!problem} onStep={ids.length > 1 ? step : undefined} />
-        <div className="side">
-          <div className="bar">
-            <button type="button" className="plain" disabled={!canUndo} onClick={undo}>
-              {t.undo}
-            </button>
-            <button type="button" className="plain" disabled={!changed} onClick={reset}>
-              {t.reset}
-            </button>
-            <button
-              type="button"
-              className="plain"
-              aria-pressed={ownFavorite || saved.has(specKey(spec))}
-              onClick={() => toggleFavorite(spec, ownFavorite ? spec.id : undefined)}
-            >
-              {t.save}
-            </button>
-            <button type="button" className="plain close" onClick={() => dialog.current?.close()}>
-              {t.close}
-            </button>
+      <Dialog.Portal>
+        <Dialog.Popup
+          className="editor"
+          aria-label={t.editor}
+          onKeyDown={onKeyDown}
+          // 手机上别一打开就弹出键盘
+          initialFocus={popup}
+          ref={popup}
+        >
+          <div className="editor-grid">
+            <Preview spec={spec} usable={!problem} onStep={ids.length > 1 ? step : undefined} />
+            <div className="side">
+              <div className="bar">
+                <button type="button" className="plain" disabled={!canUndo} onClick={undo}>
+                  {t.undo}
+                </button>
+                <button type="button" className="plain" disabled={!changed} onClick={reset}>
+                  {t.reset}
+                </button>
+                <button
+                  type="button"
+                  className="plain"
+                  aria-pressed={ownFavorite || saved.has(specKey(spec))}
+                  onClick={() => toggleFavorite(spec, ownFavorite ? spec.id : undefined)}
+                >
+                  {t.save}
+                </button>
+                <button type="button" className="plain close" onClick={close}>
+                  {t.close}
+                </button>
+              </div>
+              <div className="controls" ref={controls}>
+                <Controls
+                  spec={spec}
+                  revision={revision}
+                  fallbackName={brief.name}
+                  change={change}
+                />
+              </div>
+              <ExportBar spec={spec} problem={problem} />
+            </div>
           </div>
-          <div className="controls" ref={controls}>
-            <Controls spec={spec} revision={revision} fallbackName={brief.name} change={change} />
-          </div>
-          <ExportBar spec={spec} problem={problem} />
-        </div>
-      </div>
-      <Toast />
-    </dialog>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

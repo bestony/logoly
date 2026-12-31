@@ -26,7 +26,22 @@ const drawn = () =>
     { timeout: 15000 },
   );
 const type = (label: string | RegExp, value: string, root: HTMLElement = document.body) =>
-  fireEvent.change(within(root).getByLabelText(label), { target: { value } });
+  fireEvent.input(within(root).getByLabelText(label), {
+    target: { value },
+    inputType: 'insertText',
+  });
+/** 打开下拉框，选一项 */
+async function choose(label: string | RegExp, option: string | RegExp) {
+  fireEvent.click(await screen.findByRole('combobox', { name: label }));
+  const item = await screen.findByRole('option', { name: option });
+  fireEvent.pointerDown(item);
+  fireEvent.click(item);
+}
+/** 打开字体列表，返回浮层 */
+async function openFonts() {
+  fireEvent.click(screen.getByRole('combobox', { name: /^字体/ }));
+  return screen.findByRole('dialog', { name: '字体' });
+}
 const stored = () => JSON.parse(localStorage.getItem('logoly-v1') ?? '{}');
 const wallName = () => screen.getByLabelText('名字');
 
@@ -34,7 +49,7 @@ async function openFirst(style: string) {
   await open(`/zh?view=${style}`);
   await drawn();
   fireEvent.click(cards()[0].querySelector('.open') as HTMLElement);
-  return screen.getByRole('dialog');
+  return screen.findByRole('dialog');
 }
 
 beforeEach(resetGenerator);
@@ -190,7 +205,7 @@ describe('微调', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: target }));
     fireEvent.click(within(dialog).getByRole('button', { name: '关闭' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '微调 Logo' })).toBeNull());
     const now = () => generatorStore.state.specs.find((spec) => spec.id === before?.id);
     expect(now()?.o.shape).toBe(target === '水滴' ? 'drop' : 'circle');
     expect(now()).not.toHaveProperty('name');
@@ -223,13 +238,17 @@ describe('微调', () => {
     const dialog = await openFirst('word');
     const press = (name: string) =>
       fireEvent.click(within(dialog).getByRole('button', { name, pressed: false }));
-    expect(await within(dialog).findByText(/^1\d{3} 款字体$/)).toBeTruthy();
+    const fonts = await openFonts();
+    expect(await within(fonts).findByText(/^1\d{3} 款字体$/)).toBeTruthy();
+    // 只画看得见的几行
+    expect(within(fonts).getAllByRole('option').length).toBeLessThan(20);
 
-    type('搜字体名', 'work sans', dialog);
-    expect(await within(dialog).findByText('1 款字体')).toBeTruthy();
-    press('Work Sans');
-    press('超粗');
-    expect(within(dialog).getByRole('button', { name: '超粗' }).ariaPressed).toBe('true');
+    type('搜字体名', 'work sans', fonts);
+    expect(within(fonts).getByText('1 款字体')).toBeTruthy();
+    await waitFor(() => expect(fonts.querySelector('[data-highlighted]')).toBeTruthy());
+    fireEvent.keyDown(within(fonts).getByLabelText('搜字体名'), { key: 'Enter' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '字体' })).toBeNull());
+    await choose('字重', '超粗');
     press('斜体');
     expect(within(dialog).getByRole('button', { name: '斜体' }).ariaPressed).toBe('true');
     fireEvent.click(within(dialog).getByRole('button', { name: '收藏' }));
@@ -240,15 +259,24 @@ describe('微调', () => {
 
   it('只看有斜体的字体', async () => {
     const dialog = await openFirst('word');
-    await within(dialog).findByText(/^1\d{3} 款字体$/);
-    fireEvent.change(within(dialog).getByLabelText('字体分类'), { target: { value: 'italic' } });
-    expect(await within(dialog).findByText(/^3\d{2} 款字体$/)).toBeTruthy();
+    const fonts = await openFonts();
+    fireEvent.click(within(fonts).getByRole('button', { name: '斜体' }));
+    expect(within(fonts).getByText(/^3\d{2} 款字体$/)).toBeTruthy();
+    // 点选之后不收起来，方便接着试
+    fireEvent.click(within(fonts).getAllByRole('option')[2]);
+    expect(within(dialog).getByRole('button', { name: '斜体' }).ariaPressed).toBe('true');
+    expect(screen.getByRole('dialog', { name: '字体' })).toBeTruthy();
   });
 
   it('中文名字列出 Google 上的中文字体', async () => {
     const dialog = await openFirst('word');
+    const label = () => screen.getByRole('combobox', { name: /^字体/ }).ariaLabel;
+    const latin = label();
     type('名字', '山野咖啡', dialog);
-    fireEvent.click(await within(dialog).findByRole('button', { name: '霞鹜文楷 TC' }));
+    await waitFor(() => expect(label()).not.toBe(latin));
+    const fonts = await openFonts();
+    type('搜字体名', '霞鹜文楷 TC', fonts);
+    fireEvent.click(within(fonts).getByRole('option', { name: '霞鹜文楷 TC' }));
     fireEvent.click(within(dialog).getByRole('button', { name: '收藏' }));
     expect(stored().favs[0].fc).toBe('gc:LXGW WenKai TC');
   });
@@ -262,9 +290,9 @@ describe('微调', () => {
     });
     vi.stubGlobal('fetch', offline);
     const dialog = await openFirst('word');
-    await within(dialog).findByText(/^1\d{3} 款字体$/);
-    type('搜字体名', 'karla', dialog);
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Karla' }));
+    const fonts = await openFonts();
+    type('搜字体名', 'karla', fonts);
+    fireEvent.click(within(fonts).getByRole('option', { name: 'Karla' }));
     const retry = await within(dialog).findByRole('button', { name: '重试' });
     vi.stubGlobal('fetch', online);
     fireEvent.click(retry);

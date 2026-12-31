@@ -1,16 +1,8 @@
-/* 微调打开时，后面的页面不滚动 */
-html:has(.editor[open]) {
-  overflow: hidden;
-}
-
 .editor {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  outline: 0;
   background: var(--bg);
   color: var(--ink);
 }
@@ -245,77 +237,123 @@ html:has(.editor[open]) {
 }
 
 .choices button[aria-pressed="true"],
-.fonts button[aria-pressed="true"],
 .icons button[aria-pressed="true"],
 .palettes button[aria-pressed="true"] {
   border-color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 
-.font-filter {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 6px;
-}
+/* 字体：按钮上是现在这款，点开能搜 */
 
-.font-filter input {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-}
-
-.font-filter select {
-  width: auto;
-  height: 44px;
-}
-
-.fonts {
-  position: relative;
+.font-trigger,
+.font-item {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 76px;
-  gap: 6px;
-  max-height: min(420px, 52vh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 0 12px;
+  text-align: start;
 }
 
-.fonts button {
-  min-width: 0;
+.font-trigger {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 14px;
   border: 2px solid var(--line);
   border-radius: 8px;
   background: none;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  place-items: center;
-  padding: 6px 10px 5px;
 }
 
-.fonts .art {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
+.font-trigger > .glyph,
+.font-item > .select-check {
+  grid-area: 1 / 2 / 3;
+}
+
+.font-popup {
+  display: flex;
+  flex-direction: column;
+  width: var(--anchor-width);
+  max-height: min(560px, var(--available-height));
+  padding: 8px 8px 0;
+}
+
+.font-search {
+  flex: none;
+  height: 44px;
+}
+
+.font-categories {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-block: 8px 2px;
+}
+
+.font-categories button {
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fill);
+  font-size: 14px;
+}
+
+.font-categories button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.font-list {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  outline: 0;
+}
+
+.font-rows {
+  position: relative;
+  flex: 1;
+  height: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 高度和 font-picker.tsx 里的 ROW 一致 */
+.font-item {
+  position: absolute;
+  inset-inline: 0;
+  height: 60px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: 0;
+}
+
+.font-sample {
+  display: flex;
+  align-items: center;
+  height: 30px;
 }
 
 /* 还没画出来的先占个位 */
-.fonts .art:empty::after {
+.font-sample:empty::after {
   content: "";
-  width: 44%;
+  width: 96px;
   height: 8px;
   border-radius: 4px;
   background: var(--line);
 }
 
-.fonts svg {
+.font-sample svg {
   width: 100%;
-  max-width: 100%;
-  height: 30px;
+  height: 28px;
 }
 
-.fonts small {
-  max-width: 100%;
+.font-trigger small,
+.font-item small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -397,8 +435,11 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .icon-category {
-  height: 44px;
   margin-bottom: 6px;
+}
+
+.icon-category .select-trigger {
+  height: 44px;
 }
 
 .icons {
@@ -457,20 +498,20 @@ input[type="color"]::-webkit-color-swatch {
   padding: 0 16px;
 }
 
-.row label {
+.select.inline {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
-.row label span {
+.select.inline .label {
   margin: 0;
 }
 
-.row select {
+.select.inline .select-trigger {
   width: auto;
   height: 44px;
-  padding: 0 8px;
+  padding: 0 10px;
 }
 
 .hint {
@@ -480,7 +521,7 @@ input[type="color"]::-webkit-color-swatch {
   color: var(--soft);
 }
 
-.editor .toast {
+body:has(.editor) .toasts {
   bottom: auto;
   top: 12px;
   left: calc(50% - 200px);
@@ -544,17 +585,11 @@ input[type="color"]::-webkit-color-swatch {
     padding: 10px 16px max(10px, env(safe-area-inset-bottom));
   }
 
-  /* 矮一点，滑到头就接着滑外面，手指不会困在字体列表里 */
-  .fonts {
-    max-height: min(290px, 36vh);
-    overscroll-behavior: auto;
-  }
-
   .hint:empty {
     display: none;
   }
 
-  .editor .toast {
+  body:has(.editor) .toasts {
     left: 50%;
     max-width: calc(100vw - 32px);
   }

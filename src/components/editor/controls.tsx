@@ -8,6 +8,7 @@ import { colorKeys, palettesFor } from '~/lib/palettes';
 import { ALL_ICONS } from '~/lib/specs';
 import { DEFAULT_NAME } from '~/stores/generator';
 import { IconGlyph } from '../logo-svg';
+import { SelectBox } from '../select-box';
 import { TextInput } from '../text-input';
 import { Choices, Section } from './fields';
 import { FontPicker } from './font-picker';
@@ -227,19 +228,17 @@ function IconPicker({ value, onChange }: IconPickerProps) {
   const [category, setCategory] = useState('');
   return (
     <>
-      <select
+      <SelectBox
         className="icon-category"
-        aria-label={t.iconCategory}
+        label={t.iconCategory}
+        hideLabel
         value={category}
-        onChange={(event) => setCategory(event.target.value)}
-      >
-        <option value="">{t.allIcons}</option>
-        {Object.keys(ICONS).map((key) => (
-          <option key={key} value={key}>
-            {fieldName(locale, key)}
-          </option>
-        ))}
-      </select>
+        items={[
+          { value: '', label: t.allIcons },
+          ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(locale, key) })),
+        ]}
+        onChange={setCategory}
+      />
       <div className="icons">
         {(ICONS[category] ?? ALL_ICONS).map(([key, markup]) => (
           <button

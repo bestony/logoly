@@ -17,10 +17,9 @@ import {
   setBrief,
   toggleFavorite,
 } from '~/stores/generator';
-import { Editor } from './editor/editor';
 import { LogoCard } from './logo-card';
+import { SelectBox } from './select-box';
 import { TextInput } from './text-input';
-import { Toast } from './toast';
 
 interface Props {
   /** 风格的 id，或 fav；不传就是全部 */
@@ -46,6 +45,7 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
     [settledName, settledSub, field],
   );
   /** 打开微调时墙上的顺序，和正在改第几张 */
+  const [Editor, loadEditor] = useEditor();
   const [editing, setEditing] = useState<{ ids: string[]; index: number } | null>(null);
 
   const showingFavorites = view === 'fav';
@@ -85,8 +85,11 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
     if (showingFavorites) onViewChange(undefined);
   };
   const open = useCallback(
-    (index: number) => setEditing({ ids: visible.map((spec) => spec.id), index }),
-    [visible],
+    (index: number) => {
+      loadEditor();
+      setEditing({ ids: visible.map((spec) => spec.id), index });
+    },
+    [visible, loadEditor],
   );
   const toggle = useCallback(
     (spec: (typeof visible)[number]) =>
@@ -136,17 +139,15 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
               placeholder={t.subPlaceholder}
             />
           </label>
-          <label>
-            <span>{t.field}</span>
-            <select value={field} onChange={(event) => setBrief({ field: event.target.value })}>
-              <option value="">{t.anyField}</option>
-              {Object.keys(ICONS).map((key) => (
-                <option key={key} value={key}>
-                  {fieldName(locale, key)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectBox
+            label={t.field}
+            value={field}
+            items={[
+              { value: '', label: t.anyField },
+              ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(locale, key) })),
+            ]}
+            onChange={(value) => setBrief({ field: value })}
+          />
           <button
             type="button"
             className="main again"
@@ -212,18 +213,33 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
         </dl>
       </section>
 
-      {editing ? (
+      {editing && Editor && (
         <Editor
           ids={editing.ids}
           index={editing.index}
           brief={brief}
           onClose={() => setEditing(null)}
         />
-      ) : (
-        <Toast />
       )}
     </main>
   );
+}
+
+/** 微调用得到的代码不少，等 Logo 墙出来了再下载。没下载成的话，点开时再试 */
+function useEditor() {
+  const [Editor, setEditor] = useState<typeof import('./editor/editor').Editor>();
+  const load = useCallback(
+    () =>
+      import('./editor/editor').then(
+        (module) => setEditor(() => module.Editor),
+        (error) => console.error(error),
+      ),
+    [],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+  return [Editor, load] as const;
 }
 
 interface TabProps {

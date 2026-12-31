@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
-export function Section({ label, children }: { label: string; children: ReactNode }) {
+export function Section({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <section>
-      <span className="label">{label}</span>
+      {label && <span className="label">{label}</span>}
       {children}
     </section>
   );

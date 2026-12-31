@@ -6,6 +6,7 @@ import { useI18n } from '~/i18n/use-i18n';
 import { AUTHOR_URL, REPO_URL } from '~/lib/site';
 import { useView } from '~/lib/use-view';
 import { generatorStore } from '~/stores/generator';
+import { Toasts } from './toast';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const { locale, t } = useI18n();
@@ -16,7 +17,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   const showingFavorites = view === 'fav';
 
   return (
-    <>
+    <div className="app">
       <header className="site-header wrap">
         <Link
           to="/{-$locale}"
@@ -55,6 +56,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           <a href={AUTHOR_URL}>© Bestony</a>
         </p>
       </footer>
-    </>
+      <Toasts />
+    </div>
   );
 }

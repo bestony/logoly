@@ -1,4 +1,14 @@
-import { type UIEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Combobox } from '@base-ui/react/combobox';
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   CJK,
   familyOf,
@@ -20,12 +30,10 @@ import { fontName } from '~/i18n/engine-labels';
 import { useI18n } from '~/i18n/use-i18n';
 import { useDebounced } from '~/lib/use-debounced';
 import { Markup, useDrawing } from '../logo-svg';
-import { TextInput } from '../text-input';
+import { Caret, Check, SelectBox } from '../select-box';
 import { Choices, Section } from './fields';
 import type { ChangeDraft } from './use-draft';
 
-/** 列表先放这么多款，快滚到底时再接着放 */
-const PAGE = 60;
 /** 停在画面里这么久才去下载，快速滚过去的不下载 */
 const SETTLE = 120;
 /** 改名字时停下来这么久再换列表 */
@@ -64,11 +72,12 @@ export function FontPicker({ spec, name: typedName, change }: Props) {
       <Section label={t.font}>
         <FontList
           // 换了名字或风格，能用的字体就变了，从头列起
-          key={`${style.id} ${name} ${state}`}
+          key={`${style.id} ${name}`}
           style={style.id}
           name={name}
           font={font}
           recommended={recommended}
+          loaded={state === 'ready'}
           onChange={(id) =>
             change(`font${id}`, () => ({
               [chinese ? 'fc' : 'fl']: id,
@@ -92,10 +101,11 @@ export function FontPicker({ spec, name: typedName, change }: Props) {
         )}
       </Section>
       {family && weights.length > 1 && (
-        <Section label={t.weight}>
-          <Choices
+        <Section>
+          <SelectBox
+            label={t.weight}
             value={String(weightOf(font))}
-            items={weights.map((w) => [String(w), t.weights[w] ?? String(w)])}
+            items={weights.map((w) => ({ value: String(w), label: t.weights[w] ?? String(w) }))}
             onChange={(w) =>
               change(`weight${w}`, () => ({ fl: weightId(family, Number(w), italic) }))
             }
@@ -156,18 +166,23 @@ interface FontListProps {
   name: string;
   font: FontId;
   recommended: FontId[];
+  /** 全库的清单到了没有，到了要重新列 */
+  loaded: boolean;
   onChange: (id: FontId) => void;
 }
 
-function FontList({ style, name, font, recommended, onChange }: FontListProps) {
+/** 点开是能搜索的长列表。一千多款字体只画看得见的几行 */
+function FontList({ style, name, font, recommended, loaded, onChange }: FontListProps) {
   const { locale, t } = useI18n();
   const chinese = CJK.test(name);
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
-  const search = squash(useDebounced(query, 150));
+  const list = useRef<FontRowsHandle>(null);
+  const search = squash(query);
 
   const italics = category === ITALIC;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 推荐的字体由风格和名字决定
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 推荐的字体由风格和名字决定，清单到了要重算
   const all = useMemo<FontItem[]>(() => {
     if (italics) {
       return libraryFor(style, name, true).map((item) => ({
@@ -177,7 +192,7 @@ function FontList({ style, name, font, recommended, onChange }: FontListProps) {
         recommended: false,
       }));
     }
-    const names = new Set(recommended.map((id) => familyOf(id)?.n));
+    const names = new Set(recommended.map((id) => familyOf(id)?.n ?? info(id).name));
     return [
       ...recommended.map((id) => ({
         id,
@@ -194,7 +209,7 @@ function FontList({ style, name, font, recommended, onChange }: FontListProps) {
           recommended: false,
         })),
     ];
-  }, [style, name, locale, italics]);
+  }, [style, name, locale, italics, loaded]);
   const shown = useMemo(
     () =>
       all.filter(
@@ -209,97 +224,194 @@ function FontList({ style, name, font, recommended, onChange }: FontListProps) {
     [all, search, category, italics],
   );
 
+  // 换过字重的，也算选中了那款字体
   const family = familyOf(font);
-  let selected = shown.findIndex(({ id }) => id === font);
-  if (selected < 0 && family) selected = shown.findIndex(({ id }) => familyOf(id) === family);
+  const isCurrent = ({ id }: FontItem) =>
+    id === font || (family !== undefined && familyOf(id) === family);
+  const current = shown.find(isCurrent) ?? {
+    id: font,
+    label: fontName(locale, font),
+    category: family?.c,
+    recommended: false,
+  };
 
-  // 正在用的字体排得很后面时，也要让它在列表里
-  const [limit, setLimit] = useState(() => Math.max(PAGE, selected + PAGE / 2));
-  const list = useRef<HTMLDivElement>(null);
-  const startAt = useRef(selected);
-  useEffect(() => {
-    const button = list.current?.children[startAt.current] as HTMLElement | undefined;
-    if (button) list.current?.scrollTo(0, Math.max(0, button.offsetTop - button.offsetHeight));
-  }, []);
-  const backToTop = () => {
-    setLimit(PAGE);
-    list.current?.scrollTo(0, 0);
-  };
-  const onScroll = ({ currentTarget: el }: UIEvent) => {
-    if (limit < shown.length && el.scrollHeight - el.scrollTop < el.clientHeight * 3) {
-      setLimit(limit + PAGE);
-    }
-  };
+  const categories: [string, string][] = [
+    ['', t.allFonts],
+    [RECOMMENDED, t.recommendedFonts],
+    ...GF.cats.map((key): [string, string] => [key, t.fontCategories[key]]),
+    [ITALIC, t.italicFonts],
+  ];
 
   return (
-    <>
-      <div className="font-filter">
-        <TextInput
-          initial=""
-          maxLength={40}
-          placeholder={t.searchFonts}
-          aria-label={t.searchFonts}
-          onCommit={(value) => {
-            setQuery(value);
-            backToTop();
-          }}
-        />
-        {!chinese && (
-          <select
-            aria-label={t.fontCategory}
-            value={category}
-            onChange={(event) => {
-              setCategory(event.target.value);
-              backToTop();
-            }}
-          >
-            <option value="">{t.allFonts}</option>
-            <option value={RECOMMENDED}>{t.recommendedFonts}</option>
-            {GF.cats.map((key) => (
-              <option key={key} value={key}>
-                {t.fontCategories[key]}
-              </option>
-            ))}
-            <option value={ITALIC}>{t.italicFonts}</option>
-          </select>
-        )}
-      </div>
-      <div className="fonts" ref={list} onScroll={onScroll}>
-        {shown.slice(0, limit).map(({ id, label }, index) => (
-          <FontButton
-            key={id}
-            id={id}
-            label={label}
-            name={name}
-            pressed={index === selected}
-            onPress={() => onChange(id)}
-          />
-        ))}
-      </div>
-      {GF.list.length > 0 && (
-        <p className="font-note" role="status">
-          {shown.length ? t.fontCount(shown.length) : t.noFont}
-        </p>
-      )}
-    </>
+    <Combobox.Root
+      virtualized
+      autoHighlight
+      items={all}
+      filteredItems={shown}
+      value={current}
+      isItemEqualToValue={(item: FontItem, value: FontItem) => item.id === value.id}
+      itemToStringLabel={(item: FontItem) => item.label}
+      onValueChange={(item: FontItem | null) => {
+        if (item) onChange(item.id);
+      }}
+      inputValue={query}
+      onInputValueChange={(value) => {
+        setQuery(value);
+        list.current?.scrollTo(0);
+      }}
+      open={open}
+      onOpenChange={(next, details) => {
+        // 用鼠标或手指点选时不收起来，方便连着试好几款；按回车选中就收起来
+        if (!next && details.reason === 'item-press' && !(details.event instanceof KeyboardEvent)) {
+          details.cancel();
+          return;
+        }
+        setOpen(next);
+      }}
+      onItemHighlighted={(_, { reason, index }) => {
+        if (reason !== 'pointer' && index >= 0) list.current?.reveal(index);
+      }}
+    >
+      <Combobox.Trigger className="font-trigger" aria-label={`${t.font}: ${current.label}`}>
+        <FontSample id={font} name={name} />
+        <small>{current.label}</small>
+        <Caret />
+      </Combobox.Trigger>
+      <Combobox.Portal>
+        <Combobox.Positioner className="popup-layer" sideOffset={4} align="start">
+          <Combobox.Popup className="popup font-popup" aria-label={t.font}>
+            <Combobox.Input
+              className="font-search"
+              placeholder={t.searchFonts}
+              aria-label={t.searchFonts}
+            />
+            {!chinese && (
+              // biome-ignore lint/a11y/useSemanticElements: 只是一排筛选按钮，不是表单的一组
+              <div className="font-categories" role="group" aria-label={t.fontCategory}>
+                {categories.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={key === category}
+                    onClick={() => {
+                      setCategory(key);
+                      list.current?.scrollTo(0);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <Combobox.Status className="font-note">
+              {shown.length ? t.fontCount(shown.length) : t.noFont}
+            </Combobox.Status>
+            <Combobox.List className="font-list">
+              <FontRows
+                key={category}
+                ref={list}
+                items={shown}
+                name={name}
+                start={Math.max(0, shown.findIndex(isCurrent))}
+              />
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
   );
 }
 
-interface FontButtonProps {
-  id: FontId;
-  label: string;
-  name: string;
-  pressed: boolean;
-  onPress: () => void;
+/** 每行的高度，和样式表里的 .font-item 一致 */
+const ROW = 60;
+/** 上下多画几行，滚动时不露白 */
+const EXTRA_ROWS = 4;
+
+interface FontRowsHandle {
+  scrollTo: (index: number) => void;
+  /** 不在画面里才滚过去 */
+  reveal: (index: number) => void;
 }
 
-/** 直接用这款字体写出名字，滚到哪里才画到哪里 */
-function FontButton({ id, label, name, pressed, onPress }: FontButtonProps) {
-  const button = useRef<HTMLButtonElement>(null);
-  const seen = useSeen(button);
+interface FontRowsProps {
+  ref: Ref<FontRowsHandle>;
+  items: FontItem[];
+  name: string;
+  /** 打开时停在这一行 */
+  start: number;
+}
+
+function FontRows({ ref, items, name, start }: FontRowsProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ top: 0, height: ROW * 8 });
+  const measure = useCallback(() => {
+    const el = box.current;
+    if (el) setView({ top: el.scrollTop, height: el.clientHeight });
+  }, []);
+  const startAt = useRef(start);
+  useLayoutEffect(() => {
+    // 前面留一行，看得出上面还有
+    box.current?.scrollTo(0, Math.max(0, startAt.current - 1) * ROW);
+    measure();
+  }, [measure]);
+  useImperativeHandle(ref, () => ({
+    scrollTo: (index) => box.current?.scrollTo(0, index * ROW),
+    reveal: (index) => {
+      const el = box.current;
+      if (!el) return;
+      const top = index * ROW;
+      if (top < el.scrollTop) el.scrollTo(0, top);
+      else if (top + ROW > el.scrollTop + el.clientHeight)
+        el.scrollTo(0, top + ROW - el.clientHeight);
+    },
+  }));
+
+  const first = Math.max(0, Math.floor(view.top / ROW) - EXTRA_ROWS);
+  const last = Math.min(items.length, Math.ceil((view.top + view.height) / ROW) + EXTRA_ROWS);
+  return (
+    <div className="font-rows" role="presentation" ref={box} onScroll={measure}>
+      <div role="presentation" style={{ height: items.length * ROW }}>
+        {items.slice(first, last).map((item, i) => (
+          <Combobox.Item
+            key={item.id}
+            className="font-item"
+            index={first + i}
+            value={item}
+            aria-label={item.label}
+            aria-setsize={items.length}
+            aria-posinset={first + i + 1}
+            style={{ top: (first + i) * ROW }}
+          >
+            <FontSample id={item.id} name={name} settle={SETTLE} />
+            <small>{item.label}</small>
+            <Combobox.ItemIndicator className="select-check">
+              <Check />
+            </Combobox.ItemIndicator>
+          </Combobox.Item>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface FontSampleProps {
+  id: FontId;
+  name: string;
+  /** 停在画面里这么久才去下载，快速滚过去的不下载 */
+  settle?: number;
+}
+
+/** 直接用这款字体写出名字 */
+function FontSample({ id, name, settle = 0 }: FontSampleProps) {
+  const [ready, setReady] = useState(settle === 0);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setReady(true), settle);
+    return () => clearTimeout(timer);
+  }, [ready, settle]);
   const draw = useCallback(
     async () =>
-      seen
+      ready
         ? render(
             {
               style: 'word',
@@ -311,42 +423,8 @@ function FontButton({ id, label, name, pressed, onPress }: FontButtonProps) {
             name,
           )
         : undefined,
-    [seen, id, name],
+    [ready, id, name],
   );
   const { value } = useDrawing(draw);
-  return (
-    <button
-      ref={button}
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={pressed}
-      onClick={onPress}
-    >
-      <Markup svg={value?.svg} />
-      <small>{label}</small>
-    </button>
-  );
-}
-
-function useSeen(target: { current: Element | null }) {
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const element = target.current;
-    if (seen || !element) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        clearTimeout(timer);
-        if (entry.isIntersecting) timer = setTimeout(() => setSeen(true), SETTLE);
-      },
-      { root: element.parentElement, rootMargin: '160px 0px' },
-    );
-    observer.observe(element);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [seen, target]);
-  return seen;
+  return <Markup className="font-sample" svg={value?.svg} />;
 }
