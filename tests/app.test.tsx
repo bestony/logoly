@@ -203,4 +203,15 @@ describe('微调', () => {
     expect(blob.type).toBe('image/svg+xml');
     expect(within(dialog).getByText('已导出 SVG。')).toBeTruthy();
   });
+
+  it('下载只统计一次，不带用户输入的名字', async () => {
+    vi.spyOn(exporter, 'download').mockImplementation(() => {});
+    window.gtag = vi.fn();
+    const dialog = await openFirst('icon');
+    type('名字', '山野咖啡', dialog);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'SVG' }));
+    await within(dialog).findByText('已导出 SVG。');
+    expect(vi.mocked(window.gtag).mock.calls).toEqual([['event', 'download', { format: 'svg' }]]);
+    delete window.gtag;
+  });
 });

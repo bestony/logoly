@@ -3,6 +3,7 @@ import { clean, contrast, STYLES } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
 import { useI18n } from '~/i18n/use-i18n';
+import { trackDownload } from '~/lib/analytics';
 import {
   buildKit,
   download,
@@ -71,14 +72,17 @@ export function ExportBar({ spec, problem }: Props) {
     run(async () => {
       const kit = await buildKit(spec, locale, (step, total) => setStatus(t.packing(step, total)));
       download(fileName(spec.name, 'zip'), kit);
+      trackDownload('zip');
     }, t.savedKit);
   const savePng = () =>
     run(async () => {
       download(fileName(spec.name, 'png'), await pngBlob(await draw(size), size));
+      trackDownload('png');
     }, t.savedPng);
   const saveSvg = () =>
     run(async () => {
       download(fileName(spec.name, 'svg'), svgBlob((await draw(1024)).svg));
+      trackDownload('svg');
     }, t.savedSvg);
   const copySvg = () =>
     run(async () => navigator.clipboard.writeText((await draw(1024)).svg), t.copied, t.copyFailed);

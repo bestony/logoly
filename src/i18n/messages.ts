@@ -57,7 +57,10 @@ const zh = {
       '做出来的 Logo 能商用吗？',
       '可以。字体都用 OFL 开源许可，图标来自 Lucide（ISC 许可），都允许商用。正式使用前，请自己确认名字和图形没有和别人的商标冲突。',
     ],
-    ['名字会上传到服务器吗？', '不会。Logo 在你的浏览器里画出来，收藏也只存在这台设备上。'],
+    [
+      '名字会上传到服务器吗？',
+      '不会。Logo 在你的浏览器里画出来，收藏也只存在这台设备上。网站用 Google Analytics 统计访问量和下载次数，不包含你输入的内容。',
+    ],
     ['下载的 SVG 需要另外装字体吗？', '不需要。文字已经转成路径，在哪里打开都一样。'],
   ],
 
@@ -235,7 +238,7 @@ const en: Messages = {
     ],
     [
       'Is my name sent to a server?',
-      'No. Logos are drawn in your browser, and saved ones stay on this device.',
+      'No. Logos are drawn in your browser, and saved ones stay on this device. The site counts visits and downloads with Google Analytics, without anything you type.',
     ],
     [
       'Do I need to install fonts to use the SVG?',

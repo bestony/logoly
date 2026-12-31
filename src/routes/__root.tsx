@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import { useEffect } from 'react';
 import { SiteFrame } from '~/components/site-frame';
 import { useI18n } from '~/i18n/use-i18n';
+import { startAnalytics } from '~/lib/analytics';
 import { restore } from '~/stores/generator';
 import appCss from '~/styles/app.css?url';
 
@@ -24,6 +25,7 @@ export const Route = createRootRoute({
 function Root() {
   const { t } = useI18n();
   useEffect(restore, []);
+  useEffect(() => startAnalytics(), []);
   return (
     <html lang={t.htmlLang}>
       <head>
