@@ -16,12 +16,15 @@ async function open(url: string, saved?: object) {
   return router;
 }
 
+/** 墙上的 Logo 是图片，从地址里还原出 SVG */
+const svgOf = (root: Element | null | undefined) =>
+  decodeURIComponent(root?.querySelector('.art img')?.getAttribute('src')?.split(',')[1] ?? '');
 const cards = () => [...document.querySelectorAll<HTMLElement>('.wall .card')];
 const drawn = () =>
   waitFor(
     () => {
       expect(cards().length).toBeGreaterThan(0);
-      for (const card of cards()) expect(card.querySelector('.open svg')).toBeTruthy();
+      for (const card of cards()) expect(card.querySelector('.open img')).toBeTruthy();
     },
     { timeout: 15000 },
   );
@@ -46,7 +49,7 @@ const stored = () => JSON.parse(localStorage.getItem('logoly-v1') ?? '{}');
 const wallName = () => screen.getByLabelText('名字');
 
 async function openFirst(style: string) {
-  await open(`/zh?view=${style}`);
+  await open(`/zh/${style}/make`);
   await drawn();
   fireEvent.click(cards()[0].querySelector('.open') as HTMLElement);
   return screen.findByRole('dialog');
@@ -66,24 +69,36 @@ describe('首页', () => {
   });
 
   it('/en 转到根网址，参数还在', async () => {
-    const router = await open('/en?view=pixel');
-    expect(router.state.location.href).toBe('/?view=pixel');
+    const router = await open('/en/pixel/make?layout=stacked');
+    expect(router.state.location.href).toBe('/pixel/make?layout=stacked');
   });
 
   it('旧网址都跳到首页', () => {
     const targets = Object.fromEntries(vercel.redirects.map((r) => [r.source, r.destination]));
     expect(targets).toEqual({
       '/onlyfans{/}?': '/',
-      '/about{/}?': '/',
       '/make{/}?': '/',
       '/zh/make{/}?': '/zh',
-      '/vertical-ph{/}?': '/?view=pornhub&layout=stacked',
+      '/vertical-ph{/}?': '/pornhub/make?layout=stacked',
     });
   });
 
-  it('不存在的网址', async () => {
-    await open('/onlyfans');
-    expect(await screen.findByText('Page not found')).toBeTruthy();
+  it.each([
+    ['/onlyfans', 'Page not found'],
+    ['/nostyle/make', 'Page not found'],
+    ['/overlap/other', 'Page not found'],
+    ['/nolanguage/overlap/make', 'Page not found'],
+    ['/zh/nostyle', '没有这个页面'],
+    ['/zh/nostyle/make', '没有这个页面'],
+  ])('不存在的网址 %s', async (url, message) => {
+    await open(url);
+    expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it('?view=风格 的旧链接转到新网址', async () => {
+    const router = await open('/zh?view=pixel');
+    await waitFor(() => expect(router.state.location.href).toBe('/zh/pixel/make'));
+    await waitFor(() => expect(cards().length).toBeGreaterThanOrEqual(11));
   });
 });
 
@@ -102,7 +117,7 @@ describe('Logo 墙', () => {
     await open('/zh');
     await drawn();
     const tabs = within(screen.getByRole('navigation', { name: '按风格筛选' }));
-    expect(tabs.getAllByRole('button')[1].textContent).toBe('PornHub 风格');
+    expect(tabs.getAllByRole('link')[1].textContent).toBe('PornHub 风格');
     const first = () => ({
       style: cards()[0].querySelector('small')?.textContent,
       background: cards()[0].style.getPropertyValue('--b'),
@@ -120,28 +135,40 @@ describe('Logo 墙', () => {
     await drawn();
     const taller = cards().map((card) => {
       const [, , width, height] =
-        card.querySelector('svg')?.getAttribute('viewBox')?.split(' ') ?? [];
+        svgOf(card)
+          .match(/viewBox="([^"]+)"/)?.[1]
+          .split(' ') ?? [];
       return Number(height) / Number(width) > 0.45;
     });
     expect(taller[0]).toBe(true);
     expect(taller).toEqual([...taller].sort((a, b) => Number(b) - Number(a)));
   });
 
-  it('按风格筛选会写进网址，并补够数量', async () => {
+  it('每种风格有自己的网址，换风格不丢正在输入的名字，能后退', async () => {
     const router = await open('/');
-    fireEvent.click(screen.getByRole('button', { name: 'Pixel' }));
-    await waitFor(() => expect(router.state.location.search).toEqual({ view: 'pixel' }));
+    const input = screen.getByLabelText('Name');
+    type('Name', 'Pebble');
+    fireEvent.click(screen.getByRole('link', { name: 'Pixel' }));
+    await waitFor(() => expect(router.state.location.href).toBe('/pixel/make'));
     await waitFor(() => expect(cards().length).toBeGreaterThanOrEqual(11));
     expect(new Set(cards().map((c) => c.querySelector('small')?.textContent))).toEqual(
       new Set(['Pixel']),
     );
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pixel logo maker');
+    expect(document.title).toBe('Pixel logo maker · Logoly');
+    expect(screen.getByLabelText('Name')).toBe(input);
+    act(() => router.history.back());
+    await waitFor(() => expect(router.state.location.href).toBe('/'));
+    expect(screen.getByLabelText('Name')).toBe(input);
+    expect((input as HTMLInputElement).value).toBe('Pebble');
   });
 
-  it('名字改得不适合当前风格时回到全部', async () => {
-    const router = await open('/zh?view=swap');
+  it('名字不适合当前风格时留在原地，说明原因', async () => {
+    const router = await open('/zh/swap/make');
     await waitFor(() => expect(cards().length).toBeGreaterThanOrEqual(11));
-    fireEvent.change(wallName(), { target: { value: '山野' } });
-    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    type('名字', '山野');
+    expect(await screen.findByText('“山野”不适合“字母换图形”，只支持英文。')).toBeTruthy();
+    expect(router.state.location.href).toBe('/zh/swap/make');
   });
 
   it('输入法拼写时不重画', async () => {
@@ -296,7 +323,7 @@ describe('微调', () => {
     const retry = await within(dialog).findByRole('button', { name: '重试' });
     vi.stubGlobal('fetch', online);
     fireEvent.click(retry);
-    await waitFor(() => expect(dialog.querySelector('.big .art path')).toBeTruthy());
+    await waitFor(() => expect(dialog.querySelector('.big .art img')).toBeTruthy());
     expect(within(dialog).queryByRole('button', { name: '重试' })).toBeNull();
   });
 

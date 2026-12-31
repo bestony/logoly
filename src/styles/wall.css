@@ -14,16 +14,17 @@
   scrollbar-width: thin;
 }
 
-.tabs button {
+.tabs a {
   flex: none;
+  display: flex;
+  align-items: center;
   height: 36px;
   padding: 0 11px;
-  border: 0;
   border-radius: 8px;
-  background: none;
+  text-decoration: none;
 }
 
-.tabs button[aria-pressed="true"] {
+.tabs a[aria-current] {
   background: var(--ink);
   color: var(--bg);
 }
@@ -73,20 +74,20 @@
   height: 100%;
 }
 
-.art svg {
+.art img {
   display: block;
 }
 
-.open .art svg {
+.open .art img {
   width: 62%;
   height: 44%;
 }
 
-.card.sq .open .art svg {
+.card.sq .open .art img {
   height: 56%;
 }
 
-.open:hover .art svg {
+.open:hover .art img {
   transform: scale(1.05);
 }
 
@@ -94,7 +95,7 @@
 .card.wait .open::after {
   content: "";
   position: absolute;
-  left: 33%;
+  inset-inline-start: 33%;
   top: calc(50% - 5px);
   width: 34%;
   height: 10px;
@@ -105,7 +106,7 @@
 
 .fav {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: 0;
   width: 44px;
   height: 44px;
@@ -136,7 +137,7 @@
 
 .card small {
   position: absolute;
-  left: 12px;
+  inset-inline-start: 12px;
   bottom: 8px;
   font-size: 13px;
   color: var(--f);
@@ -180,23 +181,23 @@
     flex-wrap: nowrap;
   }
 
-  .tabs button {
+  .tabs a {
     height: 44px;
     padding: 0 14px;
   }
 
-  .open .art svg {
+  .open .art img {
     width: 74%;
   }
 
   .card small {
-    left: 8px;
+    inset-inline-start: 8px;
     bottom: 5px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .open .art svg {
+  .open .art img {
     transition: transform 0.15s;
   }
 }

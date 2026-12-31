@@ -45,15 +45,15 @@ interface MarkupProps {
   style?: CSSProperties;
 }
 
-export function Markup({ svg = '', className, style }: MarkupProps) {
+/**
+ * 放在 img 里，而不是直接写进页面：Clarity 会录下页面里 SVG 的路径，等于录下名字。
+ * 图片加上 data-clarity-mask 之后，它只留一个空框。
+ */
+export function Markup({ svg, className, style }: MarkupProps) {
   return (
-    <span
-      className={className ? `art ${className}` : 'art'}
-      style={style}
-      aria-hidden="true"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: 只来自引擎，文字已经转成路径，不含输入的原文
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <span className={className ? `art ${className}` : 'art'} style={style} data-clarity-mask="true">
+      {svg && <img src={`data:image/svg+xml,${encodeURIComponent(svg)}`} alt="" />}
+    </span>
   );
 }
 

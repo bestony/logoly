@@ -3,41 +3,26 @@ import { useSelector } from '@tanstack/react-store';
 import type { ReactNode } from 'react';
 import { localeParam } from '~/i18n/locales';
 import { useI18n } from '~/i18n/use-i18n';
-import { AUTHOR_URL, REPO_URL } from '~/lib/site';
-import { useView } from '~/lib/use-view';
+import { AUTHOR_URL, OPERATOR, PAGES, REPO_URL } from '~/lib/site';
+import { useShowingFavorites } from '~/lib/use-search';
 import { generatorStore } from '~/stores/generator';
+import { LanguageMenu } from './language-menu';
 import { Toasts } from './toast';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const { locale, t } = useI18n();
   const favorites = useSelector(generatorStore, (state) => state.favorites.length);
-  const view = useView();
+  const showingFavorites = useShowingFavorites();
   const params = { locale: localeParam(locale) };
-  const otherParams = { locale: localeParam(locale === 'en' ? 'zh' : 'en') };
-  const showingFavorites = view === 'fav';
 
   return (
     <div className="app">
       <header className="site-header wrap">
-        <Link
-          to="/{-$locale}"
-          params={params}
-          className="brand"
-          activeOptions={{ exact: true }}
-          aria-label={`Logoly, ${t.home}`}
-        >
+        <Link to="/{-$locale}" params={params} className="brand" aria-label={`Logoly, ${t.home}`}>
           Logo<b>ly</b>
         </Link>
         <nav className="site-nav" aria-label="Logoly">
-          <Link
-            to="/{-$locale}"
-            params={otherParams}
-            search={view ? { view } : {}}
-            className="quiet"
-            lang={locale === 'en' ? 'zh-CN' : 'en'}
-          >
-            {t.otherLanguage}
-          </Link>
+          <LanguageMenu />
           <Link
             to="/{-$locale}"
             params={params}
@@ -50,11 +35,16 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       </header>
       {children}
       <footer className="site-footer wrap">
-        <p>{t.notAffiliated}</p>
-        <p>
+        <nav aria-label="Logoly">
+          {PAGES.map((page) => (
+            <Link key={page} to="/{-$locale}/$page" params={{ ...params, page }}>
+              {t.pages[page]}
+            </Link>
+          ))}
           <a href={REPO_URL}>{t.source}</a>
-          <a href={AUTHOR_URL}>© Bestony</a>
-        </p>
+          <a href={AUTHOR_URL}>© {OPERATOR}</a>
+        </nav>
+        <p>{t.notAffiliated}</p>
       </footer>
       <Toasts />
     </div>

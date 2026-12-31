@@ -11,7 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
-import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as Char123LocaleChar125PageRouteImport } from './routes/{-$locale}/$page'
+import { Route as Char123LocaleChar125WallRouteImport } from './routes/{-$locale}/_wall'
+import { Route as Char123LocaleChar125StyleIndexRouteImport } from './routes/{-$locale}/$style.index'
+import { Route as Char123LocaleChar125WallIndexRouteImport } from './routes/{-$locale}/_wall.index'
+import { Route as Char123LocaleChar125WallStyleMakeRouteImport } from './routes/{-$locale}/_wall.$style.make'
 
 const R404Route = R404RouteImport.update({
   id: '/404',
@@ -24,34 +28,86 @@ const Char123LocaleChar125RouteRoute =
     path: '/{-$locale}',
     getParentRoute: () => rootRouteImport,
   } as any)
-const Char123LocaleChar125IndexRoute =
-  Char123LocaleChar125IndexRouteImport.update({
+const Char123LocaleChar125PageRoute =
+  Char123LocaleChar125PageRouteImport.update({
+    id: '/$page',
+    path: '/$page',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125WallRoute =
+  Char123LocaleChar125WallRouteImport.update({
+    id: '/_wall',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125StyleIndexRoute =
+  Char123LocaleChar125StyleIndexRouteImport.update({
+    id: '/$style/',
+    path: '/$style/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125WallIndexRoute =
+  Char123LocaleChar125WallIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => Char123LocaleChar125RouteRoute,
+    getParentRoute: () => Char123LocaleChar125WallRoute,
+  } as any)
+const Char123LocaleChar125WallStyleMakeRoute =
+  Char123LocaleChar125WallStyleMakeRouteImport.update({
+    id: '/$style/make',
+    path: '/$style/make',
+    getParentRoute: () => Char123LocaleChar125WallRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/$page': typeof Char123LocaleChar125PageRoute
+  '/{-$locale}/$style/': typeof Char123LocaleChar125StyleIndexRoute
+  '/{-$locale}/': typeof Char123LocaleChar125WallIndexRoute
+  '/{-$locale}/$style/make': typeof Char123LocaleChar125WallStyleMakeRoute
 }
 export interface FileRoutesByTo {
+  '/{-$locale}': typeof Char123LocaleChar125WallIndexRoute
   '/404': typeof R404Route
-  '/{-$locale}': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/$page': typeof Char123LocaleChar125PageRoute
+  '/{-$locale}/$style': typeof Char123LocaleChar125StyleIndexRoute
+  '/{-$locale}/$style/make': typeof Char123LocaleChar125WallStyleMakeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
-  '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/{-$locale}/$page': typeof Char123LocaleChar125PageRoute
+  '/{-$locale}/_wall': typeof Char123LocaleChar125WallRouteWithChildren
+  '/{-$locale}/$style/': typeof Char123LocaleChar125StyleIndexRoute
+  '/{-$locale}/_wall/': typeof Char123LocaleChar125WallIndexRoute
+  '/{-$locale}/_wall/$style/make': typeof Char123LocaleChar125WallStyleMakeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$locale}' | '/404' | '/{-$locale}/'
+  fullPaths:
+    | '/{-$locale}'
+    | '/404'
+    | '/{-$locale}/$page'
+    | '/{-$locale}/$style/'
+    | '/{-$locale}/'
+    | '/{-$locale}/$style/make'
   fileRoutesByTo: FileRoutesByTo
-  to: '/404' | '/{-$locale}'
-  id: '__root__' | '/{-$locale}' | '/404' | '/{-$locale}/'
+  to:
+    | '/{-$locale}'
+    | '/404'
+    | '/{-$locale}/$page'
+    | '/{-$locale}/$style'
+    | '/{-$locale}/$style/make'
+  id:
+    | '__root__'
+    | '/{-$locale}'
+    | '/404'
+    | '/{-$locale}/$page'
+    | '/{-$locale}/_wall'
+    | '/{-$locale}/$style/'
+    | '/{-$locale}/_wall/'
+    | '/{-$locale}/_wall/$style/make'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -75,23 +131,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125RouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/{-$locale}/': {
-      id: '/{-$locale}/'
+    '/{-$locale}/$page': {
+      id: '/{-$locale}/$page'
+      path: '/$page'
+      fullPath: '/{-$locale}/$page'
+      preLoaderRoute: typeof Char123LocaleChar125PageRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/_wall': {
+      id: '/{-$locale}/_wall'
+      path: ''
+      fullPath: '/{-$locale}'
+      preLoaderRoute: typeof Char123LocaleChar125WallRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/$style/': {
+      id: '/{-$locale}/$style/'
+      path: '/$style'
+      fullPath: '/{-$locale}/$style/'
+      preLoaderRoute: typeof Char123LocaleChar125StyleIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/_wall/': {
+      id: '/{-$locale}/_wall/'
       path: '/'
       fullPath: '/{-$locale}/'
-      preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
-      parentRoute: typeof Char123LocaleChar125RouteRoute
+      preLoaderRoute: typeof Char123LocaleChar125WallIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125WallRoute
+    }
+    '/{-$locale}/_wall/$style/make': {
+      id: '/{-$locale}/_wall/$style/make'
+      path: '/$style/make'
+      fullPath: '/{-$locale}/$style/make'
+      preLoaderRoute: typeof Char123LocaleChar125WallStyleMakeRouteImport
+      parentRoute: typeof Char123LocaleChar125WallRoute
     }
   }
 }
 
+interface Char123LocaleChar125WallRouteChildren {
+  Char123LocaleChar125WallIndexRoute: typeof Char123LocaleChar125WallIndexRoute
+  Char123LocaleChar125WallStyleMakeRoute: typeof Char123LocaleChar125WallStyleMakeRoute
+}
+
+const Char123LocaleChar125WallRouteChildren: Char123LocaleChar125WallRouteChildren =
+  {
+    Char123LocaleChar125WallIndexRoute: Char123LocaleChar125WallIndexRoute,
+    Char123LocaleChar125WallStyleMakeRoute:
+      Char123LocaleChar125WallStyleMakeRoute,
+  }
+
+const Char123LocaleChar125WallRouteWithChildren =
+  Char123LocaleChar125WallRoute._addFileChildren(
+    Char123LocaleChar125WallRouteChildren,
+  )
+
 interface Char123LocaleChar125RouteRouteChildren {
-  Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
+  Char123LocaleChar125PageRoute: typeof Char123LocaleChar125PageRoute
+  Char123LocaleChar125WallRoute: typeof Char123LocaleChar125WallRouteWithChildren
+  Char123LocaleChar125StyleIndexRoute: typeof Char123LocaleChar125StyleIndexRoute
 }
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
   {
-    Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
+    Char123LocaleChar125PageRoute: Char123LocaleChar125PageRoute,
+    Char123LocaleChar125WallRoute: Char123LocaleChar125WallRouteWithChildren,
+    Char123LocaleChar125StyleIndexRoute: Char123LocaleChar125StyleIndexRoute,
   }
 
 const Char123LocaleChar125RouteRouteWithChildren =

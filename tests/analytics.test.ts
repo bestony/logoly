@@ -1,38 +1,57 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { GA_ID, startAnalytics, trackDownload } from '~/lib/analytics';
+import { CLARITY_ID, GA_ID, startAnalytics, trackDownload } from '~/lib/analytics';
 
-const scripts = () => document.querySelectorAll('script[src*="googletagmanager.com"]');
+const scripts = () => [
+  ...document.querySelectorAll<HTMLScriptElement>(
+    'script[src*="googletagmanager.com"], script[src*="clarity.ms"]',
+  ),
+];
+const BOTH = [
+  `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`,
+  `https://www.clarity.ms/tag/${CLARITY_ID}`,
+];
 const sent = () => (window.dataLayer ?? []).map((entry) => [...(entry as IArguments)]);
 
 afterEach(() => {
   for (const script of scripts()) script.remove();
   delete window.gtag;
   delete window.dataLayer;
+  delete window.clarity;
 });
 
 describe('统计', () => {
-  it('本地和预览网址不加载，也不上报', () => {
-    for (const host of ['localhost', 'logoly-abc-team.vercel.app', 'logoly.pro.example.com']) {
-      startAnalytics(host);
-      trackDownload('png');
-    }
+  it.each([
+    'localhost',
+    '127.0.0.1',
+    'logoly-abc-team.vercel.app',
+    'logoly.pro.example.com',
+    'test.logoly.pro',
+  ])('%s 上两个统计都不启动', (host) => {
+    startAnalytics(host);
+    trackDownload('png');
     expect(scripts()).toHaveLength(0);
     expect(window.dataLayer).toBeUndefined();
+    expect(window.clarity).toBeUndefined();
   });
 
-  it('正式网址只加载一次', () => {
-    startAnalytics('logoly.pro');
-    startAnalytics('logoly.pro');
-    expect(scripts()).toHaveLength(1);
+  it.each(['logoly.pro', 'www.logoly.pro'])('%s 上两个统计各启动一次', (host) => {
+    startAnalytics(host);
+    startAnalytics(host);
+    expect(scripts().map((script) => script.src)).toEqual(BOTH);
     expect(sent().map((entry) => entry.slice(0, 2))).toEqual([
       ['js', expect.any(Date)],
       ['config', GA_ID],
     ]);
   });
 
-  it('www 也算正式网址', () => {
-    startAnalytics('www.logoly.pro');
-    expect(scripts()).toHaveLength(1);
+  it('Clarity 的脚本到之前，调用先排队', () => {
+    startAnalytics('logoly.pro');
+    window.clarity?.('set', 'a', 'b');
+    expect(Array.from((window.clarity?.q?.[0] ?? []) as ArrayLike<string>)).toEqual([
+      'set',
+      'a',
+      'b',
+    ]);
   });
 
   it('下载只上报格式', () => {

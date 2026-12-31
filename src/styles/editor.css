@@ -32,12 +32,12 @@
   inset: 0;
 }
 
-.big > .art svg {
+.big > .art img {
   width: 64%;
   height: 46%;
 }
 
-.big.sq > .art svg {
+.big.sq > .art img {
   height: 58%;
 }
 
@@ -57,17 +57,22 @@
 }
 
 .step.previous {
-  left: 12px;
+  inset-inline-start: 12px;
 }
 
 .step.next {
-  right: 12px;
+  inset-inline-end: 12px;
 }
 
 .step:hover,
 .step:focus-visible {
   opacity: 1;
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* 从右往左的语言里，箭头也要反过来 */
+:dir(rtl) > .step svg {
+  transform: scaleX(-1);
 }
 
 .step svg {
@@ -111,7 +116,7 @@
   height: 22px;
 }
 
-.mock-nav svg {
+.mock-nav img {
   height: 22px;
   width: auto;
   max-width: 100%;
@@ -126,7 +131,7 @@
 }
 
 .mock-nav i:first-of-type {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .mock-tab {
@@ -147,7 +152,7 @@
   height: 16px;
 }
 
-.mock-tab svg {
+.mock-tab img {
   width: 16px;
   height: 16px;
 }
@@ -164,7 +169,7 @@
   height: 48px;
 }
 
-.mock-app svg {
+.mock-app img {
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 0 0.5px #8889);
@@ -188,7 +193,7 @@
   background: #111113;
 }
 
-.mock-mono svg {
+.mock-mono img {
   width: 100%;
   height: 22px;
 }
@@ -199,7 +204,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .bar {
@@ -210,7 +215,7 @@
 }
 
 .bar .close {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .controls {
@@ -347,9 +352,22 @@
   background: var(--line);
 }
 
-.font-sample svg {
-  width: 100%;
+.font-sample img {
   height: 28px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+
+:dir(rtl) > .font-sample img {
+  object-position: right;
+}
+
+/* 图片里的字是黑的，深色界面里反过来 */
+@media (prefers-color-scheme: dark) {
+  .font-sample img {
+    filter: invert(1);
+  }
 }
 
 .font-trigger small,
@@ -525,6 +543,7 @@ body:has(.editor) .toasts {
   bottom: auto;
   top: 12px;
   left: calc(50% - 200px);
+
   max-width: min(560px, calc(100vw - 440px));
 }
 

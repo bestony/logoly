@@ -27,6 +27,8 @@ import {
 } from '~/engine/engine.js';
 import type { FontId, FullSpec } from '~/engine/types';
 import { fontName } from '~/i18n/engine-labels';
+import { languageOf } from '~/i18n/locales';
+import { fillPlural, type Messages } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { useDebounced } from '~/lib/use-debounced';
 import { Markup, useDrawing } from '../logo-svg';
@@ -40,6 +42,9 @@ const SETTLE = 120;
 const NAME_SETTLE = 300;
 /** “粗细对比”自己配细体：粗的那部分不能太细，配的细体也要够细 */
 const THIN_STYLE = { lightest: 500, thinnest: 300, boldest: 600 };
+
+type FontCategory = keyof Messages['fontCategories'];
+type FontWeight = keyof Messages['weights'];
 
 interface Props {
   spec: FullSpec;
@@ -105,7 +110,10 @@ export function FontPicker({ spec, name: typedName, change }: Props) {
           <SelectBox
             label={t.weight}
             value={String(weightOf(font))}
-            items={weights.map((w) => ({ value: String(w), label: t.weights[w] ?? String(w) }))}
+            items={weights.map((w) => ({
+              value: String(w),
+              label: t.weights[w as FontWeight] ?? String(w),
+            }))}
             onChange={(w) =>
               change(`weight${w}`, () => ({ fl: weightId(family, Number(w), italic) }))
             }
@@ -196,7 +204,7 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
     return [
       ...recommended.map((id) => ({
         id,
-        label: fontName(locale, id),
+        label: fontName(t, id),
         category: familyOf(id)?.c,
         recommended: true,
       })),
@@ -204,12 +212,12 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
         .filter((item) => !names.has(item.name))
         .map((item) => ({
           id: item.id,
-          label: fontName(locale, item.id),
+          label: fontName(t, item.id),
           category: item.c,
           recommended: false,
         })),
     ];
-  }, [style, name, locale, italics, loaded]);
+  }, [style, name, t, italics, loaded]);
   const shown = useMemo(
     () =>
       all.filter(
@@ -230,7 +238,7 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
     id === font || (family !== undefined && familyOf(id) === family);
   const current = shown.find(isCurrent) ?? {
     id: font,
-    label: fontName(locale, font),
+    label: fontName(t, font),
     category: family?.c,
     recommended: false,
   };
@@ -238,7 +246,7 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
   const categories: [string, string][] = [
     ['', t.allFonts],
     [RECOMMENDED, t.recommendedFonts],
-    ...GF.cats.map((key): [string, string] => [key, t.fontCategories[key]]),
+    ...GF.cats.map((key): [string, string] => [key, t.fontCategories[key as FontCategory]]),
     [ITALIC, t.italicFonts],
   ];
 
@@ -304,7 +312,9 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
               </div>
             )}
             <Combobox.Status className="font-note">
-              {shown.length ? t.fontCount(shown.length) : t.noFont}
+              {shown.length
+                ? fillPlural(languageOf(locale).lang, t.fontCount, shown.length)
+                : t.noFont}
             </Combobox.Status>
             <Combobox.List className="font-list">
               <FontRows
@@ -417,7 +427,7 @@ function FontSample({ id, name, settle = 0 }: FontSampleProps) {
               style: 'word',
               fl: id,
               fc: id,
-              p: { fg: 'currentColor', bg: '#ffffff' },
+              p: { fg: '#000000', bg: '#ffffff' },
               o: { ln: '1' },
             },
             name,

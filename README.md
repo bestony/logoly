@@ -1,10 +1,10 @@
 # Logoly
 
-A minimal logo maker. Type a name and see finished logos in 26 styles, adjust the one you like, and download it as SVG, PDF, PNG or a full set of files. It works with English, Chinese (simplified and traditional) and Japanese kana.
+A minimal logo maker. Type a name and see finished logos in 26 styles, adjust the one you like, and download it as SVG, PDF, PNG or a full set of files. It works with names in Latin, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew and Thai.
 
 ![CI](https://github.com/bestony/logoly/actions/workflows/ci.yml/badge.svg) ![GitHub stars](https://img.shields.io/github/stars/bestony/logoly.svg?style=social)
 
-This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub and OnlyFans style logos, is on the `master` branch. Its `/onlyfans`, `/about` and `/vertical-ph` addresses redirect to the new pages, set up in `vercel.json`.
+This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub and OnlyFans style logos, is on the `master` branch. Its `/onlyfans` and `/vertical-ph` addresses redirect to the new pages, set up in `vercel.json`.
 
 ## Features
 
@@ -14,7 +14,8 @@ This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub
 - See the logo in a navigation bar, a browser tab, as an app icon and in one color
 - Download one SVG, PDF or PNG, or a zip with light, dark and one-color logos, an avatar, favicons and app icons
 - Save favorites in the browser
-- English at `/`, Chinese at `/zh`
+- 28 languages, each with its own address: English at `/`, Chinese at `/zh`, Japanese at `/ja` and so on
+- Every style has its own page, such as `/overlap/make` and `/zh/overlap/make`
 
 Logos are drawn in the browser. There is no server of our own, and the text in every SVG and PDF is already converted to paths.
 
@@ -44,19 +45,28 @@ npm run dev
 ```
 src/
   engine/      the logo engine: name and options in, SVG paths out. No React, no page code
-  i18n/        languages, interface text, and English names for the engine's styles
+  i18n/        languages. languages/ holds one file of interface text per language
+  content/     texts in Markdown: pages/ (about, privacy, terms…) and styles/ (about one style)
   lib/         generating designs, palettes, exporting files
   stores/      name, favorites and generated designs, saved in localStorage
-  components/  the page and the editor
+  components/  the pages and the editor. Selects, the font list, the editor dialog and messages use Base UI
   routes/      TanStack Router files; {-$locale} is the optional language prefix
 public/fonts/  fonts the engine loads when a design needs them, with their licenses
 ```
 
-To add a style, add an entry to `STYLES` in `src/engine/engine.js` and its English name in `src/i18n/engine-en.ts`. The tests fail when a translation is missing.
+To add a style, add an entry to `STYLES` in `src/engine/engine.js` and its names to every file in `src/i18n/languages`. The tests fail when a translation is missing.
+
+To add a language, add it to `src/i18n/locales.ts`, then copy `src/i18n/languages/en.ts` and the `en.md` files in `src/content/pages` and translate them. The page, the sitemap and the language menu follow by themselves.
+
+`/overlap` and `/zh/overlap` are for a text about one style. Write it in `src/content/styles`, as the [README there](src/content/styles/README.md) explains. A page without text stays out of search engines.
 
 The fonts in `public/fonts` cover every style on the wall. The rest of the Google Fonts library is not in this repository: `public/fonts/google` holds the list and the address of each file, and the browser downloads a font from `fonts.gstatic.com` when someone looks at it. The name never goes to Google. When Google updates its fonts, run `npm run fonts` and commit the result.
 
 To make Chinese the default language, change `DEFAULT_LOCALE` in `src/i18n/locales.ts`.
+
+### Analytics
+
+Google Analytics and Microsoft Clarity start only on `logoly.pro` and `www.logoly.pro`, see `src/lib/analytics.ts`. Clarity records the page, so everything that shows a name carries `data-clarity-mask="true"`, and logos are drawn as images, because Clarity can't mask the paths of an SVG in the page. `tests/pages.test.tsx` checks this.
 
 ## Contributing
 

@@ -3,6 +3,7 @@ import { autoSplit, clean, fontOf, info, lineSplit, STYLES, twoLines } from '~/e
 import { ICONS } from '~/engine/icons.js';
 import type { ColorKey, FullSpec, LetterCase, Palette } from '~/engine/types';
 import { fieldName, optionName, optionValueName } from '~/i18n/engine-labels';
+import { fill } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { colorKeys, palettesFor } from '~/lib/palettes';
 import { ALL_ICONS } from '~/lib/specs';
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export function Controls({ spec, revision, fallbackName, change }: Props) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const style = STYLES[spec.style];
   const name = clean(spec.name).t || DEFAULT_NAME;
   const length = [...name].length;
@@ -76,13 +77,10 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
       {style.opts.map((option) => {
         const [key, , values] = option;
         return (
-          <Section key={key} label={optionName(locale, style.id, option)}>
+          <Section key={key} label={optionName(t, style.id, option)}>
             <Choices
               value={spec.o[key]}
-              items={values.map((value) => [
-                value[0],
-                optionValueName(locale, style.id, key, value),
-              ])}
+              items={values.map((value) => [value[0], optionValueName(t, style.id, key, value)])}
               onChange={(value) => setOption(key, value)}
             />
           </Section>
@@ -182,7 +180,7 @@ function Colors({ spec, change }: Pick<Props, 'spec' | 'change'>) {
           <button
             key={Object.values(palette).join()}
             type="button"
-            aria-label={t.paletteItem(index + 1)}
+            aria-label={fill(t.paletteItem, { number: index + 1 })}
             aria-pressed={keys.every((key) => palette[key] === spec.p[key])}
             style={{ background: palette.bg }}
             onClick={() => change(`palette${index}`, () => ({ p: { ...palette } }))}
@@ -224,7 +222,7 @@ interface IconPickerProps {
 }
 
 function IconPicker({ value, onChange }: IconPickerProps) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const [category, setCategory] = useState('');
   return (
     <>
@@ -235,7 +233,7 @@ function IconPicker({ value, onChange }: IconPickerProps) {
         value={category}
         items={[
           { value: '', label: t.allIcons },
-          ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(locale, key) })),
+          ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(t, key) })),
         ]}
         onChange={setCategory}
       />

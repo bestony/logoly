@@ -10,8 +10,7 @@ import {
 } from '~/engine/engine.js';
 import type { ColorKey, FullSpec } from '~/engine/types';
 import { fontName, styleName } from '~/i18n/engine-labels';
-import type { Locale } from '~/i18n/locales';
-import { MESSAGES } from '~/i18n/messages';
+import { fill, type Messages } from '~/i18n/messages';
 import { colorKeys } from './palettes';
 import { pdfBlob } from './pdf';
 import { iconMarkup } from './specs';
@@ -129,34 +128,57 @@ function kitItems(spec: FullSpec): KitItem[] {
 /** 下标是字体清单里的许可编号 */
 const FONT_LICENSES = ['SIL OFL 1.1', 'Apache 2.0', 'Ubuntu Font Licence 1.0'];
 
-function readme(spec: FullSpec, locale: Locale): PackedFile {
-  const t = MESSAGES[locale];
+const FAVICON_TAGS = [
+  '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+  '<link rel="icon" href="/icon.svg" type="image/svg+xml">',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+];
+
+function readme(spec: FullSpec, t: Messages): PackedFile {
+  const { kit } = t;
   const font = fontOf(spec, spec.name);
-  const text = t.kitReadme({
-    name: spec.name,
-    style: styleName(locale, spec.style),
-    font: fontName(locale, font),
-    fontLicense: FONT_LICENSES[info(font).lic ?? 0],
-    usesIcons: Boolean(STYLES[spec.style].icon),
-    darkBackground: isDark(spec.p.bg),
-    colors: colorKeys(STYLES[spec.style]).map((key: ColorKey) => [
-      t.colors[key],
-      (spec.p[key] ?? '').toUpperCase(),
-    ]),
-  });
+  const style = STYLES[spec.style];
+  const dark = isDark(spec.p.bg);
+  const lines = [
+    fill(kit.title, { name: spec.name }),
+    '',
+    fill(kit.style, { style: styleName(t, spec.style) }),
+    fill(kit.font, { font: fontName(t, font), license: FONT_LICENSES[info(font).lic ?? 0] }),
+    ...(style.icon ? [kit.icons] : []),
+    '',
+    kit.colors,
+    ...colorKeys(style).map(
+      (key: ColorKey) => `  ${t.colors[key]}  ${(spec.p[key] ?? '').toUpperCase()}`,
+    ),
+    '',
+    kit.logoFolder,
+    `  logo-with-background  ${kit.withBackground}`,
+    `  logo-on-light         ${kit.onLight}${dark ? kit.adjusted : ''}`,
+    `  logo-on-dark          ${kit.onDark}${dark ? '' : kit.adjusted}`,
+    `  logo-black / white    ${kit.oneColor}`,
+    '',
+    kit.socialFolder,
+    '',
+    kit.iconFolder,
+    kit.siteIcons,
+    '',
+    ...FAVICON_TAGS,
+    '',
+    kit.trademark,
+  ];
   // 开头的 BOM 让 Windows 记事本认出 UTF-8
-  return [t.kitReadmeName, encodeText(`\ufeff${text.join('\r\n')}\r\n`)];
+  return [kit.fileName, encodeText(`\ufeff${lines.join('\r\n')}\r\n`)];
 }
 
 /** 一个设计的整套文件：各种底色和单色的 Logo、头像、网站和 App 图标、说明 */
 export async function buildKit(
   spec: FullSpec,
-  locale: Locale,
+  t: Messages,
   onStep: (step: number, total: number) => void,
 ): Promise<Blob> {
   const toBytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
   const items = kitItems(spec);
-  const files: PackedFile[] = [readme(spec, locale)];
+  const files: PackedFile[] = [readme(spec, t)];
   const total = items.length + 1;
 
   for (const [index, { path, size, draw, vector, pngPath }] of items.entries()) {

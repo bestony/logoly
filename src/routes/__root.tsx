@@ -1,12 +1,19 @@
+import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { SiteFrame } from '~/components/site-frame';
+import { languageOf, splitPath } from '~/i18n/locales';
+import { loadMessages } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { startAnalytics } from '~/lib/analytics';
 import { restore } from '~/stores/generator';
 import appCss from '~/styles/app.css?url';
 
 export const Route = createRootRoute({
+  beforeLoad: async ({ location }) => {
+    const { locale } = splitPath(location.pathname);
+    return { locale, t: await loadMessages(locale) };
+  },
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -23,18 +30,22 @@ export const Route = createRootRoute({
 });
 
 function Root() {
-  const { t } = useI18n();
+  const { locale } = useI18n();
+  const { lang, rtl } = languageOf(locale);
+  const direction = rtl ? 'rtl' : 'ltr';
   useEffect(restore, []);
   useEffect(() => startAnalytics(), []);
   return (
-    <html lang={t.htmlLang}>
+    <html lang={lang} dir={direction}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <SiteFrame>
-          <Outlet />
-        </SiteFrame>
+        <DirectionProvider direction={direction}>
+          <SiteFrame>
+            <Outlet />
+          </SiteFrame>
+        </DirectionProvider>
         <Scripts />
       </body>
     </html>

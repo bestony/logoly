@@ -1,9 +1,12 @@
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { clean, fits, STYLES, stat } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
 import type { Spec } from '~/engine/types';
 import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
+import { languageOf, localeParam } from '~/i18n/locales';
+import { fill, fillPlural } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { resolveSpec, specKey } from '~/lib/specs';
 import { useDebounced } from '~/lib/use-debounced';
@@ -22,17 +25,18 @@ import { SelectBox } from './select-box';
 import { TextInput } from './text-input';
 
 interface Props {
-  /** 风格的 id，或 fav；不传就是全部 */
-  view: string | undefined;
+  /** 只看这种风格；不传就是全部 */
+  style: string | undefined;
+  showingFavorites: boolean;
   /** 上下排的放在前面 */
-  stackedFirst?: boolean;
-  onViewChange: (view: string | undefined) => void;
+  stackedFirst: boolean;
 }
 
 /** 输入停下来再重画，免得每敲一个字母都画几十个 Logo */
 const TYPING_DELAY = 140;
 
-export function HomePage({ view, stackedFirst, onViewChange }: Props) {
+export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
+  const navigate = useNavigate();
   const { locale, t } = useI18n();
   const { name, sub, field, specs, favorites, page, revision } = useSelector(
     generatorStore,
@@ -48,20 +52,12 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
   const [Editor, loadEditor] = useEditor();
   const [editing, setEditing] = useState<{ ids: string[]; index: number } | null>(null);
 
-  const showingFavorites = view === 'fav';
-  const style = showingFavorites ? undefined : view;
   const { t: usableName, bad } = clean(brief.name);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: 换一批、重新读取之后也要补够
   useEffect(() => {
     if (style) ensureEnough(style);
   }, [style, page, revision]);
-
-  // 名字改得不再适合当前风格时，回到全部
-  const styleFits = !style || fits(style, brief.name, brief.sub);
-  useEffect(() => {
-    if (!styleFits) onViewChange(undefined);
-  }, [styleFits, onViewChange]);
 
   const visible = useMemo(() => {
     const list = showingFavorites
@@ -80,9 +76,14 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
   }, [showingFavorites, favorites, specs, style, stackedFirst, brief]);
   const saved = useMemo(() => favoriteKeys(favorites, brief), [favorites, brief]);
 
+  const params = { locale: localeParam(locale) };
+  const leaveFavorites = () => {
+    if (!showingFavorites) return;
+    navigate({ to: '/{-$locale}', params, search: {}, replace: true, resetScroll: false });
+  };
   const onType = (patch: { name?: string; sub?: string }) => {
     setBrief(patch);
-    if (showingFavorites) onViewChange(undefined);
+    leaveFavorites();
   };
   const open = useCallback(
     (index: number) => {
@@ -102,22 +103,33 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
   const note = showingFavorites
     ? ''
     : [
-        bad.length > 0 && t.missingNote(bad),
+        bad.length > 0 && fill(t.missingNote, { chars: bad.join(' ') }),
         hidden.length > 0 &&
-          t.hiddenNote(
-            hidden.map(({ id }) => ({
-              name: styleName(locale, id),
-              why: styleReason(locale, id, brief.name, brief.sub),
-            })),
-          ),
+          fillPlural(languageOf(locale).lang, t.hiddenNote, hidden.length, {
+            list: hidden
+              .map(({ id }) =>
+                fill(t.hiddenItem, {
+                  name: styleName(t, id),
+                  why: styleReason(t, id, brief.name, brief.sub),
+                }),
+              )
+              .join(t.separator),
+          }),
       ]
         .filter(Boolean)
         .join(' ');
 
+  const emptyNote = () => {
+    if (showingFavorites) return t.noFavorites;
+    if (!usableName) return t.noUsableName;
+    const why = style && styleReason(t, style, brief.name, brief.sub);
+    return why ? fill(t.notFit, { name: brief.name, style: styleName(t, style), why }) : t.noMatch;
+  };
+
   return (
     <main>
       <div className="wrap">
-        <h1>{t.pageTitle}</h1>
+        <h1>{style ? fill(t.makeTitle, { style: styleName(t, style) }) : t.pageTitle}</h1>
         <div className="form">
           <label className="name">
             <span>{t.name}</span>
@@ -144,7 +156,7 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
             value={field}
             items={[
               { value: '', label: t.anyField },
-              ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(locale, key) })),
+              ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(t, key) })),
             ]}
             onChange={(value) => setBrief({ field: value })}
           />
@@ -152,7 +164,7 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
             type="button"
             className="main again"
             onClick={() => {
-              if (showingFavorites) onViewChange(undefined);
+              leaveFavorites();
               regenerate(style);
             }}
           >
@@ -162,17 +174,29 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
       </div>
 
       <nav className="tabs wrap" aria-label={t.filterLabel}>
-        <Tab pressed={!view} onPress={() => onViewChange(undefined)}>
+        <Link
+          to="/{-$locale}"
+          params={params}
+          search={{}}
+          resetScroll={false}
+          aria-current={style || showingFavorites ? undefined : 'page'}
+        >
           {t.all}
-        </Tab>
-        {available.map(({ id }) => (
-          <Tab key={id} pressed={view === id} onPress={() => onViewChange(id)}>
-            {styleName(locale, id)}
-          </Tab>
+        </Link>
+        {STYLES.filter((item) => item.id === style || available.includes(item)).map(({ id }) => (
+          <Link
+            key={id}
+            to="/{-$locale}/$style/make"
+            params={{ ...params, style: id }}
+            resetScroll={false}
+            aria-current={style === id ? 'page' : undefined}
+          >
+            {styleName(t, id)}
+          </Link>
         ))}
       </nav>
       <FontProgress />
-      <p className="note wrap" role="status">
+      <p className="note wrap" role="status" data-clarity-mask="true">
         {note}
       </p>
 
@@ -188,12 +212,12 @@ export function HomePage({ view, stackedFirst, onViewChange }: Props) {
           />
         ))}
         {visible.length === 0 && (
-          <p className="empty">
-            {showingFavorites ? t.noFavorites : usableName ? t.noMatch : t.noUsableName}
+          <p className="empty" data-clarity-mask="true">
+            {emptyNote()}
           </p>
         )}
       </div>
-      {!showingFavorites && usableName && (
+      {!showingFavorites && visible.length > 0 && (
         <div className="more wrap">
           <button type="button" className="main" onClick={() => loadMore(style)}>
             {t.more}
@@ -242,20 +266,6 @@ function useEditor() {
   return [Editor, load] as const;
 }
 
-interface TabProps {
-  pressed: boolean;
-  onPress: () => void;
-  children: ReactNode;
-}
-
-function Tab({ pressed, onPress, children }: TabProps) {
-  return (
-    <button type="button" aria-pressed={pressed} onClick={onPress}>
-      {children}
-    </button>
-  );
-}
-
 const SHOW_PROGRESS_AFTER = 500;
 const MEGABYTE = 1048576;
 
@@ -285,7 +295,7 @@ function FontProgress() {
   return (
     <p className="progress wrap">
       {t.loadingFonts}
-      <span aria-hidden="true">{megabytes && t.loadedSize(megabytes)}</span>
+      <span aria-hidden="true">{megabytes && fill(t.loadedSize, { size: megabytes })}</span>
     </p>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { clean, contrast, STYLES } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
+import { fill } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { trackDownload } from '~/lib/analytics';
 import {
@@ -43,7 +44,7 @@ interface Props {
 }
 
 export function ExportBar({ spec, problem }: Props) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   // 手机上先收起单个文件，给上面的调节留地方
   const [showSingle, setShowSingle] = useState(() => window.innerWidth > 860);
   const [size, setSize] = useState(1024);
@@ -73,7 +74,9 @@ export function ExportBar({ spec, problem }: Props) {
 
   const saveKit = () =>
     run(async () => {
-      const kit = await buildKit(spec, locale, (step, total) => setStatus(t.packing(step, total)));
+      const kit = await buildKit(spec, t, (step, total) =>
+        setStatus(fill(t.packing, { step, total })),
+      );
       download(fileName(spec.name, 'zip'), kit);
       trackDownload('zip');
     }, t.savedKit);
@@ -99,9 +102,9 @@ export function ExportBar({ spec, problem }: Props) {
     ...new Set([...clean(spec.name).bad, ...(spec.style === 'sub' ? clean(spec.sub).bad : [])]),
   ];
   const warning = problem
-    ? t.notFit(spec.name, styleName(locale, spec.style), problem)
+    ? fill(t.notFit, { name: spec.name, style: styleName(t, spec.style), why: problem })
     : missing.length
-      ? t.fontMissing(missing)
+      ? fill(t.fontMissing, { chars: missing.join(' ') })
       : hasLowContrast(spec)
         ? t.lowContrast
         : '';
@@ -164,7 +167,7 @@ export function ExportBar({ spec, problem }: Props) {
           </button>
         </div>
       </div>
-      <p className="hint" role="status">
+      <p className="hint" role="status" data-clarity-mask="true">
         {status || warning}
       </p>
     </div>

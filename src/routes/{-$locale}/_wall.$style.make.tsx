@@ -1,0 +1,27 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { styleName } from '~/i18n/engine-labels';
+import { fill } from '~/i18n/messages';
+import { isStyle } from '~/lib/content';
+import { pageHead } from '~/lib/seo';
+
+export interface MakeSearch {
+  /** 上下排的放在前面。旧网址 /vertical-ph 会带着它跳过来 */
+  layout?: 'stacked';
+}
+
+/** 用某一种风格做 Logo，例如 /zh/overlap/make */
+export const Route = createFileRoute('/{-$locale}/_wall/$style/make')({
+  params: { parse: ({ style }) => (isStyle(style) ? { style } : false) },
+  validateSearch: ({ layout }: Record<string, unknown>): MakeSearch =>
+    layout === 'stacked' ? { layout } : {},
+  head: ({ match, params }) => {
+    const { locale, t } = match.context;
+    const style = styleName(t, params.style);
+    return pageHead({
+      locale,
+      path: `/${params.style}/make`,
+      title: `${fill(t.makeTitle, { style })} · Logoly`,
+      description: fill(t.makeDescription, { style }),
+    });
+  },
+});

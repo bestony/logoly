@@ -14,6 +14,21 @@
   --fill: light-dark(#f1f1f3, #212125);
   --hot: #ffd60a;
   --on-hot: #111113;
+  --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC";
+}
+
+/* 同一个汉字在各地写法不同，按语言挑字体 */
+:lang(zh-TW) {
+  --cjk: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC";
+}
+
+:lang(ja) {
+  --cjk: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP";
+}
+
+:lang(ko) {
+  --cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR";
+  word-break: keep-all;
 }
 
 * {
@@ -33,9 +48,7 @@ body {
   font:
     16px / 1.5 system-ui,
     -apple-system,
-    "PingFang SC",
-    "Microsoft YaHei",
-    "Noto Sans SC",
+    var(--cjk),
     sans-serif;
   overflow-x: clip;
 }
@@ -176,7 +189,7 @@ input[type="range"] {
   color: var(--on-hot);
   border-radius: 5px;
   padding: 3px 5px 5px;
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .site-nav {
@@ -185,31 +198,32 @@ input[type="range"] {
   gap: 4px;
 }
 
-.quiet {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 14px;
-  text-decoration: none;
-}
-
-.quiet:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .site-footer {
   padding-block: 12px 36px;
   color: var(--soft);
   font-size: 14px;
 }
 
-.site-footer p {
-  margin: 0 0 8px;
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
 }
 
-.site-footer a {
-  margin-right: 16px;
+/* 手指点得准 */
+.site-footer nav a {
+  padding-block: 6px;
+}
+
+.site-footer p {
+  margin: 8px 0 0;
+}
+
+.language .select-trigger {
+  width: auto;
+  max-width: 40vw;
+  height: 44px;
+  border-color: transparent;
 }
 
 .message {

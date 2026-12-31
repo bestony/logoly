@@ -2,6 +2,7 @@ import { type CSSProperties, memo } from 'react';
 import { isDark } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
+import { fill } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { isSquare } from '~/lib/specs';
 import { Markup, useLogo } from './logo-svg';
@@ -29,15 +30,15 @@ export const LogoCard = memo(function LogoCard({
   onOpen,
   onToggleFavorite,
 }: Props) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const { value: drawing, failed } = useLogo(spec);
-  const label = styleName(locale, spec.style);
+  const label = styleName(t, spec.style);
   return (
     <div className={cardClass(spec, drawing || failed)} style={cardColors(spec)}>
       <button
         type="button"
         className="open"
-        aria-label={t.openCard(label)}
+        aria-label={fill(t.openCard, { style: label })}
         onClick={() => onOpen(index)}
       >
         {failed ? <span className="failed">{t.fontFailed}</span> : <Markup svg={drawing?.svg} />}

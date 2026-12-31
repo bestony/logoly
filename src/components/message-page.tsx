@@ -14,8 +14,14 @@ export function NotFound() {
   );
 }
 
+/** 连文字都没下载成时用 */
+const CRASH = {
+  crashTitle: 'Something went wrong',
+  crashText: 'Refreshing usually helps. If it keeps happening, please tell us on GitHub.',
+};
+
 export function Crash() {
-  const { t } = useI18n();
+  const t = useI18n().t ?? CRASH;
   return (
     <main className="message wrap">
       <h1>{t.crashTitle}</h1>

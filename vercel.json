@@ -5,12 +5,11 @@
   "outputDirectory": "dist/client",
   "redirects": [
     { "source": "/onlyfans{/}?", "destination": "/", "permanent": true },
-    { "source": "/about{/}?", "destination": "/", "permanent": true },
     { "source": "/make{/}?", "destination": "/", "permanent": true },
     { "source": "/zh/make{/}?", "destination": "/zh", "permanent": true },
     {
       "source": "/vertical-ph{/}?",
-      "destination": "/?view=pornhub&layout=stacked",
+      "destination": "/pornhub/make?layout=stacked",
       "permanent": true
     }
   ],

@@ -1,0 +1,421 @@
+import type { Messages } from '../messages';
+
+/** Deutsch */
+const de: Messages = {
+  homeTitle: 'Logoly, der minimalistische Logo-Generator',
+  homeDescription:
+    'Gib einen Namen ein und sieh sofort fertige Logos. Passe Schrift, Farben, Icon und Anordnung an und lade SVG, PDF, PNG oder das ganze Paket herunter. Kostenlos und Open Source.',
+
+  home: 'Startseite',
+  favorites: 'Gemerkt',
+  save: 'Merken',
+
+  pageTitle: 'Name eingeben, Logo sehen',
+  faqTitle: 'Häufige Fragen',
+  faq: [
+    [
+      'Darf ich die Logos kommerziell nutzen?',
+      'Ja. Die Schriften sind Open Source (OFL-, Apache- oder UFL-Lizenz) und die Icons stammen von Lucide (ISC-Lizenz). Beides darfst du kommerziell nutzen. Prüfe vor der Verwendung, ob Name und Gestaltung mit einer fremden Marke kollidieren.',
+    ],
+    [
+      'Wird mein Name an einen Server gesendet?',
+      'Nein. Die Logos entstehen in deinem Browser, und gemerkte Logos bleiben auf diesem Gerät. Weitere Schriften werden von Google geladen, wenn du sie ansiehst, ohne deinen Namen zu übertragen. Google Analytics und Microsoft Clarity messen, wie die Website genutzt wird, ohne deine Eingaben zu erfassen.',
+    ],
+    [
+      'Muss ich Schriften installieren, um die SVG- oder PDF-Datei zu nutzen?',
+      'Nein. Der Text ist bereits in Pfade umgewandelt und sieht deshalb überall gleich aus.',
+    ],
+  ],
+
+  name: 'Name',
+  namePlaceholder: 'Marke, Laden oder Projekt',
+  sub: 'Slogan, optional',
+  subPlaceholder: 'Zum Beispiel Kaffee und Brot',
+  field: 'Branche, optional, für Icons',
+  anyField: 'Alle',
+  again: 'Neue Logos',
+  more: 'Mehr anzeigen',
+  filterLabel: 'Nach Stil filtern',
+  all: 'Alle',
+  hiddenNote: {
+    one: '{count} Stil ist gerade ausgeblendet: {list}.',
+    other: '{count} Stile sind gerade ausgeblendet: {list}.',
+  },
+  hiddenItem: '{name} ({why})',
+  separator: ', ',
+  missingNote: 'Weggelassen, weil sie in den Schriften fehlen: {chars}.',
+  noFavorites: 'Noch nichts gemerkt. Tippe bei einem Logo, das dir gefällt, auf das Herz.',
+  noMatch: 'Dieser Stil passt nicht zum Namen. Probiere einen anderen.',
+  noUsableName:
+    'Dieser Name enthält keine verwendbaren Zeichen. Probiere es mit Buchstaben oder Zahlen.',
+  loadingFonts: 'Schriften werden geladen',
+  loadedSize: ', bisher {size} MB',
+  fontFailed:
+    'Die Schrift wurde nicht geladen. Lade die Seite neu, um es noch einmal zu versuchen.',
+  openCard: 'Anpassen: {style}',
+
+  editor: 'Logo anpassen',
+  previous: 'Vorheriges',
+  next: 'Nächstes',
+  undo: 'Rückgängig',
+  reset: 'Reset',
+  close: 'Schließen',
+  subShort: 'Slogan',
+  font: 'Schrift',
+  searchFonts: 'Schriften suchen',
+  fontCategory: 'Schriftkategorie',
+  allFonts: 'Alle',
+  recommendedFonts: 'Empfohlen',
+  fontCategories: {
+    sans: 'Serifenlos',
+    serif: 'Mit Serifen',
+    display: 'Zierschrift',
+    hand: 'Handschrift',
+    mono: 'Monospace',
+  },
+  fontCount: { one: '{count} Schrift', other: '{count} Schriften' },
+  noFont:
+    'Keine Schriften gefunden. Suche nach einem anderen Namen. Vielleicht fehlt der Schrift auch ein Zeichen aus deinem Namen.',
+  loadingLibrary: 'Weitere Schriften werden geladen…',
+  libraryFailed: 'Weitere Schriften wurden nicht geladen.',
+  retry: 'Noch einmal versuchen',
+  italicFonts: 'Kursiv',
+  slant: 'Aufrecht oder kursiv',
+  slants: { upright: 'Aufrecht', italic: 'Kursiv' },
+  weight: 'Schriftstärke',
+  weights: {
+    100: 'Dünn',
+    200: 'Extraleicht',
+    300: 'Leicht',
+    400: 'Normal',
+    500: 'Mittel',
+    600: 'Halbfett',
+    700: 'Fett',
+    800: 'Extrafett',
+    900: 'Ultrafett',
+  },
+  palette: 'Farben',
+  paletteItem: 'Farbpalette {number}',
+  colors: {
+    bg: 'Hintergrund',
+    fg: 'Text',
+    ac: 'Akzent',
+    on: 'Text auf Akzent',
+    c1: 'Farbe 1',
+    c2: 'Farbe 2',
+    c3: 'Farbe 3',
+  },
+  swapColors: 'Hintergrund und Text tauschen',
+  lines: 'Zeilen',
+  lineCounts: { 1: 'Eine Zeile', 2: 'Zwei Zeilen' },
+  icon: 'Icon',
+  iconCategory: 'Icon-Kategorie',
+  allIcons: 'Alle Icons',
+  splitAt: 'Trennen nach Zeichen',
+  letterCase: 'Groß- und Kleinschreibung',
+  cases: {
+    as: 'Wie eingegeben',
+    lower: 'kleinbuchstaben',
+    upper: 'GROSSBUCHSTABEN',
+    title: 'Große Anfangsbuchstaben',
+  },
+  tracking: 'Buchstabenabstand',
+  markLetters: 'Buchstaben im kleinen Icon',
+  markCounts: { 1: 'Einer', 2: 'Zwei' },
+  mockNav: 'Navigationsleiste',
+  mockTab: 'Browser-Tab',
+  mockApp: 'App-Icon',
+  mockMono: 'Einfarbig',
+  notFit: '„{name}“ passt nicht zu „{style}“: {why}.',
+  fontMissing: 'Weggelassen, weil sie in den Schriften fehlen: {chars}',
+  lowContrast: 'Zwei Farben sind sich sehr ähnlich. Der Text könnte schwer lesbar sein.',
+  fontRetry: 'Die Schrift wurde nicht geladen.',
+
+  pngSize: 'PNG-Größe',
+  withBackground: 'Hintergrund',
+  square: 'Quadratisch',
+  downloadKit: 'Paket herunterladen',
+  singleFile: 'Einzelne Datei',
+  copySvg: 'SVG kopieren',
+  working: 'Einen Moment…',
+  savedSvg: 'SVG heruntergeladen.',
+  savedPng: 'PNG heruntergeladen.',
+  savedPdf: 'PDF heruntergeladen.',
+  copied: 'SVG kopiert. Du kannst es in Figma und ähnliche Programme einfügen.',
+  copyFailed: 'Der Browser hat das Kopieren blockiert. Lade stattdessen die Datei herunter.',
+  saveFailed: 'Nicht gespeichert. Versuche es noch einmal oder nutze „SVG kopieren“.',
+  packing: 'Wird gepackt: {step}/{total}…',
+  savedKit: 'Paket heruntergeladen. In README.txt wird jede Datei erklärt.',
+  // README.txt im Paket
+  kit: {
+    fileName: 'README.txt',
+    title: 'Logo-Dateien für {name}',
+    style: 'Stil: {style}',
+    font: 'Schrift: {font} ({license}, kommerzielle Nutzung kostenlos)',
+    icons: 'Icons: Lucide (ISC-Lizenz, kommerzielle Nutzung kostenlos)',
+    colors: 'Farben',
+    logoFolder:
+      'Ordner logo: SVG- und PDF-Dateien sind Vektordateien und bleiben in jeder Größe scharf. Nimm sie für Gestaltung und Druck. PNG-Dateien sind an der langen Seite 2048 Pixel groß.',
+    withBackground: 'das Original mit Hintergrund',
+    onLight: 'transparent, für helle Hintergründe',
+    onDark: 'transparent, für dunkle Hintergründe',
+    // wird an onLight oder onDark angehängt
+    adjusted: ' (Textfarbe angepasst)',
+    oneColor: 'einfarbig, für Stempel, Gravuren und Wasserzeichen',
+    socialFolder:
+      'Ordner social: Profilbild (avatar-800), quadratisches Bild und Linkvorschau (1200x630).',
+    iconFolder:
+      'Ordner icon: Icons für Website und App. app-icon-1024 hat keine runden Ecken, weil App-Stores sie selbst abrunden.',
+    siteIcons:
+      'Lege favicon.ico, icon.svg und apple-touch-icon.png in das Hauptverzeichnis deiner Website und füge diese Zeilen in <head> ein:',
+    trademark:
+      'Prüfe vor der Verwendung des Logos, ob Name und Gestaltung mit einer fremden Marke kollidieren.',
+  },
+
+  toasts: {
+    favoriteRemoved: 'Nicht mehr gemerkt.',
+    favoriteUpdated: 'Gemerktes Logo aktualisiert.',
+    changesKept:
+      'Deine Änderungen bleiben auf der Logowand. Tippe auf das Herz, um sie dauerhaft zu behalten.',
+  },
+
+  notAffiliated: 'Logoly steht in keiner Verbindung zu Pornhub.',
+  source: 'Quellcode',
+  notFoundTitle: 'Seite nicht gefunden',
+  backHome: 'Zur Startseite',
+  crashTitle: 'Etwas ist schiefgelaufen',
+  crashText:
+    'Meistens hilft es, die Seite neu zu laden. Wenn es immer wieder passiert, sag uns bitte auf GitHub Bescheid.',
+
+  language: 'Sprache',
+
+  // Die Seite jedes Stils. {style} ist der Name eines Stils, zum Beispiel Pixel
+  makeTitle: 'Logo-Generator: {style}',
+  makeDescription:
+    'Gib einen Namen ein und sieh ihn sofort im Stil „{style}“. Passe Schrift, Farben und Anordnung an und lade SVG, PDF oder PNG herunter. Kostenlos, auch für kommerzielle Nutzung.',
+  makeOne: 'Logo erstellen',
+
+  // Links in der Fußzeile
+  pages: {
+    about: 'Über Logoly',
+    contact: 'Kontakt',
+    privacy: 'Datenschutz',
+    terms: 'Nutzungsbedingungen',
+    licenses: 'Schrift- und Icon-Lizenzen',
+  },
+  updated: 'Zuletzt aktualisiert: {date}',
+  // Nur auf übersetzten Seiten
+  translated:
+    'Dies ist eine Übersetzung. Bei Abweichungen von der [englischen Fassung]({english}) gilt die englische Fassung.',
+
+  // Name jedes Stils, dann seine Optionen: [Name der Option, { Wert: Name }]
+  styles: {
+    pornhub: {
+      name: 'PornHub-Stil',
+      opts: {
+        lay: ['Anordnung', { h: 'Nebeneinander', v: 'Übereinander' }],
+        side: ['Position des Blocks', { last: 'Zweite Hälfte', first: 'Erste Hälfte' }],
+      },
+    },
+    block: {
+      name: 'Farbblock',
+      opts: {
+        side: ['Position des Blocks', { last: 'Zweite Hälfte', first: 'Erste Hälfte' }],
+        r: ['Form des Blocks', { round: 'Abgerundet', square: 'Eckig', pill: 'Pille' }],
+      },
+    },
+    word: { name: 'Schriftzug' },
+    icon: {
+      name: 'Icon + Text',
+      opts: {
+        lay: ['Anordnung', { h: 'Nebeneinander', v: 'Übereinander' }],
+        base: ['Icon-Stil', { none: 'Linie', color: 'Farbige Linie', fill: 'Auf Kachel' }],
+      },
+    },
+    badge: {
+      name: 'Initialen',
+      opts: {
+        shape: [
+          'Form',
+          { round: 'Abgerundet', circle: 'Kreis', square: 'Quadrat', drop: 'Tropfen' },
+        ],
+        n: ['Buchstaben', { 1: 'Einer', 2: 'Zwei' }],
+      },
+    },
+    accent: {
+      name: 'Farbakzent',
+      opts: {
+        kind: [
+          'Akzent',
+          {
+            dot: 'Punkt am Ende',
+            under: 'Unterstrichen',
+            letter: 'Ein farbiger Buchstabe',
+            top: 'Punkt oben',
+          },
+        ],
+      },
+    },
+    frame: {
+      name: 'Rahmen',
+      opts: {
+        kind: ['Rahmen', { line: 'Eine Zeile', two: 'Zwei Zeilen', pill: 'Geteilte Pille' }],
+        sw: ['Linienstärke', { thin: 'Dünn', bold: 'Dick' }],
+      },
+    },
+    code: {
+      name: 'Code-Zeichen',
+      opts: {
+        kind: [
+          'Zeichen',
+          { tag: 'Tag </>', bracket: 'Klammern', path: 'Pfad ~/', prompt: 'Terminal' },
+        ],
+      },
+    },
+    swap: {
+      name: 'Buchstabe als Form',
+      opts: {
+        kind: [
+          'Form',
+          {
+            solid: 'Voller Kreis',
+            half: 'Zweifarbiger Kreis',
+            target: 'Ring mit Punkt',
+            moon: 'Mondsichel',
+          },
+        ],
+      },
+    },
+    tiles: {
+      name: 'Buchstabenkacheln',
+      opts: {
+        shape: ['Kachel', { square: 'Quadrat', round: 'Abgerundet', circle: 'Kreis' }],
+        col: ['Farbe', { one: 'Einfarbig', alt: 'Abwechselnd' }],
+      },
+    },
+    weight: {
+      name: 'Fett und leicht',
+      opts: { order: ['Reihenfolge', { bold: 'Fett zuerst', thin: 'Leicht zuerst' }] },
+    },
+    split: {
+      name: 'Zweifarbig geteilt',
+      opts: { dir: ['Richtung', { v: 'Links / rechts', h: 'Oben / unten', d: 'Diagonal' }] },
+    },
+    slice: {
+      name: 'Zerschnitten',
+      opts: { kind: ['Schnitt', { shift: 'Versetzt', gap: 'Schmaler Spalt', diag: 'Diagonal' }] },
+    },
+    overlap: {
+      name: 'Überlappende Farben',
+      opts: { ov: ['Überlappung', { '.13': 'Weniger', '.22': 'Mehr' }] },
+    },
+    pixel: {
+      name: 'Pixel',
+      opts: { cur: ['Cursor', { none: 'Ohne', under: 'Unterstrich', block: 'Block' }] },
+    },
+    stack: {
+      name: 'Buchstabenraster',
+      opts: {
+        base: ['Hintergrundfläche', { none: 'Aus', fill: 'An' }],
+        col: ['Farbe', { one: 'Einfarbig', alt: 'Zeilen im Wechsel' }],
+      },
+    },
+    combo: {
+      name: 'Initialen + Name',
+      opts: {
+        shape: [
+          'Form der Fläche',
+          { round: 'Abgerundet', circle: 'Kreis', square: 'Quadrat', drop: 'Tropfen' },
+        ],
+        n: ['Buchstaben', { 1: 'Einer', 2: 'Zwei' }],
+      },
+    },
+    pattern: {
+      name: 'Namensmuster',
+      opts: {
+        kind: ['Muster', { sq: 'Quadrate', dot: 'Punkte', arc: 'Viertelkreise' }],
+        v: ['Variante', { 1: 'Nr. 1', 2: 'Nr. 2', 3: 'Nr. 3', 4: 'Nr. 4' }],
+        txt: ['Name', { yes: 'Anzeigen', no: 'Nur Muster' }],
+      },
+    },
+    stripe: {
+      name: 'Gestreift',
+      opts: {
+        dir: ['Richtung', { h: 'Waagerecht', d: 'Diagonal' }],
+        n: ['Dichte', { 7: 'Fein', 5: 'Grob' }],
+      },
+    },
+    hop: {
+      name: 'Hüpfende Buchstaben',
+      opts: { kind: ['Bewegung', { updown: 'Auf und ab', arch: 'Bogen', tilt: 'Gekippt' }] },
+    },
+    shadow: {
+      name: 'Harter Schatten',
+      opts: { kind: ['Schatten', { box: 'Kasten', text: 'Text', pill: 'Pille' }] },
+    },
+    ring: {
+      name: 'Textkreis',
+      opts: {
+        mid: ['Mitte', { icon: 'Icon', letter: 'Initiale', none: 'Leer' }],
+        dot: ['Trennpunkte', { yes: 'An', no: 'Aus' }],
+      },
+    },
+    crop: {
+      name: 'Angeschnitten',
+      opts: { kind: ['Kante', { bottom: 'Unten', top: 'Oben', side: 'Seiten' }] },
+    },
+    tag: {
+      name: 'Etikett',
+      opts: {
+        shape: [
+          'Form',
+          { bubble: 'Sprechblase', arrow: 'Pfeil', ticket: 'Ticket', flag: 'Flagge' },
+        ],
+      },
+    },
+    sub: {
+      name: 'Name + Slogan',
+      opts: {
+        kind: [
+          'Anordnung',
+          { below: 'Klein darunter', line: 'Feine Linie dazwischen', side: 'Nebeneinander' },
+        ],
+      },
+    },
+    skew: {
+      name: 'Schräges Band',
+      opts: {
+        kind: ['Stil', { band: 'Ein Band', two: 'Zweifarbig', line: 'Kursiv und unterstrichen' }],
+      },
+    },
+  },
+
+  // Icon-Kategorien
+  fields: {
+    food: 'Essen und Trinken',
+    tech: 'Technik',
+    design: 'Design',
+    nature: 'Natur',
+    business: 'Business',
+    education: 'Bildung',
+    health: 'Gesundheit',
+    media: 'Medien',
+    travel: 'Reisen',
+  },
+
+  // Warum ein Stil nicht zum Namen passt. Steht in hiddenItem und notFit, also ohne Punkt
+  reasons: {
+    unusable: 'der Name enthält keine verwendbaren Zeichen',
+    latinOnly: 'nur für lateinische Buchstaben',
+    noLight: 'traditionelle und seltene Schriftzeichen gibt es nicht in leichter Schriftstärke',
+    noPixel: 'diese Zeichen fehlen in der Pixelschrift',
+    tooShort: 'der Name ist zu kurz',
+    needsOA: 'der Name braucht ein O oder ein A',
+    upTo6: 'der Name darf höchstens 6 Zeichen haben',
+    from4To12: 'der Name braucht 4 bis 12 Zeichen aus einem einzigen Schriftsystem',
+    atLeast3: 'der Name braucht mindestens 3 Zeichen',
+    needsTagline: 'dafür fehlt noch ein Slogan',
+  },
+};
+
+export default de;

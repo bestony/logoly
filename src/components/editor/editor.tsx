@@ -24,7 +24,7 @@ const findSpec = (id: string) => {
 };
 
 export function Editor({ ids, index, brief, onClose }: Props) {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const [open, setOpen] = useState(true);
   const popup = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -82,7 +82,7 @@ export function Editor({ ids, index, brief, onClose }: Props) {
     }
   };
 
-  const problem = styleReason(locale, spec.style, spec.name, spec.sub);
+  const problem = styleReason(t, spec.style, spec.name, spec.sub);
 
   return (
     <Dialog.Root
