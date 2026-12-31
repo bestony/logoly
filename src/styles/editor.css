@@ -1,3 +1,8 @@
+/* 微调打开时，后面的页面不滚动 */
+html:has(.editor[open]) {
+  overflow: hidden;
+}
+
 .editor {
   border: 0;
   padding: 0;
@@ -422,14 +427,21 @@ input[type="color"]::-webkit-color-swatch {
   max-width: min(560px, calc(100vw - 440px));
 }
 
-/* 手机：大图固定在上面，下载固定在下面，中间滚动 */
+/* 手机：大图和按钮固定在上面，下载固定在下面，中间滚动 */
 @media (max-width: 860px) {
   .editor-grid {
-    display: block;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
   }
 
-  .stage {
+  .editor-grid > *,
+  .editor-grid > * > * {
+    flex: none;
+  }
+
+  .stage,
+  .side {
     display: contents;
   }
 
@@ -440,30 +452,34 @@ input[type="color"]::-webkit-color-swatch {
     height: 30vh;
   }
 
-  .mocks {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 12px 16px;
-    padding: 12px 16px;
-  }
-
-  .side {
-    display: block;
-    height: auto;
-    border: 0;
+  .bar {
+    order: 1;
+    position: sticky;
+    top: 30vh;
+    z-index: 2;
+    padding: 8px 16px;
     background: var(--bg);
   }
 
-  .bar {
-    padding: 8px 16px;
+  .mocks {
+    order: 2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 16px;
+    padding: 12px 16px;
+    border-top: 0;
   }
 
   .controls {
+    order: 3;
     overflow: visible;
   }
 
   .export {
+    order: 4;
     position: sticky;
     bottom: 0;
+    z-index: 2;
+    margin-top: auto;
     background: var(--bg);
     padding: 10px 16px max(10px, env(safe-area-inset-bottom));
   }
