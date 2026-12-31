@@ -1,0 +1,2177 @@
+import { CHARS } from './chars.js';
+
+// Logo 引擎：输入名字和参数，输出纯 SVG 路径（不依赖字体文件）
+const FONTS = {};
+const addF = (s, group) =>
+  s.split(',').forEach((x) => {
+    const [file, name, track = '-.03', cs = 'as'] = x.trim().split('|');
+    FONTS[file] = { name, track: +track, cs, group };
+  });
+addF(
+  'outfit-700|Outfit, archivo-800|Archivo|-.04, poppins-700|Poppins|-.04, manrope-800|Manrope|-.04, league-spartan-700|League Spartan|-.04, montserrat-800|Montserrat|-.03, lexend-600|Lexend|-.04, rubik-700|Rubik|-.03, space-grotesk-700|Space Grotesk|-.04, inter-700|Inter|-.04, syne-800|Syne|-.03, unbounded-700|Unbounded|-.05, fredoka-600|Fredoka|0, comfortaa-700|Comfortaa|-.04',
+  'sans',
+);
+addF('jost-500|Jost|.26|upper, bebas-neue-400|Bebas Neue|.03|upper', 'wide');
+addF(
+  'dm-serif-display-400|DM Serif Display|-.01, playfair-display-700|Playfair Display|-.01, fraunces-700|Fraunces|-.02, cormorant-garamond-600|Cormorant|.02',
+  'serif',
+);
+addF('pacifico-400|Pacifico|0', 'script');
+addF(
+  'jetbrains-mono-700|JetBrains Mono|-.04|lower, space-mono-700|Space Mono|-.05|lower, ibm-plex-mono-600|IBM Plex Mono|-.04|lower',
+  'mono',
+);
+addF(
+  'pixelify-sans-700|Pixelify Sans|0|lower, silkscreen-400|Silkscreen|0|upper, press-start-2p-400|Press Start 2P|0|lower, vt323-400|VT323|0|lower',
+  'pixel',
+);
+addF(
+  'outfit-800|Outfit, outfit-200|Outfit, montserrat-200|Montserrat, jost-700|Jost|0, jost-300|Jost|0',
+  'part',
+);
+addF(
+  'noto-sans-sc-900|思源黑体 粗|0, noto-serif-sc-700|思源宋体|.04, zcool-kuaile|站酷快乐体|0, zcool-xiaowei|站酷小薇|.04, zcool-qingke|站酷庆科黄油体|0',
+  'cjk',
+);
+addF('noto-sans-sc-500|思源黑体 中|0', 'part');
+addF('noto-sans-sc-300|思源黑体 细|0', 'part');
+addF('fusion-pixel|缝合像素|0', 'cjkpixel');
+const grp = (...g) => Object.keys(FONTS).filter((k) => g.includes(FONTS[k].group));
+const CJK = /[\u2e80-\u9fff\uf900-\ufaff]/;
+
+// 繁体、生僻字和假名放在扩展字体里，按需加载；中文字体里混排的英文，必要时换成配对的英文字体
+const EXTF = ['noto-sans-sc-900', 'noto-serif-sc-700'];
+const PAIR = {
+  'noto-sans-sc-900': 'outfit-800',
+  'noto-sans-sc-500': 'jost-500',
+  'noto-sans-sc-300': 'outfit-200',
+  'noto-serif-sc-700': 'playfair-display-700',
+  'zcool-kuaile': 'fredoka-600',
+  'zcool-xiaowei': 'cormorant-garamond-600',
+  'zcool-qingke': 'outfit-700',
+  'fusion-pixel': 'pixelify-sans-700',
+};
+const LAT = new Set(CHARS.LAT),
+  BASE = new Set(CHARS.BASE),
+  PXNO = new Set(CHARS.PXNO),
+  EXT = new Map(CHARS.EXT.flatMap((t, i) => [...t].map((ch) => [ch, i + 1])));
+const LOWLAT = /^[ -~·]$/; // 中文字体自带的英文字符
+// 去掉没有字形的字符（表情、韩文等）；bad 是去掉的，ext 是要用扩展字体的
+const cleaned = new Map();
+function clean(name) {
+  if (cleaned.has(name)) return cleaned.get(name);
+  const bad = new Set(),
+    ext = new Set();
+  let t = '';
+  for (const ch of name.normalize('NFC')) {
+    if (/\s/.test(ch)) t += ' ';
+    else if (LAT.has(ch) || BASE.has(ch)) t += ch;
+    else if (EXT.has(ch)) {
+      t += ch;
+      ext.add(ch);
+    } else if (!/[\u200b-\u200f\ufe00-\ufe0f]/.test(ch)) bad.add(ch);
+  }
+  const r = {
+    t: t.replace(/ +/g, ' ').trim(),
+    bad: [...bad],
+    ext: [...ext],
+    px: [...t].some((ch) => PXNO.has(ch)),
+  };
+  if (cleaned.size > 500) cleaned.clear();
+  cleaned.set(name, r);
+  return r;
+}
+
+const loaded = {},
+  pending = {},
+  stat = { todo: 0, done: 0, bytes: 0, on: null };
+const tick = () => stat.on?.(stat);
+async function bytes(r) {
+  // 边下边报进度
+  if (!r.body?.getReader) return r.arrayBuffer();
+  const rd = r.body.getReader(),
+    a = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    a.push(value);
+    n += value.length;
+    stat.bytes += value.length;
+    tick();
+  }
+  const u = new Uint8Array(n);
+  let o = 0;
+  for (const x of a) {
+    u.set(x, o);
+    o += x.length;
+  }
+  return u.buffer;
+}
+const load = (id) =>
+  loaded[id]
+    ? Promise.resolve(loaded[id])
+    : (pending[id] ||= (stat.todo++, tick(), fetch(`${import.meta.env.BASE_URL}fonts/${id}.woff`))
+        .then((r) => {
+          if (!r.ok) throw Error('字体加载失败：' + id);
+          return bytes(r);
+        })
+        .then(async (b) => {
+          const { parse } = await import('opentype.js');
+          const f = parse(b);
+          f._g = {};
+          return (loaded[id] = f);
+        })
+        .finally(() => {
+          stat.done++;
+          if (stat.done === stat.todo) stat.done = stat.todo = stat.bytes = 0;
+          tick();
+        })
+        .catch((e) => {
+          delete pending[id];
+          throw e;
+        }));
+
+const E = 100,
+  n2 = (v) => +v.toFixed(2);
+const glyph = (f, ch) =>
+  (f._g[ch] ||= (() => {
+    const g = f.charToGlyph(ch),
+      b = g.getPath(0, 0, E).getBoundingBox();
+    return { g, b, empty: b.x1 === b.x2, aw: (g.advanceWidth * E) / f.unitsPerEm };
+  })());
+const cap = (id) => {
+  const f = loaded[id],
+    c = f.charToGlyphIndex('国') ? '国' : 'H';
+  return -glyph(f, c).b.y1;
+};
+// 一行文字 -> 每个字的路径与外框
+const swapLat = (id, text) =>
+  PAIR[id] &&
+  (id === 'zcool-kuaile'
+    ? /[A-Za-z]/.test(text)
+    : [...text].some((ch) => LAT.has(ch) && !LOWLAT.test(ch) && !BASE.has(ch)));
+const pick = (id, ch, sw) =>
+  EXT.has(ch) && PAIR[id]
+    ? [(EXTF.includes(id) ? id : EXTF[0]) + '-x' + EXT.get(ch), 1]
+    : PAIR[id] && LAT.has(ch) && (sw || (ch === '·' && !loaded[id]?.charToGlyphIndex(ch)))
+      ? [PAIR[id], 1.06]
+      : [id, 1];
+function run(id, text, track = 0, k0 = 1) {
+  let x = 0,
+    prev;
+  const gl = [],
+    sw = swapLat(id, text);
+  for (const ch of text) {
+    const [fid, sc] = pick(id, ch, sw),
+      f = loaded[fid],
+      k = k0 * sc,
+      q = glyph(f, ch);
+    if (prev && gl[gl.length - 1].f === f) {
+      let kr = 0;
+      try {
+        kr = f.getKerningValue(prev.g, q.g) || 0;
+      } catch {}
+      x += (kr * E * k) / f.unitsPerEm;
+    }
+    gl.push({
+      ch,
+      q,
+      x,
+      k,
+      f,
+      x0: x + q.b.x1 * k,
+      x1: x + q.b.x2 * k,
+      y0: q.b.y1 * k,
+      y1: q.b.y2 * k,
+    });
+    x += q.aw * k + track * E * k0;
+    prev = q;
+  }
+  return box(
+    gl.filter((g) => !g.q.empty),
+    gl,
+  );
+}
+const box = (vis, gl = vis) => ({
+  gl,
+  x0: Math.min(...vis.map((g) => g.x0)),
+  x1: Math.max(...vis.map((g) => g.x1)),
+  y0: Math.min(...vis.map((g) => g.y0)),
+  y1: Math.max(...vis.map((g) => g.y1)),
+});
+const dOf = (g, dx = 0, dy = 0) =>
+  g.q.empty
+    ? ''
+    : g.f
+        .charToGlyph(g.ch)
+        .getPath(g.x + dx, dy + (g.y || 0), E * g.k)
+        .toPathData(2);
+const text = (r, fill, dx = 0, dy = 0) =>
+  `<path fill="${fill}" d="${r.gl.map((g) => dOf(g, dx, dy)).join('')}"/>`;
+const rect = (x, y, w, h, fill, r = 0, x2 = '') =>
+  `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"${r ? ` rx="${n2(r)}"` : ''} fill="${fill}"${x2}/>`;
+const poly = (p, fill) =>
+  `<path fill="${fill}" d="M${p.map((a) => a.map(n2).join(' ')).join('L')}Z"/>`;
+let uid = 0;
+const clip = (d, inner) => {
+  const id = 'c' + uid++;
+  return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+};
+const pd = (p) => 'M' + p.map((a) => a.map(n2).join(' ')).join('L') + 'Z';
+
+// 名字处理
+const TAILS =
+  'studio|studios|coffee|works|space|world|house|store|books|craft|cloud|labs|shop|peak|book|hub|lab|app|bay|kit|box|pay|bit|dev|bot|net|web|ify|go|io|ai|up|ly|fy|me'.split(
+    '|',
+  );
+function autoSplit(t) {
+  const s = [...t],
+    n = s.length;
+  let m;
+  if (n < 2) return 1;
+  if ((m = t.trim().indexOf(' ')) > 0) return [...t.slice(0, m)].length;
+  for (let i = 1; i < n; i++) if (/[a-z]/.test(s[i - 1]) && /[A-Z]/.test(s[i])) return i;
+  if (CJK.test(t)) return n === 2 ? 1 : n === 3 ? 2 : Math.ceil(n / 2);
+  for (const e of TAILS) if (t.toLowerCase().endsWith(e) && n - e.length >= 2) return n - e.length;
+  return Math.max(1, Math.round(n * 0.55));
+}
+const up = (t) =>
+  [...t]
+    .map((ch) => {
+      const u = ch.toUpperCase();
+      return [...u].every((x) => LAT.has(x) || x === ' ') ? u : ch;
+    })
+    .join(''); // 大写后没有字形的字符保持原样
+const setCase = (t, c) =>
+  c === 'lower'
+    ? t.toLowerCase()
+    : c === 'upper'
+      ? up(t)
+      : c === 'title'
+        ? t.toLowerCase().replace(/(^|\s)\S/g, up)
+        : t;
+function initials(t, n) {
+  const w = t.trim().split(/\s+/);
+  if (n === 1) return up([...w[0]][0]);
+  if (w.length > 1) return up([...w[0]][0] + [...w[1]][0]);
+  const c = [...t].filter((x) => /[A-Z]/.test(x));
+  if (c.length > 1 && c.length < t.length) return c[0] + c[1];
+  return up([...w[0]].slice(0, 2).join(''));
+}
+const halves = (c) => {
+  const s = [...c.t],
+    k = Math.min(Math.max(1, c.split || autoSplit(c.t)), s.length - 1);
+  return [s.slice(0, k).join('').trimEnd(), s.slice(k).join('').trimStart()];
+};
+// 长名字自动排成两行
+const wide = (t) => [...t].reduce((n, ch) => n + (CJK.test(ch) ? 1.7 : 1), 0);
+const isTwo = (c) =>
+  c.ln === '1' || len(c.t) < 2
+    ? false
+    : c.ln === '2' || (/ /.test(c.t) ? wide(c.t) > 12 : CJK.test(c.t) && len(c.t) >= 8);
+function lineSplit(t) {
+  const s = [...t],
+    sp = s.map((ch, i) => (ch === ' ' ? i : -1)).filter((i) => i > 0);
+  if (!sp.length) return autoSplit(t);
+  return sp.reduce((b, i) => {
+    const d = (i) => Math.abs(wide(s.slice(0, i).join('')) - wide(s.slice(i + 1).join('')));
+    return d(i) < d(b) ? i : b;
+  });
+}
+// 名字的一行或两行；两行时 r.two 为真，mid 是竖直中心
+function name1(c, center) {
+  if (!isTwo(c)) {
+    const r = run(c.f, c.t, c.track);
+    r.mid = -cap(c.f) / 2;
+    r.end = [r.x1, 0];
+    return r;
+  }
+  const [a, b] = halves({ ...c, split: c.split || lineSplit(c.t) }),
+    ra = run(c.f, a, c.track),
+    rb = run(c.f, b, c.track),
+    H = cap(c.f),
+    dy = Math.max(0, ra.y1) + H * 0.26 - Math.min(rb.y0, -H * 0.8),
+    W = Math.max(ra.x1 - ra.x0, rb.x1 - rb.x0),
+    out = [];
+  for (const [r, y] of [
+    [ra, 0],
+    [rb, dy],
+  ]) {
+    const dx = (center ? (W - (r.x1 - r.x0)) / 2 : 0) - r.x0;
+    for (const g of r.gl)
+      out.push({ ...g, x: g.x + dx, x0: g.x0 + dx, x1: g.x1 + dx, y, y0: g.y0 + y, y1: g.y1 + y });
+  }
+  const r = box(
+    out.filter((g) => !g.q.empty),
+    out,
+  );
+  r.two = true;
+  r.mid = (r.y0 + r.y1) / 2;
+  r.end = [out.at(-1).x1, dy];
+  return r;
+}
+const spaced = (c) => {
+  const s = [...c.t],
+    k = c.split || autoSplit(c.t);
+  return s[k] === ' ' || s[k - 1] === ' ';
+};
+const mix = (a, b, dark) =>
+  '#' +
+  [1, 3, 5]
+    .map((i) => {
+      const x = parseInt(a.slice(i, i + 2), 16),
+        y = parseInt(b.slice(i, i + 2), 16);
+      return Math.round(dark ? 255 - ((255 - x) * (255 - y)) / 255 : (x * y) / 255)
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('');
+const lum = (h) => {
+  const f = (i) => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5);
+};
+const contrast = (a, b) => {
+  const x = lum(a),
+    y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+const blend = (a, b, t) =>
+  '#' +
+  [1, 3, 5]
+    .map((i) =>
+      Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
+// 底块上隔行用的第二种字色：和底块太接近时，改用淡一些的主字色
+const second = (c) =>
+  c.mono
+    ? c.p.on
+    : contrast(c.p.fg, c.p.ac) >= 2.2 && contrast(c.p.fg, c.p.on) >= 1.6
+      ? c.p.fg
+      : blend(c.p.on, c.p.ac, 0.4);
+// 一条（可倾斜的）扫描线压到哪些笔画，返回 [左, 右] 区间；“切割错位”靠它找下刀处、去掉细条
+function ink(r, y0, slope, xm) {
+  const xs = [];
+  for (const g of r.gl) {
+    if (g.q.empty) continue;
+    let px, py, sx, sy;
+    const T = (x, y) => [x, y - slope * (x - xm)];
+    const seg = (x, y) => {
+      if (py !== undefined && py <= y0 !== y <= y0)
+        xs.push([px + ((y0 - py) * (x - px)) / (y - py), y > py ? 1 : -1]);
+      px = x;
+      py = y;
+    };
+    for (const c of g.f.charToGlyph(g.ch).getPath(g.x, g.y || 0, E * g.k).commands) {
+      if (c.type === 'M') {
+        [px, py] = [sx, sy] = T(c.x, c.y);
+      } else if (c.type === 'Z') seg(sx, sy);
+      else if (c.type === 'L') seg(...T(c.x, c.y));
+      else {
+        const [ax, ay] = [px, py],
+          [bx1, by1] = T(c.x1, c.y1),
+          [ex, ey] = T(c.x, c.y),
+          [cx2, cy2] = c.type === 'C' ? T(c.x2, c.y2) : [];
+        for (let i = 1; i <= 8; i++) {
+          const t = i / 8,
+            u = 1 - t;
+          c.type === 'C'
+            ? seg(
+                u ** 3 * ax + 3 * u * u * t * bx1 + 3 * u * t * t * cx2 + t ** 3 * ex,
+                u ** 3 * ay + 3 * u * u * t * by1 + 3 * u * t * t * cy2 + t ** 3 * ey,
+              )
+            : seg(
+                u * u * ax + 2 * u * t * bx1 + t * t * ex,
+                u * u * ay + 2 * u * t * by1 + t * t * ey,
+              );
+        }
+      }
+    }
+  }
+  xs.sort((a, b) => a[0] - b[0]);
+  let n = 0,
+    from = 0;
+  const out = [];
+  for (const [x, d] of xs) {
+    if (!n) from = x;
+    n += d;
+    if (!n) {
+      const l = out.at(-1);
+      if (l && from - l[1] < 0.01) l[1] = x;
+      else out.push([from, x]);
+    }
+  }
+  return out;
+}
+// 区间相减：a 里有、b 里没有的部分
+const minus = (a, b) =>
+  a.flatMap(([l, r]) => {
+    const out = [];
+    for (const [p, q] of b) {
+      if (q <= l || p >= r) continue;
+      if (p > l) out.push([l, p]);
+      l = Math.max(l, q);
+    }
+    if (l < r) out.push([l, r]);
+    return out;
+  });
+const isDark = (h) =>
+  parseInt(h.slice(1, 3), 16) * 0.3 +
+    parseInt(h.slice(3, 5), 16) * 0.59 +
+    parseInt(h.slice(5, 7), 16) * 0.11 <
+  140;
+
+const SANS = grp('sans'),
+  HEAVY = [
+    'archivo-800',
+    'montserrat-800',
+    'outfit-700',
+    'unbounded-700',
+    'league-spartan-700',
+    'poppins-700',
+    'manrope-800',
+  ],
+  ROUND = [
+    'outfit-700',
+    'poppins-700',
+    'league-spartan-700',
+    'montserrat-800',
+    'lexend-600',
+    'comfortaa-700',
+  ],
+  ALLC = grp('cjk'),
+  HC = ['noto-sans-sc-900', 'zcool-qingke', 'zcool-kuaile'];
+const len = (t) => [...t.replace(/\s/g, '')].length;
+const two = (t) => len(t) >= 2;
+const R = { square: 0, round: 0.22, pill: 1 };
+
+// 每种风格：fl/fc 可用的英文/中文字体，opts 可调项，ok 判断名字是否适合，draw 返回 [svg, 外框]
+const STYLES = [
+  {
+    id: 'block',
+    name: '色块 + 文字',
+    fl: SANS,
+    fc: ALLC,
+    split: 1,
+    ok: two,
+    keys: 'fg,ac,on',
+    opts: [
+      [
+        'side',
+        '色块位置',
+        [
+          ['last', '后半段'],
+          ['first', '前半段'],
+        ],
+      ],
+      [
+        'r',
+        '色块形状',
+        [
+          ['round', '圆角'],
+          ['square', '直角'],
+          ['pill', '胶囊'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const [a, b] = halves(c),
+        ra = run(c.f, a, c.track),
+        rb = run(c.f, b, c.track),
+        H = cap(c.f),
+        inBox = c.side === 'last' ? rb : ra;
+      const p = H * 0.26,
+        px = H * (c.r === 'pill' ? 0.5 : 0.28),
+        top = Math.min(-H, inBox.y0) - p,
+        bot = Math.max(0, inBox.y1) + p,
+        gap = H * 0.13,
+        h = bot - top;
+      const wa = ra.x1 - ra.x0,
+        wb = rb.x1 - rb.x0,
+        rr = c.r === 'pill' ? h / 2 : R[c.r] * H;
+      const bx = c.side === 'last' ? wa + gap : 0,
+        bw = (c.side === 'last' ? wb : wa) + 2 * px;
+      const ax = c.side === 'last' ? -ra.x0 : px - ra.x0,
+        bbx = c.side === 'last' ? bx + px - rb.x0 : bw + gap - rb.x0;
+      return [
+        rect(bx, top, bw, h, c.p.ac, rr) +
+          text(ra, c.side === 'last' ? c.p.fg : c.p.on, ax) +
+          text(rb, c.side === 'last' ? c.p.on : c.p.fg, bbx),
+        [0, Math.min(top, ra.y0, rb.y0), wa + wb + gap + 2 * px, Math.max(bot, ra.y1, rb.y1)],
+      ];
+    },
+  },
+  {
+    id: 'word',
+    name: '纯文字',
+    fl: grp('sans', 'wide', 'serif', 'script'),
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'fg',
+    lines: 1,
+    opts: [],
+    draw(c) {
+      const r = name1(c);
+      return [text(r, c.p.fg), bx(r)];
+    },
+  },
+  {
+    id: 'icon',
+    name: '图标 + 文字',
+    fl: grp('sans', 'wide', 'serif'),
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'fg,ac,on',
+    icon: 1,
+    lines: 1,
+    opts: [
+      [
+        'lay',
+        '排列',
+        [
+          ['h', '左右'],
+          ['v', '上下'],
+        ],
+      ],
+      [
+        'base',
+        '图标样式',
+        [
+          ['none', '线条'],
+          ['color', '彩色线条'],
+          ['fill', '带底座'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c, c.lay === 'v'),
+        H = cap(c.f),
+        w = r.x1 - r.x0,
+        fill = c.base === 'fill',
+        S =
+          r.two && c.lay === 'h'
+            ? (r.y1 - r.y0) * (fill ? 1.05 : 0.92)
+            : H * (c.lay === 'h' ? (fill ? 1.75 : 1.4) : fill ? 2.5 : 2.1),
+        gap = H * (c.lay === 'h' ? (r.two ? 0.55 : 0.38) : 0.5);
+      const X = c.lay === 'h' ? 0 : w / 2 - S / 2,
+        Y = c.lay === 'h' ? r.mid - S / 2 : Math.min(-H, r.y0) - gap - S,
+        k = ((fill ? 0.62 : 1) * S) / 24,
+        o = (S - k * 24) / 2;
+      const col = fill ? c.p.on : c.base === 'color' ? c.p.ac : c.p.fg,
+        tx = c.lay === 'h' ? S + gap - r.x0 : -r.x0;
+      return [
+        (fill ? rect(X, Y, S, S, c.p.ac, S * 0.24) : '') +
+          `<g transform="translate(${n2(X + o)} ${n2(Y + o)}) scale(${n2(k)})" fill="none" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>` +
+          text(r, c.p.fg, tx),
+        c.lay === 'h'
+          ? [0, Math.min(Y, r.y0), S + gap + w, Math.max(Y + S, r.y1)]
+          : [Math.min(0, X), Y, Math.max(w, X + S), r.y1],
+      ];
+    },
+  },
+  {
+    id: 'badge',
+    name: '首字母徽标',
+    fl: grp('sans', 'serif'),
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'ac,on',
+    noText: 1,
+    opts: [
+      [
+        'shape',
+        '形状',
+        [
+          ['round', '圆角方形'],
+          ['circle', '圆形'],
+          ['square', '直角'],
+          ['drop', '水滴'],
+        ],
+      ],
+      [
+        'n',
+        '字数',
+        [
+          ['1', '一个字'],
+          ['2', '两个字'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, initials(c.t, +c.n), -0.05),
+        w = r.x1 - r.x0,
+        h = r.y1 - r.y0,
+        S = Math.max(h * 2.05, w * (c.shape === 'circle' ? 1.65 : 1.5), cap(c.f) * 1.9);
+      const q = S / 2;
+      const drop = `<path fill="${c.p.ac}" d="M${n2(q)} 0A${n2(q)} ${n2(q)} 0 0 0 0 ${n2(q)}A${n2(q)} ${n2(q)} 0 0 0 ${n2(q)} ${n2(S)}H${n2(S)}V${n2(q)}A${n2(q)} ${n2(q)} 0 0 0 ${n2(q)} 0Z"/>`;
+      return [
+        (c.shape === 'drop'
+          ? drop
+          : rect(
+              0,
+              0,
+              S,
+              S,
+              c.p.ac,
+              c.shape === 'round' ? S * 0.25 : c.shape === 'circle' ? q : 0,
+            )) + text(r, c.p.on, q - (r.x0 + r.x1) / 2, q - (r.y0 + r.y1) / 2),
+        [0, 0, S, S],
+      ];
+    },
+  },
+  {
+    id: 'accent',
+    name: '文字加点缀',
+    fl: SANS,
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'fg,ac',
+    lines: 1,
+    opts: [
+      [
+        'kind',
+        '点缀',
+        [
+          ['dot', '句末圆点'],
+          ['under', '下划线'],
+          ['letter', '一个字换色'],
+          ['top', '右上圆点'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c),
+        H = cap(c.f),
+        b = bx(r),
+        q = H * 0.14;
+      if (c.kind === 'dot') {
+        const x = r.end[0] + H * 0.09 + q,
+          y = r.end[1];
+        return [
+          text(r, c.p.fg) + circ(x, y - q, q, c.p.ac),
+          [b[0], b[1], Math.max(b[2], x + q), Math.max(b[3], y)],
+        ];
+      }
+      if (c.kind === 'top') {
+        const x =
+            Math.max(...r.gl.filter((g) => !g.y && !g.q.empty).map((g) => g.x1)) + H * 0.08 + q,
+          y = Math.min(r.y0, -H) + q;
+        return [text(r, c.p.fg) + circ(x, y, q, c.p.ac), [b[0], b[1], Math.max(b[2], x + q), b[3]]];
+      }
+      if (c.kind === 'under') {
+        const y = Math.max(0, r.y1) + H * 0.16;
+        return [
+          text(r, c.p.fg) + rect(r.x0, y, r.x1 - r.x0, H * 0.15, c.p.ac),
+          [b[0], b[1], b[2], y + H * 0.15],
+        ];
+      }
+      let i = Math.floor(r.gl.length / 2);
+      while (r.gl[i].q.empty) i++;
+      return [
+        text({ gl: r.gl.filter((_, j) => j !== i) }, c.p.fg) + text({ gl: [r.gl[i]] }, c.p.ac),
+        b,
+      ];
+    },
+  },
+  {
+    id: 'frame',
+    name: '线框文字',
+    fl: [
+      'jost-500',
+      'archivo-800',
+      'outfit-700',
+      'bebas-neue-400',
+      'montserrat-800',
+      'space-grotesk-700',
+      'playfair-display-700',
+    ],
+    fc: ALLC,
+    split: 1,
+    ok: () => 1,
+    keys: 'fg',
+    lines: 1,
+    opts: [
+      [
+        'kind',
+        '框型',
+        [
+          ['line', '单行框'],
+          ['two', '两行堆叠'],
+          ['pill', '胶囊分隔'],
+        ],
+      ],
+      [
+        'sw',
+        '线条',
+        [
+          ['thin', '细'],
+          ['bold', '粗'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const H = cap(c.f),
+        sw = H * (c.sw === 'bold' ? 0.13 : 0.06),
+        fr = (x, y, w, h, r = 0) =>
+          rect(x, y, w, h, 'none', r, ` stroke="${c.p.fg}" stroke-width="${n2(sw)}"`),
+        o = sw / 2;
+      if (c.kind === 'line' || !two(c.t)) {
+        const r = name1(c, 1),
+          p = H * 0.75,
+          y0 = Math.min(-H, r.y0) - p,
+          y1 = Math.max(0, r.y1) + p;
+        return [
+          text(r, c.p.fg) + fr(r.x0 - p * 1.15, y0, r.x1 - r.x0 + p * 2.3, y1 - y0),
+          [r.x0 - p * 1.15 - o, y0 - o, r.x1 + p * 1.15 + o, y1 + o],
+        ];
+      }
+      const [a, b] = halves(c);
+      let ra = run(c.f, a, c.track),
+        rb = run(c.f, b, c.track);
+      if (c.kind === 'pill') {
+        const p = H * 0.62,
+          y0 = Math.min(-H, ra.y0, rb.y0) - p,
+          y1 = Math.max(0, ra.y1, rb.y1) + p,
+          h = y1 - y0,
+          wa = ra.x1 - ra.x0,
+          wb = rb.x1 - rb.x0,
+          e = p * 1.35,
+          m = e + wa + p,
+          W = m + p + wb + e;
+        return [
+          fr(0, y0, W, h, h / 2) +
+            rect(m - o, y0, sw, h, c.p.fg) +
+            text(ra, c.p.fg, e - ra.x0) +
+            text(rb, c.p.fg, m + p - rb.x0),
+          [-o, y0 - o, W + o, y1 + o],
+        ];
+      }
+      const wa = ra.x1 - ra.x0,
+        wb = rb.x1 - rb.x0,
+        q = wa / wb;
+      const W = Math.max(wa, wb);
+      if (q > 0.55 && q < 1.8) {
+        const k = Math.min(q, 1 / q);
+        if (wa > wb) (ra = run(c.f, a, c.track, 1)), (rb = run(c.f, b, c.track, wa / wb));
+        else ra = run(c.f, a, c.track, wb / wa);
+      }
+      const p = H * 0.42,
+        dy = Math.max(0, ra.y1) + H * 0.24 - rb.y0;
+      const x0 = -p,
+        y0 = ra.y0 - p,
+        y1 = dy + Math.max(0, rb.y1) + p;
+      return [
+        text(ra, c.p.fg, -ra.x0) + text(rb, c.p.fg, -rb.x0, dy) + fr(x0, y0, W + 2 * p, y1 - y0),
+        [x0 - o, y0 - o, W + p + o, y1 + o],
+      ];
+    },
+  },
+  {
+    id: 'code',
+    name: '代码符号风',
+    fl: grp('mono'),
+    fc: ['noto-sans-sc-900'],
+    ok: () => 1,
+    keys: 'fg,ac',
+    sym: 'jetbrains-mono-700',
+    opts: [
+      [
+        'kind',
+        '符号',
+        [
+          ['tag', '标签 </>'],
+          ['bracket', '方括号'],
+          ['path', '路径 ~/'],
+          ['prompt', '命令行'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const L = { tag: '<', bracket: '[', path: '~/', prompt: '$' }[c.kind],
+        Rr = { tag: '/>', bracket: ']', path: '', prompt: '' }[c.kind],
+        t = run(c.f, c.t, c.track),
+        l = run('jetbrains-mono-700', L, -0.06),
+        g = 9,
+        H = cap(c.f);
+      let x = l.x1 - l.x0 + (c.kind === 'prompt' ? 32 : g),
+        s = text(l, c.p.ac, -l.x0) + text(t, c.p.fg, x - t.x0);
+      x += t.x1 - t.x0;
+      let y0 = Math.min(l.y0, t.y0),
+        y1 = Math.max(l.y1, t.y1);
+      if (Rr) {
+        const r = run('jetbrains-mono-700', Rr, -0.06);
+        x += g;
+        s += text(r, c.p.ac, x - r.x0);
+        x += r.x1 - r.x0;
+      }
+      if (c.kind === 'prompt') {
+        s += rect(x + g, -H * 1.12, H * 0.62, H * 1.3, c.p.ac);
+        x += g + H * 0.62;
+        y0 = Math.min(y0, -H * 1.12);
+        y1 = Math.max(y1, H * 0.18);
+      }
+      return [s, [0, y0, x, y1]];
+    },
+  },
+  {
+    id: 'swap',
+    name: '字母换图形',
+    fl: ROUND,
+    fc: [],
+    ok: (t) => !CJK.test(t) && /[oa]/i.test(t) && len(t) > 1,
+    keys: 'fg,ac',
+    lines: 1,
+    why: '名字里要有字母 O 或 A',
+    opts: [
+      [
+        'kind',
+        '图形',
+        [
+          ['solid', '实心圆'],
+          ['half', '双色圆'],
+          ['target', '圆环圆点'],
+          ['moon', '月牙'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const t = /o/i.test(c.t) ? c.t : up(c.t),
+        r = name1({ ...c, t }),
+        rest = [];
+      let s = '';
+      for (const g of r.gl) {
+        const w = g.x1 - g.x0,
+          h = g.y1 - g.y0,
+          x = (g.x0 + g.x1) / 2,
+          y = (g.y0 + g.y1) / 2,
+          q = Math.min(w, h) / 2;
+        if (/o/i.test(g.ch)) {
+          const T = n2(y - q),
+            B = n2(y + q),
+            X = n2(x),
+            Q = n2(q);
+          s +=
+            c.kind === 'half'
+              ? `<path fill="${c.p.fg}" d="M${X} ${T}A${Q} ${Q} 0 0 0 ${X} ${B}Z"/><path fill="${c.p.ac}" d="M${X} ${T}A${Q} ${Q} 0 0 1 ${X} ${B}Z"/>`
+              : c.kind === 'target'
+                ? `<circle cx="${X}" cy="${n2(y)}" r="${n2(q * 0.84)}" fill="none" stroke="${c.p.fg}" stroke-width="${n2(q * 0.32)}"/>` +
+                  circ(x, y, q * 0.36, c.p.ac)
+                : c.kind === 'moon'
+                  ? circ(x, y, q, c.p.fg) +
+                    `<path fill="${c.mono ? '#000' : c.p.ac}" d="M${n2(x + q * 0.35)} ${n2(y - q * 0.937)}A${Q} ${Q} 0 1 0 ${n2(x + q * 0.35)} ${n2(y + q * 0.937)}A${n2(q * 0.98)} ${n2(q * 0.98)} 0 0 1 ${n2(x + q * 0.35)} ${n2(y - q * 0.937)}Z"/>`
+                  : circ(x, y, q, c.p.ac);
+        } else if (g.ch === 'A')
+          s += poly(
+            [
+              [x, g.y0],
+              [g.x1, g.y || 0],
+              [g.x0, g.y || 0],
+            ],
+            c.p.ac,
+          );
+        else rest.push(g);
+      }
+      return [(rest.length ? text({ gl: rest }, c.p.fg) : '') + s, bx(r)];
+    },
+  },
+  {
+    id: 'tiles',
+    name: '逐字方格',
+    fl: HEAVY,
+    fc: ALLC,
+    ok: (t) => len(t) > 1 && len(t) <= 6,
+    keys: 'bg,fg,ac,on',
+    why: '名字要在 6 个字以内',
+    noTrack: 1,
+    cs: 'upper',
+    opts: [
+      [
+        'shape',
+        '格子',
+        [
+          ['square', '方格'],
+          ['round', '圆角'],
+          ['circle', '圆形'],
+        ],
+      ],
+      [
+        'col',
+        '颜色',
+        [
+          ['one', '单色'],
+          ['alt', '两色交替'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.t.replace(/\s/g, '')),
+        H = cap(c.f),
+        S = Math.max(
+          H * 1.8,
+          Math.max(...r.gl.map((g) => g.x1 - g.x0)) * 1.35,
+          (r.y1 - r.y0) * 1.4,
+        ),
+        gap = c.shape === 'circle' ? 0 : S * 0.08,
+        my = (r.y0 + r.y1) / 2;
+      return [
+        r.gl
+          .map((g, i) => {
+            const x = i * (S + gap),
+              alt = c.col === 'alt' && i % 2;
+            return (
+              rect(
+                x,
+                my - S / 2,
+                S,
+                S,
+                alt ? c.p.ac : c.p.fg,
+                c.shape === 'circle' ? S / 2 : c.shape === 'round' ? S * 0.22 : 0,
+              ) + text({ gl: [g] }, alt ? c.p.on : c.p.bg, x + S / 2 - (g.x0 + g.x1) / 2)
+            );
+          })
+          .join(''),
+        [0, my - S / 2, r.gl.length * (S + gap) - gap, my + S / 2],
+      ];
+    },
+  },
+  {
+    id: 'weight',
+    name: '粗细对比',
+    fl: ['outfit-800', 'montserrat-800', 'jost-700'],
+    fc: ['noto-sans-sc-900'],
+    thin: {
+      'outfit-800': 'outfit-200',
+      'montserrat-800': 'montserrat-200',
+      'jost-700': 'jost-300',
+      'noto-sans-sc-900': 'noto-sans-sc-300',
+    },
+    split: 1,
+    ok: two,
+    keys: 'fg',
+    opts: [
+      [
+        'order',
+        '顺序',
+        [
+          ['bold', '先粗后细'],
+          ['thin', '先细后粗'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const [a, b] = halves(c),
+        th = this.thin[c.f],
+        ra = run(c.order === 'bold' ? c.f : th, a, c.track),
+        rb = run(c.order === 'bold' ? th : c.f, b, c.track),
+        x = ra.x1 - ra.x0 + (spaced(c) ? 26 : 5 + c.track * 40);
+      return [
+        text(ra, c.p.fg, -ra.x0) + text(rb, c.p.fg, x - rb.x0),
+        [0, Math.min(ra.y0, rb.y0), x + rb.x1 - rb.x0, Math.max(ra.y1, rb.y1)],
+      ];
+    },
+  },
+  {
+    id: 'split',
+    name: '双色分割',
+    fl: HEAVY,
+    fc: HC,
+    ok: two,
+    keys: 'bg,fg,ac,on',
+    lines: 1,
+    opts: [
+      [
+        'dir',
+        '方向',
+        [
+          ['v', '左右'],
+          ['h', '上下'],
+          ['d', '斜向'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c, 1),
+        H = cap(c.f),
+        p = H * 0.5,
+        px = H * 0.6,
+        x0 = r.x0 - px,
+        x1 = r.x1 + px,
+        y0 = r.y0 - p,
+        y1 = r.y1 + p,
+        m = (x0 + x1) / 2,
+        n = c.dir === 'h' ? (r.y0 + r.y1) / 2 : 0,
+        s = c.dir === 'd' ? (y1 - y0) * 0.3 : 0;
+      const B =
+        c.dir === 'h'
+          ? [
+              [x0, n],
+              [x1, n],
+              [x1, y1],
+              [x0, y1],
+            ]
+          : [
+              [m + s, y0],
+              [x1, y0],
+              [x1, y1],
+              [m - s, y1],
+            ];
+      return [
+        poly(
+          [
+            [x0, y0],
+            [x1, y0],
+            [x1, y1],
+            [x0, y1],
+          ],
+          c.p.fg,
+        ) +
+          text(r, c.p.bg) +
+          poly(B, c.p.ac) +
+          clip(pd(B), text(r, c.p.on)),
+        [x0, y0, x1, y1],
+      ];
+    },
+  },
+  {
+    id: 'slice',
+    name: '切割错位',
+    fl: HEAVY.concat('rubik-700', 'bebas-neue-400'),
+    fc: HC,
+    ok: two,
+    keys: 'fg',
+    cs: 'upper',
+    opts: [
+      [
+        'kind',
+        '切法',
+        [
+          ['shift', '切开错位'],
+          ['gap', '一道缝'],
+          ['diag', '斜切'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.t, c.track),
+        H = cap(c.f),
+        a = r.x0 - 5,
+        b = r.x1 + 5,
+        t = r.y0 - 5,
+        d = r.y1 + 5,
+        g = H * 0.035,
+        k = c.kind === 'diag' ? H * 0.2 : 0,
+        dx = c.kind === 'shift' ? H * 0.13 : c.kind === 'diag' ? H * 0.06 : 0;
+      // 刀口两侧各看一条线：刀口处有笔画、往里 T 就没了的，是会剩下的细条
+      const bot = CJK.test(c.t) ? r.y1 : Math.max(0, Math.min(r.y1, H * 0.06)),
+        sl = (-2 * k) / (b - a),
+        xm = (a + b) / 2,
+        T = H * 0.1,
+        key = [c.kind, c.t, c.track].join('|'),
+        memo = (loaded[c.f]._cut ||= {});
+      const slivers = (y) =>
+        [
+          [y - g, -T],
+          [y + g, T],
+        ].map(([e, d]) =>
+          minus(ink(r, e - d * 0.12, sl, xm), ink(r, e + d, sl, xm)).filter(
+            ([l, q]) => q - l > H * 0.06,
+          ),
+        );
+      const m = (memo[key] ??= (() => {
+        let best = 1e9,
+          at = 0;
+        for (let i = 0; i <= 40; i++) {
+          const q = 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.011,
+            y = r.y0 + (bot - r.y0) * q,
+            w =
+              slivers(y)
+                .flat()
+                .reduce((n, [l, q]) => n + q - l, 0) +
+              Math.abs(q - 0.5) * H * 2.5;
+          if (w < best) (best = w), (at = y);
+        }
+        return at;
+      })());
+      // 躲不开的细条直接从刀口里挖掉
+      const [up, low] = slivers(m),
+        Y = (x, e) => e + sl * (x - xm),
+        edge = (list, e, d) => [
+          [a, Y(a, e)],
+          ...list.flatMap(([l, q]) => [
+            [l, Y(l, e)],
+            [l, Y(l, e + d)],
+            [q, Y(q, e + d)],
+            [q, Y(q, e)],
+          ]),
+          [b, Y(b, e)],
+        ];
+      return [
+        clip(pd([[b, t], [a, t], ...edge(up, m - g, -T)]), text(r, c.p.fg)) +
+          `<g transform="translate(${n2(dx)} 0)">` +
+          clip(pd([[b, d], [a, d], ...edge(low, m + g, T)]), text(r, c.p.fg)) +
+          '</g>',
+        [r.x0, r.y0, r.x1 + dx, r.y1],
+      ];
+    },
+  },
+  {
+    id: 'overlap',
+    name: '叠色字母',
+    fl: ROUND.concat('fredoka-600', 'rubik-700', 'archivo-800'),
+    fc: HC,
+    ok: two,
+    keys: 'c1,c2,c3',
+    tri: 1,
+    noTrack: 1,
+    opts: [
+      [
+        'ov',
+        '重叠',
+        [
+          ['.13', '少一点'],
+          ['.22', '多一点'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const ends = new Set();
+      let cnt = 0;
+      for (const w of c.t.split(/\s+/)) ends.add((cnt += [...w].length) - 1); // 单词之间留空，不叠
+      const r = run(c.f, c.t.replace(/\s/g, '')),
+        H = cap(c.f),
+        col = [c.p.c1, c.p.c2, c.p.c3],
+        dark = isDark(c.p.bg);
+      let x = 0,
+        s = '',
+        pd0 = '',
+        pc;
+      r.gl.forEach((g, i) => {
+        const dx = x - g.x0,
+          d = dOf(g, dx),
+          cc = col[i % 3];
+        s += `<path fill="${cc}" d="${d}"/>`;
+        if (pd0 && !ends.has(i - 1))
+          s += clip(pd0, `<path fill="${c.mono ? '#000' : mix(pc, cc, dark)}" d="${d}"/>`);
+        pd0 = d;
+        pc = cc;
+        const w = g.x1 - g.x0,
+          nx = r.gl[i + 1];
+        x +=
+          w -
+          (nx && ends.has(i)
+            ? H * -0.3
+            : nx
+              ? Math.min(H * +c.ov, w * 0.36, (nx.x1 - nx.x0) * 0.36)
+              : 0);
+      });
+      return [s, [0, r.y0, x, r.y1]];
+    },
+  },
+  {
+    id: 'pixel',
+    name: '像素字',
+    fl: grp('pixel'),
+    fc: grp('cjkpixel'),
+    ok: () => 1,
+    keys: 'fg,ac',
+    lines: 1,
+    opts: [
+      [
+        'cur',
+        '光标',
+        [
+          ['none', '无'],
+          ['under', '下划线'],
+          ['block', '方块'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c),
+        H = cap(c.f),
+        b = bx(r);
+      if (c.cur === 'none') return [text(r, c.p.fg), b];
+      const x = r.end[0] + H * 0.2,
+        y = r.end[1],
+        w = H * 0.7,
+        h = c.cur === 'under' ? H * 0.16 : H;
+      return [
+        text(r, c.p.fg) + rect(x, y - h, w, h, c.p.ac),
+        [b[0], b[1], Math.max(b[2], x + w), Math.max(y, b[3])],
+      ];
+    },
+  },
+  {
+    id: 'stack',
+    name: '堆叠方阵',
+    fl: HEAVY.concat('rubik-700', 'space-grotesk-700'),
+    fc: ALLC,
+    ok: (t) => len(t) >= 4 && len(t) <= 12 && !(CJK.test(t) && /[A-Za-z]/.test(t)),
+    keys: 'fg,ac,on',
+    why: '名字要在 4 到 12 个字之间，不能中英混排',
+    cs: 'upper',
+    noTrack: 1,
+    opts: [
+      [
+        'base',
+        '底块',
+        [
+          ['none', '无'],
+          ['fill', '有'],
+        ],
+      ],
+      [
+        'col',
+        '颜色',
+        [
+          ['one', '单色'],
+          ['alt', '逐行换色'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.t.replace(/\s/g, '')),
+        n = r.gl.length,
+        H = cap(c.f),
+        fill = c.base === 'fill';
+      let N = 2,
+        best = 1e9;
+      for (let k = 2; k <= 6; k++) {
+        const rows = Math.ceil(n / k);
+        if (rows < 2) continue;
+        const v = (rows * k - n) * 2 + Math.abs(k - rows * 1.1);
+        if (v < best) (best = v), (N = k);
+      }
+      const W = Math.max(...r.gl.map((g) => g.x1 - g.x0)) * 1.1,
+        L = Math.max(H, r.y1 - r.y0) * 1.2,
+        rows = Math.ceil(n / N),
+        p = fill ? H * 0.4 : 0;
+      let s = '';
+      r.gl.forEach((g, i) => {
+        const y = Math.floor(i / N),
+          alt = c.col === 'alt' && y % 2;
+        s += text(
+          { gl: [g] },
+          fill ? (alt ? second(c) : c.p.on) : alt ? c.p.ac : c.p.fg,
+          ((i % N) + 0.5) * W - (g.x0 + g.x1) / 2,
+          y * L,
+        );
+      });
+      const b = [-p, r.y0 - p, N * W + p, (rows - 1) * L + r.y1 + p];
+      return [(fill ? rect(b[0], b[1], b[2] - b[0], b[3] - b[1], c.p.ac) : '') + s, b];
+    },
+  },
+  {
+    id: 'combo',
+    name: '徽标 + 名字',
+    fl: grp('sans', 'serif'),
+    fc: ALLC,
+    ok: two,
+    keys: 'fg,ac,on',
+    lines: 1,
+    opts: [
+      [
+        'shape',
+        '徽标形状',
+        [
+          ['round', '圆角方形'],
+          ['circle', '圆形'],
+          ['square', '直角'],
+          ['drop', '水滴'],
+        ],
+      ],
+      [
+        'n',
+        '徽标字数',
+        [
+          ['1', '一个字'],
+          ['2', '两个字'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c),
+        H = cap(c.f),
+        [b, bb] = STYLES.badge.draw(c),
+        S = r.two ? (r.y1 - r.y0) * 1.05 : H * 1.95,
+        k = S / bb[2],
+        y = r.mid - S / 2,
+        x = S + H * (r.two ? 0.55 : 0.42);
+      return [
+        `<g transform="translate(0 ${n2(y)}) scale(${k.toFixed(4)})">${b}</g>` +
+          text(r, c.p.fg, x - r.x0),
+        [0, Math.min(y, r.y0), x + r.x1 - r.x0, Math.max(y + S, r.y1)],
+      ];
+    },
+  },
+  {
+    id: 'pattern',
+    name: '名字生成图案',
+    fl: SANS,
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'fg,ac',
+    lines: 1,
+    opts: [
+      [
+        'kind',
+        '图案',
+        [
+          ['sq', '方格'],
+          ['dot', '圆点'],
+          ['arc', '扇形'],
+        ],
+      ],
+      [
+        'v',
+        '换一个图案',
+        [
+          ['1', '图案 1'],
+          ['2', '图案 2'],
+          ['3', '图案 3'],
+          ['4', '图案 4'],
+        ],
+      ],
+      [
+        'txt',
+        '名字',
+        [
+          ['yes', '显示'],
+          ['no', '只要图案'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c),
+        H = cap(c.f),
+        solo = c.txt === 'no',
+        S = solo ? H * 3 : r.two ? (r.y1 - r.y0) * 1.08 : H * 2.1,
+        y0 = r.mid - S / 2,
+        x = S + H * (r.two ? 0.55 : 0.42);
+      const [m, half] = pattern(c.t.toLowerCase() + '#' + c.v, c.kind),
+        u = S / m;
+      let A = '',
+        B = '';
+      half.forEach((q) => {
+        for (const [cx, fl] of q.x === m - 1 - q.x
+          ? [[q.x, 0]]
+          : [
+              [q.x, 0],
+              [m - 1 - q.x, 1],
+            ]) {
+          const X = cx * u,
+            Y = y0 + q.y * u;
+          let d;
+          if (c.kind === 'sq') d = `M${n2(X)} ${n2(Y)}H${n2(X + u)}V${n2(Y + u)}H${n2(X)}Z`;
+          else if (c.kind === 'dot') {
+            const R = u * 0.43;
+            d = `M${n2(X + u / 2 - R)} ${n2(Y + u / 2)}a${n2(R)} ${n2(R)} 0 1 0 ${n2(2 * R)} 0a${n2(R)} ${n2(R)} 0 1 0 ${n2(-2 * R)} 0Z`;
+          } else {
+            const rot = fl ? [1, 0, 3, 2][q.rot] : q.rot,
+              P = [
+                [X, Y],
+                [X + u, Y],
+                [X + u, Y + u],
+                [X, Y + u],
+              ],
+              o = P[rot],
+              a = P[(rot + 1) % 4],
+              b = P[(rot + 3) % 4];
+            d = `M${o.map(n2).join(' ')}L${a.map(n2).join(' ')}A${n2(u)} ${n2(u)} 0 0 1 ${b.map(n2).join(' ')}Z`;
+          }
+          if (q.alt) B += d;
+          else A += d;
+        }
+      });
+      const g =
+        (A ? `<path fill="${c.p.fg}" d="${A}"/>` : '') +
+        (B ? `<path fill="${c.p.ac}" d="${B}"/>` : '');
+      return solo
+        ? [g, [0, y0, S, y0 + S]]
+        : [
+            g + text(r, c.p.fg, x - r.x0),
+            [0, Math.min(y0, r.y0), x + r.x1 - r.x0, Math.max(y0 + S, r.y1)],
+          ];
+    },
+  },
+  {
+    id: 'stripe',
+    name: '条纹字',
+    fl: HEAVY.concat('rubik-700', 'bebas-neue-400'),
+    fc: HC,
+    ok: two,
+    keys: 'fg',
+    cs: 'upper',
+    lines: 1,
+    opts: [
+      [
+        'dir',
+        '方向',
+        [
+          ['h', '横条'],
+          ['d', '斜条'],
+        ],
+      ],
+      [
+        'n',
+        '疏密',
+        [
+          ['7', '细密'],
+          ['5', '粗疏'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c),
+        h = r.y1 - r.y0,
+        n = +c.n * (r.two ? 2 : 1),
+        g = h / (n * 2.6 + n - 1),
+        t = g * 2.6;
+      let d = '';
+      if (c.dir === 'h')
+        for (let i = 0; i < n; i++) {
+          const y = r.y0 + i * (t + g);
+          d += pd([
+            [r.x0 - 1, y],
+            [r.x1 + 1, y],
+            [r.x1 + 1, y + t],
+            [r.x0 - 1, y + t],
+          ]);
+        }
+      else
+        for (let x = r.x0 - h; x < r.x1 + h; x += (t + g) * 1.1)
+          d += pd([
+            [x + h * 0.5, r.y0],
+            [x + h * 0.5 + t * 1.1, r.y0],
+            [x + t * 1.1, r.y1],
+            [x, r.y1],
+          ]);
+      return [clip(d, text(r, c.p.fg)), bx(r)];
+    },
+  },
+  {
+    id: 'hop',
+    name: '跳动基线',
+    fl: ROUND.concat('fredoka-600', 'rubik-700', 'archivo-800'),
+    fc: ALLC,
+    ok: (t) => len(t) >= 3,
+    keys: 'fg',
+    why: '名字至少要 3 个字',
+    opts: [
+      [
+        'kind',
+        '跳法',
+        [
+          ['updown', '一上一下'],
+          ['arch', '拱形'],
+          ['tilt', '左右歪'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.t, Math.max(c.track, 0.01)),
+        H = cap(c.f),
+        v = r.gl.filter((g) => !g.q.empty),
+        n = v.length;
+      let s = '',
+        B = [1e9, 1e9, -1e9, -1e9];
+      v.forEach((g, i) => {
+        const u = n > 1 ? (i / (n - 1)) * 2 - 1 : 0,
+          dy =
+            c.kind === 'updown'
+              ? (i % 2 ? -1 : 1) * H * 0.1
+              : c.kind === 'arch'
+                ? -(1 - u * u) * H * 0.38
+                : 0,
+          a = c.kind === 'tilt' ? (i % 2 ? 7 : -8) : c.kind === 'arch' ? u * 9 : 0,
+          x = (g.x0 + g.x1) / 2,
+          y = -H / 2,
+          q = (a * Math.PI) / 180;
+        s += `<path transform="translate(0 ${n2(dy)}) rotate(${n2(a)} ${n2(x)} ${n2(y)})" d="${dOf(g)}"/>`;
+        for (const [X, Y] of [
+          [g.x0, g.y0],
+          [g.x1, g.y0],
+          [g.x1, g.y1],
+          [g.x0, g.y1],
+        ]) {
+          const px = x + (X - x) * Math.cos(q) - (Y - y) * Math.sin(q),
+            py = y + (X - x) * Math.sin(q) + (Y - y) * Math.cos(q) + dy;
+          B = [Math.min(B[0], px), Math.min(B[1], py), Math.max(B[2], px), Math.max(B[3], py)];
+        }
+      });
+      return [`<g fill="${c.p.fg}">${s}</g>`, B];
+    },
+  },
+  {
+    id: 'shadow',
+    name: '硬投影',
+    fl: HEAVY.concat('fredoka-600', 'rubik-700'),
+    fc: HC,
+    ok: () => 1,
+    keys: 'fg,ac,on',
+    lines: 1,
+    mono: (o) => (o.kind === 'text' ? { fg: '#000', ac: '#fff' } : { ac: '#000', on: '#fff' }),
+    opts: [
+      [
+        'kind',
+        '投影',
+        [
+          ['box', '方框'],
+          ['text', '文字'],
+          ['pill', '胶囊'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c.kind === 'text' ? { ...c, track: Math.max(c.track, 0.01) } : c, 1),
+        H = cap(c.f),
+        k = H * 0.16;
+      if (c.kind === 'text') {
+        const id = 's' + uid++,
+          d = r.gl.map((g) => dOf(g)).join(''),
+          N = 16;
+        return [
+          `<defs><path id="${id}" d="${d}"/></defs><g fill="${c.p.ac}">${Array.from({ length: N }, (_, i) => `<use href="#${id}" x="${n2((k * (N - i)) / N)}" y="${n2((k * (N - i)) / N)}"/>`).join('')}</g><path fill="${c.p.fg}" d="${d}"/>`,
+          [r.x0, r.y0, r.x1 + k, r.y1 + k],
+        ];
+      }
+      const p = H * 0.42,
+        pill = c.kind === 'pill',
+        y0 = Math.min(-H, r.y0) - p,
+        y1 = Math.max(0, r.y1) + p,
+        h = y1 - y0,
+        px = pill ? h * 0.38 : H * 0.5,
+        x0 = r.x0 - px,
+        w = r.x1 - r.x0 + 2 * px,
+        sw = H * 0.085,
+        R0 = pill ? h / 2 : 0,
+        o = sw / 2;
+      return [
+        rect(x0 + k - o, y0 + k - o, w + sw, h + sw, c.p.fg, R0 && R0 + o) +
+          rect(x0, y0, w, h, c.p.ac, R0, ` stroke="${c.p.fg}" stroke-width="${n2(sw)}"`) +
+          text(r, c.p.on),
+        [x0 - o, y0 - o, x0 + w + k + o, y1 + k + o],
+      ];
+    },
+  },
+  {
+    id: 'ring',
+    name: '环形文字',
+    fl: [
+      'archivo-800',
+      'montserrat-800',
+      'outfit-700',
+      'jost-500',
+      'space-grotesk-700',
+      'bebas-neue-400',
+    ],
+    fc: ALLC,
+    ok: (t) => len(t) >= 3,
+    keys: 'fg,ac',
+    why: '名字至少要 3 个字',
+    cs: 'upper',
+    noTrack: 1,
+    icon: 1,
+    sq: 1,
+    opts: [
+      [
+        'mid',
+        '中间',
+        [
+          ['icon', '图标'],
+          ['letter', '首字母'],
+          ['none', '留空'],
+        ],
+      ],
+      [
+        'dot',
+        '间隔点',
+        [
+          ['yes', '有'],
+          ['no', '无'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.t, 0.1),
+        H = cap(c.f),
+        w = r.x1 - r.x0,
+        gap = H * 1.5,
+        Rm = H * 2.7,
+        k = Math.max(1, Math.round((2 * Math.PI * Rm) / (w + gap))),
+        Q = Math.max(Rm, (k * (w + gap)) / 2 / Math.PI),
+        st = (2 * Math.PI) / k,
+        sc = st / (w + gap);
+      let s = '';
+      for (let j = 0; j < k; j++) {
+        for (const g of r.gl)
+          if (!g.q.empty) {
+            const m = (g.x0 + g.x1) / 2,
+              a = j * st + (m - r.x0 - w / 2) * sc;
+            s += `<path transform="translate(${n2(Q * Math.sin(a))} ${n2(-Q * Math.cos(a))}) rotate(${n2((a * 180) / Math.PI)})" d="${dOf(g, -m)}"/>`;
+          }
+      }
+      s = `<g fill="${c.p.fg}">${s}</g>`;
+      if (c.dot === 'yes')
+        for (let j = 0; j < k; j++) {
+          const a = (j + 0.5) * st,
+            q = Q + H * 0.5;
+          s += circ(q * Math.sin(a), -q * Math.cos(a), H * 0.13, c.p.ac);
+        }
+      if (c.mid === 'icon') {
+        const z = (Q * 0.95) / 24;
+        s += `<g transform="translate(${n2(-12 * z)} ${n2(-12 * z)}) scale(${n2(z)})" fill="none" stroke="${c.p.ac}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>`;
+      }
+      if (c.mid === 'letter') {
+        const t0 = run(c.f, initials(c.t, 1)),
+          z = Math.min((Q * 0.85) / (t0.y1 - t0.y0), (Q * 0.95) / (t0.x1 - t0.x0)),
+          t = run(c.f, initials(c.t, 1), 0, z);
+        s += text(t, c.p.ac, -(t.x0 + t.x1) / 2, -(t.y0 + t.y1) / 2);
+      }
+      const e = Q + H * 1.06;
+      return [s, [-e, -e, e, e]];
+    },
+  },
+  {
+    id: 'crop',
+    name: '贴边裁切',
+    fl: [
+      'archivo-800',
+      'montserrat-800',
+      'outfit-700',
+      'poppins-700',
+      'rubik-700',
+      'bebas-neue-400',
+    ],
+    fc: ['noto-sans-sc-900', 'zcool-qingke'],
+    ok: two,
+    keys: 'ac,on',
+    cs: 'upper',
+    opts: [
+      [
+        'kind',
+        '切哪边',
+        [
+          ['bottom', '底部'],
+          ['top', '顶部'],
+          ['side', '左右'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.t, c.track),
+        h = r.y1 - r.y0,
+        k = h * 0.13,
+        p = h * 0.3,
+        side = c.kind === 'side',
+        e = h * 0.1;
+      const x0 = side ? r.x0 + e : r.x0 - p,
+        x1 = side ? r.x1 - e : r.x1 + p,
+        y0 = c.kind === 'top' ? r.y0 + k : r.y0 - p,
+        y1 = c.kind === 'bottom' ? r.y1 - k : r.y1 + p,
+        P = [
+          [x0, y0],
+          [x1, y0],
+          [x1, y1],
+          [x0, y1],
+        ];
+      return [poly(P, c.p.ac) + clip(pd(P), text(r, c.p.on)), [x0, y0, x1, y1]];
+    },
+  },
+  {
+    id: 'tag',
+    name: '形状标签',
+    fl: SANS,
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'ac,on',
+    lines: 1,
+    opts: [
+      [
+        'shape',
+        '形状',
+        [
+          ['bubble', '气泡'],
+          ['arrow', '箭头'],
+          ['ticket', '票券'],
+          ['flag', '旗帜'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c, 1),
+        H = cap(c.f),
+        p = H * 0.52,
+        y0 = Math.min(-H, r.y0) - p,
+        y1 = Math.max(0, r.y1) + p,
+        h = y1 - y0,
+        side = c.shape === 'ticket' ? h * 0.15 + H * 0.5 : H * 0.7,
+        x0 = r.x0 - side,
+        x1 = r.x1 + side,
+        q = h * 0.34,
+        N = n2;
+      let d,
+        X = x1;
+      if (c.shape === 'bubble')
+        d = `M${N(x0 + q)} ${N(y0)}H${N(x1 - q)}A${N(q)} ${N(q)} 0 0 1 ${N(x1)} ${N(y0 + q)}V${N(y1 - q)}A${N(q)} ${N(q)} 0 0 1 ${N(x1 - q)} ${N(y1)}H${N(x0)}V${N(y0 + q)}A${N(q)} ${N(q)} 0 0 1 ${N(x0 + q)} ${N(y0)}Z`;
+      if (c.shape === 'arrow') {
+        X = x1 + h * 0.3;
+        d = pd([
+          [x0, y0],
+          [x1 - H * 0.1, y0],
+          [X, (y0 + y1) / 2],
+          [x1 - H * 0.1, y1],
+          [x0, y1],
+        ]);
+      }
+      if (c.shape === 'flag') {
+        X = x1 + h * 0.24;
+        d = pd([
+          [x0, y0],
+          [X, y0],
+          [x1 + H * 0.05, (y0 + y1) / 2],
+          [X, y1],
+          [x0, y1],
+        ]);
+      }
+      if (c.shape === 'ticket') {
+        const o = h * 0.15,
+          m = (y0 + y1) / 2;
+        d = `M${N(x0)} ${N(y0)}H${N(x1)}V${N(m - o)}A${N(o)} ${N(o)} 0 0 0 ${N(x1)} ${N(m + o)}V${N(y1)}H${N(x0)}V${N(m + o)}A${N(o)} ${N(o)} 0 0 0 ${N(x0)} ${N(m - o)}Z`;
+      }
+      return [`<path fill="${c.p.ac}" d="${d}"/>` + text(r, c.p.on), [x0, y0, X, y1]];
+    },
+  },
+  {
+    id: 'sub',
+    name: '主副标题',
+    fl: grp('sans', 'serif', 'wide', 'script'),
+    fc: ALLC,
+    ok: (t, s) => !!s,
+    keys: 'fg,ac',
+    lines: 1,
+    why: '填上副标题才会出现',
+    opts: [
+      [
+        'kind',
+        '排列',
+        [
+          ['below', '下方小字'],
+          ['line', '中间细线'],
+          ['side', '左右分隔'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c, c.kind !== 'side'),
+        H = cap(c.f),
+        W = r.x1 - r.x0,
+        sf = subFont(c.sub),
+        cj = CJK.test(c.sub),
+        v0 = r.two ? r.y0 : -H * 1.12,
+        v1 = r.two ? r.y1 : H * 0.12;
+      if (c.kind === 'side') {
+        const words = c.sub.split(/\s+/),
+          i = Math.ceil(words.length / 2),
+          ls = words.length > 1 ? [words.slice(0, i).join(' '), words.slice(i).join(' ')] : [c.sub],
+          k = ls.length > 1 ? 0.42 : 0.5,
+          R2 = ls.map((l) => run(sf, l, 0.01, k)),
+          sh = cap(sf) * k,
+          lh = sh * 1.75,
+          x = W + H * 0.42,
+          w = H * 0.06,
+          tx = x + w + H * 0.42,
+          top = r.mid - (sh + lh * (ls.length - 1)) / 2;
+        return [
+          text(r, c.p.fg, -r.x0) +
+            rect(x, v0, w, v1 - v0, c.p.ac) +
+            R2.map((q, j) => text(q, c.p.fg, tx - q.x0, top + sh + j * lh)).join(''),
+          [0, Math.min(r.y0, v0), tx + Math.max(...R2.map((q) => q.x1 - q.x0)), Math.max(r.y1, v1)],
+        ];
+      }
+      let k = 0.3,
+        s = run(sf, cj ? c.sub : up(c.sub), cj ? 0.2 : 0.22, k);
+      const sw = s.x1 - s.x0,
+        mx = Math.max(W, H * 2.6);
+      if (sw > mx) s = run(sf, cj ? c.sub : up(c.sub), cj ? 0.2 : 0.22, (k *= mx / sw));
+      const w = s.x1 - s.x0,
+        T = Math.max(W, w),
+        line = c.kind === 'line',
+        y = Math.max(0, r.y1) + H * (line ? 0.3 : 0.32),
+        yy = y + (line ? H * 0.34 : 0) - s.y0;
+      return [
+        text(r, c.p.fg, (T - W) / 2 - r.x0) +
+          (line ? rect(T / 2 - H * 0.6, y, H * 1.2, H * 0.05, c.p.ac) : '') +
+          text(s, c.p.fg, (T - w) / 2 - s.x0, yy),
+        [0, r.y0, T, yy + s.y1],
+      ];
+    },
+  },
+  {
+    id: 'skew',
+    name: '斜切色带',
+    fl: HEAVY.concat('rubik-700', 'bebas-neue-400'),
+    fc: HC,
+    split: 1,
+    ok: two,
+    keys: 'bg,fg,ac,on',
+    cs: 'upper',
+    lines: 1,
+    opts: [
+      [
+        'kind',
+        '样式',
+        [
+          ['band', '一条色带'],
+          ['two', '两段双色'],
+          ['line', '斜体加底线'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const H = cap(c.f),
+        K = Math.tan((13 * Math.PI) / 180),
+        p = H * 0.4,
+        px = H * 0.5;
+      let s, b;
+      if (c.kind === 'two') {
+        const [a, z] = halves(c),
+          ra = run(c.f, a, c.track),
+          rb = run(c.f, z, c.track),
+          y0 = Math.min(-H, ra.y0, rb.y0) - p,
+          y1 = Math.max(0, ra.y1, rb.y1) + p,
+          wa = ra.x1 - ra.x0 + 2 * px,
+          wb = rb.x1 - rb.x0 + 2 * px,
+          g = H * 0.1;
+        s =
+          rect(0, y0, wa, y1 - y0, c.p.fg) +
+          rect(wa + g, y0, wb, y1 - y0, c.p.ac) +
+          text(ra, c.p.bg, px - ra.x0) +
+          text(rb, c.p.on, wa + g + px - rb.x0);
+        b = [0, y0, wa + g + wb, y1];
+      } else {
+        const r = name1(c, 1);
+        if (c.kind === 'band') {
+          b = [r.x0 - px, Math.min(-H, r.y0) - p, r.x1 + px, Math.max(0, r.y1) + p];
+          s = rect(b[0], b[1], b[2] - b[0], b[3] - b[1], c.p.ac) + text(r, c.p.on);
+        } else {
+          const y = Math.max(0, r.y1) + H * 0.17,
+            h = H * 0.15;
+          b = [r.x0, r.y0, r.x1, y + h];
+          s = text(r, c.p.fg) + rect(r.x0, y, r.x1 - r.x0, h, c.p.ac);
+        }
+      }
+      return [`<g transform="skewX(-13)">${s}</g>`, [b[0] - K * b[3], b[1], b[2] - K * b[1], b[3]]];
+    },
+  },
+];
+const subFont = (s) => (CJK.test(s) ? 'noto-sans-sc-500' : 'jost-500');
+// 由名字算出左右对称的图案；太满或太空就换一个种子重算
+function pattern(key, kind) {
+  const m = kind === 'arc' ? 4 : 5;
+  for (let salt = 0; ; salt++) {
+    let h = 2166136261;
+    for (const ch of key + salt) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+    const R = () => {
+        h = (h + 0x6d2b79f5) >>> 0;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      },
+      out = [];
+    let n = 0;
+    for (let y = 0; y < m; y++)
+      for (let x = 0; x < Math.ceil(m / 2); x++) {
+        const on = kind === 'arc' || R() < 0.62,
+          alt = R() < 0.3,
+          rot = Math.floor(R() * 4);
+        if (on) {
+          out.push({ x, y, alt, rot });
+          n += x === m - 1 - x ? 1 : 2;
+        }
+      }
+    if (salt > 40 || kind === 'arc' || (n >= 12 && n <= 18)) return [m, out];
+  }
+}
+function bx(r) {
+  return [r.x0, r.y0, r.x1, r.y1];
+}
+function circ(x, y, r, f) {
+  return `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${f}"/>`;
+}
+STYLES.forEach((s) => (STYLES[s.id] = s));
+
+// 名字里有扩展字时只能用两款带扩展字的中文字体
+function fontOf(cfg, name) {
+  if (!CJK.test(name)) return cfg.fl;
+  if (!clean(name).ext.length || EXTF.includes(cfg.fc)) return cfg.fc;
+  return cfg.fc === 'zcool-xiaowei' && STYLES[cfg.style]?.fc.includes(EXTF[1]) ? EXTF[1] : EXTF[0];
+}
+const fontsFor = (id, name) => {
+  const s = STYLES[id],
+    cj = CJK.test(name);
+  return cj && clean(name).ext.length ? s.fc.filter((f) => EXTF.includes(f)) : cj ? s.fc : s.fl;
+};
+// 不适合时返回原因，适合时返回空串
+function why(id, name, sub) {
+  const s = STYLES[id],
+    q = clean(name);
+  if (!q.t) return '名字里没有可用的字';
+  if (CJK.test(q.t)) {
+    if (id === 'swap') return '只支持英文';
+    if (id === 'weight' && q.ext.length) return '繁体和生僻字没有细体';
+    if (id === 'pixel' && (q.ext.length || q.px)) return '像素字体里缺少这些字';
+  }
+  return s.ok(q.t, clean(sub || '').t) ? '' : s.why || '名字太短';
+}
+const fits = (id, name, sub) => !why(id, name, sub);
+function need(cfg, name) {
+  const s = STYLES[cfg.style],
+    f = fontOf(cfg, name),
+    out = new Set(),
+    add = (id, t) => {
+      if (!id) return;
+      out.add(id);
+      const sw = swapLat(id, t);
+      for (const ch of t) out.add(pick(id, ch, sw)[0]);
+    };
+  add(f, name);
+  add(s.thin?.[f], name);
+  add(s.sym, '');
+  if (s.id === 'sub') add(subFont(cfg.sub), cfg.sub);
+  return [...out];
+}
+const setup = (cfg, raw) => {
+  const name = clean(raw).t,
+    sub = clean(cfg.sub || '').t,
+    s = STYLES[cfg.style],
+    f = fontOf(cfg, name),
+    F = FONTS[f],
+    cs = cfg.cs || s.cs || F.cs;
+  return {
+    name,
+    s,
+    f,
+    need: need({ ...cfg, sub }, name),
+    c: {
+      ...cfg.o,
+      t: setCase(name, cs),
+      f,
+      track: cfg.track ?? F.track,
+      split: cfg.split,
+      sub,
+      p: cfg.p,
+    },
+  };
+};
+const twoLines = (cfg, raw) => {
+  const { s, c } = setup(cfg, raw);
+  return s.lines &&
+    c.txt !== 'no' &&
+    !(s.id === 'frame' && c.kind !== 'line') &&
+    !(s.id === 'skew' && c.kind === 'two')
+    ? isTwo(c)
+    : null;
+}; // null：这个款式没有行数可选
+const wrap = (x, y, w, h, size, inner) => {
+  const k = size ? size / Math.max(w, h) : 0;
+  return {
+    w,
+    h,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${[x, y, w, h].map(n2).join(' ')}"${k ? ` width="${Math.round(w * k)}" height="${Math.round(h * k)}"` : ''}>${inner}</svg>`,
+  };
+};
+// 单色：白色保留、黑色镂空；没有镂空的直接换色，有镂空的用蒙版
+const INK = { fg: '#fff', ac: '#fff', on: '#000', bg: '#000', c1: '#fff', c2: '#fff', c3: '#fff' };
+const tint = (svg, color, x, y, w, h) => {
+  if (!svg.includes('#000')) return svg.replaceAll('#fff', color);
+  const id = 'm' + uid++;
+  return (
+    `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}">${svg}</mask></defs>` +
+    rect(x, y, w, h, color, 0, ` mask="url(#${id})"`)
+  );
+};
+// 完整渲染：pad 留白比例，bg 是否画底色，square 补成正方形，ratio 补成指定宽高比，mono 单色
+async function render(
+  cfg,
+  raw,
+  icon,
+  { pad = 0, bg = false, square = false, ratio = square ? 1 : 0, size = 0, mono = '' } = {},
+) {
+  const { s, need: fonts, c } = setup(cfg, raw);
+  await Promise.all(fonts.map(load));
+  const [svg, b] = s.draw({ ...c, icon, ...(mono && { mono: 1, p: { ...INK, ...s.mono?.(c) } }) });
+  let w = b[2] - b[0],
+    h = b[3] - b[1],
+    q = Math.max(Math.min(w, h * 4), h) * pad,
+    x = b[0] - q,
+    y = b[1] - q;
+  w += 2 * q;
+  h += 2 * q;
+  if (ratio) {
+    const W = Math.max(w, h * ratio),
+      H = W / ratio;
+    x -= (W - w) / 2;
+    y -= (H - h) / 2;
+    w = W;
+    h = H;
+  }
+  return wrap(
+    x,
+    y,
+    w,
+    h,
+    size,
+    (bg ? rect(x, y, w, h, c.p.bg) : '') + (mono ? tint(svg, mono, x, y, w, h) : svg),
+  );
+}
+// 小图标：从当前设计里取首字母、图标或图案，做成方形。full 铺满（App 图标、头像），否则带圆角
+async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
+  const { s, f, need: fonts, c, name } = setup(cfg, raw),
+    p = c.p,
+    S = 100,
+    id = s.id,
+    n = cfg.mk || (/^(badge|combo)$/.test(id) ? c.n : '1');
+  await Promise.all(fonts.map(load));
+  const it = STYLES.swap === s && !/o/i.test(name) ? c.t.toUpperCase() : name,
+    txt = initials(it, +n);
+  const filled =
+    id === 'icon'
+      ? c.base === 'fill'
+      : id === 'stack'
+        ? c.base === 'fill'
+        : id === 'skew'
+          ? c.kind !== 'line'
+          : id === 'shadow'
+            ? c.kind !== 'text'
+            : id === 'tiles'
+              ? false
+              : s.keys.split(',').includes('on');
+  const [tile, inkc] =
+    id === 'tiles' ? [p.fg, p.bg] : filled ? [p.ac, p.on] : [p.bg, s.tri ? p.c1 : p.fg];
+  const shape = full ? 'square' : /^(badge|combo)$/.test(id) ? c.shape : 'round',
+    q = S / 2;
+  const base =
+    shape === 'drop'
+      ? `<path fill="${tile}" d="M${q} 0A${q} ${q} 0 0 0 0 ${q}A${q} ${q} 0 0 0 ${q} ${S}H${S}V${q}A${q} ${q} 0 0 0 ${q} 0Z"/>`
+      : rect(0, 0, S, S, tile, shape === 'round' ? 22 : shape === 'circle' ? q : 0);
+  const glyphs = (r, W, H) => {
+    const k = Math.min(W / (r.x1 - r.x0), H / (r.y1 - r.y0));
+    return [
+      k,
+      `translate(${n2(q - (k * (r.x0 + r.x1)) / 2)} ${n2(q - (k * (r.y0 + r.y1)) / 2)}) scale(${k.toFixed(4)})`,
+    ];
+  };
+  const small = shape === 'circle' || shape === 'drop' ? 0.88 : 1;
+  let g = '';
+  const pic = (col, z = 58) =>
+    `<g transform="translate(${n2(q - z / 2)} ${n2(q - z / 2)}) scale(${n2(z / 24)})" fill="none" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
+  if (id === 'icon') g = pic(filled ? p.on : c.base === 'color' ? p.ac : p.fg);
+  else if (id === 'ring' && c.mid === 'icon') g = pic(p.ac);
+  else if (id === 'pattern') {
+    const [svg, b] = s.draw({ ...c, txt: 'no' });
+    g = `<g transform="${glyphs({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }, 62, 62)[1]}">${svg}</g>`;
+  } else if (id === 'overlap' && len(name) > 1) {
+    const [svg, b] = s.draw({ ...c, t: [...c.t.replace(/\s/g, '')].slice(0, 2).join('') });
+    g = `<g transform="${glyphs({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }, 70, 56)[1]}">${svg}</g>`;
+  } else {
+    const r = run(f, txt, -0.05),
+      one = [...txt].length === 1,
+      cj = CJK.test(txt),
+      [k, T] = glyphs(r, (one ? 58 : 66) * small, (one ? (cj ? 58 : 50) : 44) * small),
+      col = id === 'ring' && c.mid === 'letter' ? p.ac : inkc;
+    const place = (d, cl) => `<g transform="${T}">${text(r, cl)}</g>`;
+    if (id === 'split') {
+      const B =
+        c.dir === 'h'
+          ? [
+              [0, q],
+              [S, q],
+              [S, S],
+              [0, S],
+            ]
+          : c.dir === 'd'
+            ? [
+                [66, 0],
+                [S, 0],
+                [S, S],
+                [34, S],
+              ]
+            : [
+                [q, 0],
+                [S, 0],
+                [S, S],
+                [q, S],
+              ];
+      const all =
+        rect(0, 0, S, S, p.fg) + place(0, p.bg) + poly(B, p.ac) + clip(pd(B), place(0, p.on));
+      return wrap(
+        0,
+        0,
+        S,
+        S,
+        size,
+        full
+          ? all
+          : clip(
+              'M22 0H78A22 22 0 0 1 100 22V78A22 22 0 0 1 78 100H22A22 22 0 0 1 0 78V22A22 22 0 0 1 22 0Z',
+              all,
+            ),
+      );
+    }
+    g = place(0, col);
+    const xr = q + (k * (r.x1 - r.x0)) / 2,
+      yb = q + (k * (r.y1 - r.y0)) / 2;
+    if (one && (id === 'accent' || id === 'swap') && !cj)
+      g = `<g transform="translate(-6 0)">${g}${circ(xr + 9, yb - 5.5, 5.5, p.ac)}</g>`;
+    if (one && !cj && ((id === 'pixel' && c.cur !== 'none') || id === 'code'))
+      g = `<g transform="translate(-7 0)">${g}${rect(xr + 4, yb - 7, 16, 7, p.ac)}</g>`;
+  }
+  return wrap(0, 0, S, S, size, base + g);
+}
+// 彩色版在浅色、深色背景上各需要一套颜色：直接压在背景上的颜色看不清时换掉
+function onGround(cfg, dark) {
+  const g = dark ? '#111113' : '#ffffff',
+    p = { ...cfg.p, bg: g },
+    o = cfg.p,
+    s = STYLES[cfg.style];
+  if (o.fg && contrast(o.fg, g) < 3)
+    p.fg = contrast(o.bg, g) >= 4.5 ? o.bg : dark ? '#ffffff' : '#111113';
+  const bare =
+    !s.keys.includes('on') ||
+    (s.id === 'icon' && cfg.o.base !== 'fill') ||
+    (s.id === 'stack' && cfg.o.base !== 'fill') ||
+    (s.id === 'skew' && cfg.o.kind === 'line');
+  if (o.ac && bare && contrast(o.ac, g) < 1.5) p.ac = p.fg;
+  return { ...cfg, p };
+}
+
+export {
+  autoSplit,
+  CJK,
+  clean,
+  contrast,
+  FONTS,
+  fits,
+  fontOf,
+  fontsFor,
+  isDark,
+  len,
+  lineSplit,
+  load,
+  loaded,
+  mark,
+  onGround,
+  render,
+  STYLES,
+  stat,
+  subFont,
+  twoLines,
+  why,
+};
