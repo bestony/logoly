@@ -544,6 +544,12 @@ input[type="color"]::-webkit-color-swatch {
     padding: 10px 16px max(10px, env(safe-area-inset-bottom));
   }
 
+  /* 矮一点，滑到头就接着滑外面，手指不会困在字体列表里 */
+  .fonts {
+    max-height: min(290px, 36vh);
+    overscroll-behavior: auto;
+  }
+
   .hint:empty {
     display: none;
   }

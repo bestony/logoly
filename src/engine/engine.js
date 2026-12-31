@@ -15,7 +15,7 @@ addF(
 );
 addF('jost-500|Jost|.26|upper, bebas-neue-400|Bebas Neue|.03|upper', 'wide');
 addF(
-  'dm-serif-display-400|DM Serif Display|-.01, playfair-display-700|Playfair Display|-.01, fraunces-700|Fraunces|-.02, cormorant-garamond-600|Cormorant|.02',
+  'dm-serif-display-400|DM Serif Display|-.01, playfair-display-700|Playfair Display|-.01, fraunces-700|Fraunces|-.02, cormorant-garamond-600|Cormorant Garamond|.02',
   'serif',
 );
 addF('pacifico-400|Pacifico|0', 'script');
