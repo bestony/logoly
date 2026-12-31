@@ -25,6 +25,14 @@ Näemme Microsoft Clarityn avulla, miten ihmiset käyttävät sivustoa ja mikä 
 
 Sivulla näkyvät nimet, sloganit ja logot peitetään ennen kuin mitään lähetetään, joten tallenteessa näkyy niiden kohdalla tyhjä alue. Microsoft kertoo tietojen käytöstä omassa [tietosuojalausunnossaan](https://privacy.microsoft.com/privacystatement).
 
+## Mainokset
+
+Logoly näyttää Google AdSensen mainoksia sivuston kulujen kattamiseksi. Euroopan talousalueella, Isossa-Britanniassa ja Sveitsissä sekä silloin, kun maata ei tunneta, mainoksia ei ladata.
+
+Kolmannen osapuolen toimittajat, Google mukaan lukien, käyttävät evästeitä näyttääkseen mainoksia aiempien tällä tai muilla sivustoilla tekemiesi käyntien perusteella. Googlen mainosevästeiden avulla Google ja sen kumppanit voivat näyttää sinulle mainoksia näiden käyntien perusteella. Ne saavat IP-osoitteesi, selaimesi ja sivun, jolla olet. Emme välitä niille kirjoittamaasi tekstiä tai tekemiäsi logoja.
+
+Voit poistaa kohdennetut mainokset käytöstä Googlen [mainosasetuksissa](https://adssettings.google.com). Jos kieltäydyt sivun alareunan kohdassa ”Evästevalinnat”, mainoksiakaan ei ladata. Google kertoo, [miten se käyttää tällaisten sivustojen tietoja](https://policies.google.com/technologies/partner-sites).
+
 ## Valintasi tilastoista
 
 Euroopan talousalueella, Isossa-Britanniassa ja Sveitsissä pyydämme ensin suostumuksesi. Ennen kuin hyväksyt, Google Analyticsia ja Microsoft Claritya ei ladata, joten ne eivät aseta evästeitä eivätkä saa mitään tietoja. Tarvitsemme tiedon maasta tietääksemme, pitääkö kysyä. Käytämme maata, jonka Vercel päättelee IP-osoitteestasi, emmekä tallenna sitä. Jos maata ei tunneta, kysymme myös. Muualla molemmat käynnistyvät, kun avaat sivuston.

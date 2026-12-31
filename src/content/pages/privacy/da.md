@@ -25,6 +25,14 @@ Vi bruger Microsoft Clarity til at se, hvordan folk bruger webstedet, og hvad de
 
 Navne, slogans og logoer på siden maskeres, før noget sendes, så en optagelse viser et tomt felt i stedet. Microsoft forklarer i sin [erklæring om beskyttelse af personlige oplysninger](https://privacy.microsoft.com/privacystatement), hvordan dataene bruges.
 
+## Annoncer
+
+Logoly viser annoncer fra Google AdSense for at hjælpe med at betale for webstedet. I Det Europæiske Økonomiske Samarbejdsområde, Storbritannien og Schweiz, og når landet er ukendt, indlæses der ingen annoncer.
+
+Tredjepartsleverandører, herunder Google, bruger cookies til at vise annoncer ud fra dine tidligere besøg på dette eller andre websteder. Googles annoncecookies gør det muligt for Google og dets partnere at vise dig annoncer ud fra disse besøg. De modtager din IP-adresse, din browser og den side, du er på. Vi giver ikke det, du skriver, eller dine logoer videre.
+
+Du kan slå personligt tilpassede annoncer fra i Googles [annonceindstillinger](https://adssettings.google.com). Hvis du afviser via ”Cookievalg” nederst på en side, indlæses der heller ingen annoncer. Google forklarer, [hvordan det bruger data fra websteder som dette](https://policies.google.com/technologies/partner-sites).
+
 ## Dit valg om statistik
 
 I Det Europæiske Økonomiske Samarbejdsområde, Storbritannien og Schweiz beder vi først om dit samtykke. Indtil du accepterer, indlæses Google Analytics og Microsoft Clarity ikke, så de sætter ingen cookies og modtager intet. For at vide, om vi skal spørge, bruger vi det land, som Vercel udleder af din IP-adresse, og vi gemmer det ikke. Hvis landet er ukendt, spørger vi også. Andre steder starter begge, når du åbner webstedet.

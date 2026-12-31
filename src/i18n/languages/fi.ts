@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Suomi */
 const fi: Messages = {
-  homeTitle: 'Logoly, pelkistetty logogeneraattori',
+  homeTitle: 'Logoly-logogeneraattori: PornHub-tyyli ja paljon muuta',
   homeDescription:
-    'Kirjoita nimi ja näe valmiit logot heti. Vaihda fontti, värit, kuvake ja asettelu ja lataa sitten SVG, PDF, PNG tai koko paketti. Ilmainen ja avointa lähdekoodia.',
+    'Kirjoita nimi ja saat valmiita logoja PornHub-tyylistä pelkistettyyn tekstiin. Vaihda fontti, värit ja asettelu ja lataa sitten SVG, PDF tai PNG. Ilmainen ja avointa lähdekoodia.',
 
   home: 'Etusivu',
   favorites: 'Tallennetut',
@@ -198,6 +198,8 @@ const fi: Messages = {
   makeTitle: 'Logogeneraattori: {style}',
   makeDescription:
     'Kirjoita nimi ja näe se heti tyylillä ”{style}”. Vaihda fontti, värit ja asettelu ja lataa sitten SVG, PDF tai PNG. Ilmainen, myös kaupalliseen käyttöön.',
+  pornhubDescription:
+    'Laita omat sanasi PornHub-tyyliseen logoon, vierekkäin tai päällekkäin. Vaihda värit ja fontti ja lataa PNG, SVG tai PDF meemiin, striimiin tai diaan. Ilmainen, eikä sillä ole yhteyttä Pornhubiin.',
   makeOne: 'Tee logo',
 
   // Alatunnisteen linkit

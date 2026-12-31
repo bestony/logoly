@@ -21,7 +21,9 @@ export const Route = createFileRoute('/{-$locale}/_wall/$style/make')({
       locale,
       path: `/${params.style}/make`,
       title: `${fill(t.makeTitle, { style })} · Logoly`,
-      description: fill(t.makeDescription, { style }),
+      // 很多人是搜着这种风格来的，它有自己的简介
+      description:
+        params.style === 'pornhub' ? t.pornhubDescription : fill(t.makeDescription, { style }),
     });
   },
 });

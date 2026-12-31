@@ -25,6 +25,14 @@ Usamos o Microsoft Clarity para ver como as pessoas utilizam o site e o que as a
 
 Os nomes, os slogans e os logótipos da página são ocultados antes de ser enviado seja o que for, pelo que a gravação mostra um espaço vazio no seu lugar. A Microsoft explica como utiliza os dados na sua [declaração de privacidade](https://privacy.microsoft.com/privacystatement).
 
+## Anúncios
+
+O Logoly mostra anúncios do Google AdSense para ajudar a pagar o site. No Espaço Económico Europeu, no Reino Unido e na Suíça, e quando o país é desconhecido, não são carregados anúncios.
+
+Fornecedores terceiros, incluindo a Google, usam cookies para apresentar anúncios com base nas suas visitas anteriores a este ou a outros sites. Os cookies de publicidade da Google permitem que a Google e os seus parceiros lhe mostrem anúncios com base nessas visitas. Recebem o seu endereço IP, o seu navegador e a página em que está. Não transmitimos o que escreve nem os logótipos que cria.
+
+Pode desativar a publicidade personalizada nas [definições de anúncios](https://adssettings.google.com) da Google. Se recusar em “Opções de cookies”, no fundo de qualquer página, os anúncios também não são carregados. A Google explica [como usa dados de sites como este](https://policies.google.com/technologies/partner-sites).
+
 ## A sua escolha sobre as estatísticas
 
 No Espaço Económico Europeu, no Reino Unido e na Suíça, pedimos primeiro o seu consentimento. Até aceitar, o Google Analytics e o Microsoft Clarity não são carregados, por isso não definem cookies nem recebem nada. Para saber se temos de perguntar, usamos o país que a Vercel determina a partir do seu endereço IP e não o guardamos. Se o país for desconhecido, também perguntamos. Noutros lugares, ambos começam quando abre o site.

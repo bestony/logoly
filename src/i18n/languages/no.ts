@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Norsk bokmål */
 const no: Messages = {
-  homeTitle: 'Logoly, en enkel logogenerator',
+  homeTitle: 'Logoly logogenerator: PornHub-stil og mer',
   homeDescription:
-    'Skriv inn et navn og se ferdige logoer med en gang. Endre skrifttype, farger, ikon og layout, og last deretter ned SVG, PDF, PNG eller hele pakken. Gratis og åpen kildekode.',
+    'Skriv inn et navn og få ferdige logoer, fra PornHub-stil til enkel tekst. Endre skrifttype, farger og layout, og last deretter ned SVG, PDF eller PNG. Gratis og åpen kildekode.',
 
   home: 'Hjem',
   favorites: 'Lagrede',
@@ -198,6 +198,8 @@ const no: Messages = {
   makeTitle: 'Logogenerator: {style}',
   makeDescription:
     'Skriv inn et navn og se det i stilen «{style}» med en gang. Endre skrifttype, farger og layout, og last deretter ned SVG, PDF eller PNG. Gratis, også til kommersiell bruk.',
+  pornhubDescription:
+    'Sett dine egne ord inn i en logo i PornHub-stil, side om side eller over hverandre. Endre farger og skrifttype, og last ned PNG, SVG eller PDF til et meme, en strøm eller et lysbilde. Gratis og uten tilknytning til Pornhub.',
   makeOne: 'Lag en logo',
 
   // Lenker i bunnteksten

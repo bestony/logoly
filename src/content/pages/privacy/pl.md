@@ -25,6 +25,14 @@ Używamy Microsoft Clarity, aby zobaczyć, jak ludzie korzystają z serwisu i co
 
 Nazwy, slogany i logo na stronie są maskowane przed wysłaniem czegokolwiek, więc na nagraniu w ich miejscu widać puste pole. Microsoft wyjaśnia, jak wykorzystuje te dane, w swoim [oświadczeniu o ochronie prywatności](https://privacy.microsoft.com/privacystatement).
 
+## Reklamy
+
+Logoly wyświetla reklamy Google AdSense, aby pokryć koszty serwisu. W Europejskim Obszarze Gospodarczym, Wielkiej Brytanii i Szwajcarii oraz gdy kraj jest nieznany, reklamy nie są ładowane.
+
+Zewnętrzni dostawcy, w tym Google, używają plików cookie do wyświetlania reklam na podstawie Twoich wcześniejszych wizyt w tym lub innych serwisach. Reklamowe pliki cookie Google pozwalają firmie Google i jej partnerom pokazywać Ci reklamy na podstawie tych wizyt. Otrzymują oni Twój adres IP, informacje o przeglądarce i stronę, na której jesteś. Nie przekazujemy im tego, co wpisujesz, ani tworzonych logo.
+
+Reklamy spersonalizowane możesz wyłączyć w [ustawieniach reklam](https://adssettings.google.com) Google. Jeśli odmówisz, używając „Wybór plików cookie” na dole dowolnej strony, reklamy również nie będą ładowane. Google wyjaśnia, [jak używa danych z takich serwisów](https://policies.google.com/technologies/partner-sites).
+
 ## Twój wybór dotyczący statystyk
 
 W Europejskim Obszarze Gospodarczym, Wielkiej Brytanii i Szwajcarii najpierw prosimy o zgodę. Dopóki jej nie wyrazisz, Google Analytics i Microsoft Clarity nie są ładowane, więc nie zapisują plików cookie i niczego nie otrzymują. Aby wiedzieć, czy trzeba zapytać, używamy kraju, który Vercel ustala na podstawie adresu IP, i nie zapisujemy go. Jeśli kraj jest nieznany, również pytamy. W innych miejscach obie usługi uruchamiają się po otwarciu serwisu.

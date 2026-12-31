@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Français */
 const fr: Messages = {
-  homeTitle: 'Logoly, créateur de logos minimalistes',
+  homeTitle: 'Logoly, générateur de logos : style PornHub et plus',
   homeDescription:
-    'Saisissez un nom et découvrez aussitôt des logos terminés. Changez la police, les couleurs, l’icône et la disposition, puis téléchargez le SVG, le PDF, le PNG ou le pack complet. Gratuit et open source.',
+    'Saisissez un nom et obtenez des logos terminés, du style PornHub au texte minimaliste. Changez la police, les couleurs et la disposition, puis téléchargez le SVG, le PDF ou le PNG. Gratuit et open source.',
 
   home: 'Accueil',
   favorites: 'Favoris',
@@ -204,6 +204,8 @@ const fr: Messages = {
   makeTitle: 'Créateur de logo : {style}',
   makeDescription:
     'Saisissez un nom et découvrez-le aussitôt dans le style « {style} ». Changez la police, les couleurs et la disposition, puis téléchargez le SVG, le PDF ou le PNG. Gratuit, même pour un usage commercial.',
+  pornhubDescription:
+    'Mettez vos propres mots dans un logo de style PornHub, côte à côte ou superposés. Changez les couleurs et la police, puis téléchargez le PNG, le SVG ou le PDF pour un mème, un stream ou une diapo. Gratuit, sans lien avec Pornhub.',
   makeOne: 'Créer le mien',
 
   // Links in the footer

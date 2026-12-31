@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** 日本語 */
 const ja: Messages = {
-  homeTitle: 'Logoly：シンプルなロゴメーカー',
+  homeTitle: 'Logoly ロゴジェネレーター：PornHub風など多数',
   homeDescription:
-    '名前を入力するだけで、完成したロゴがすぐに見られます。フォント、配色、アイコン、レイアウトを変えて、SVG、PDF、PNG、またはファイル一式をダウンロードできます。無料のオープンソースです。',
+    '名前を入力するだけで、PornHub風からシンプルな文字ロゴまで、完成したロゴが見られます。フォント、配色、レイアウトを変えて、SVG、PDF、PNGでダウンロードできます。無料のオープンソースです。',
 
   home: 'ホーム',
   favorites: '保存済み',
@@ -191,6 +191,8 @@ const ja: Messages = {
   makeTitle: '{style}のロゴメーカー',
   makeDescription:
     '名前を入力するだけで、「{style}」のロゴがすぐに見られます。フォント、配色、レイアウトを変えて、SVG、PDF、PNGでダウンロードできます。無料で、商用利用もできます。',
+  pornhubDescription:
+    '好きな言葉でPornHub風のロゴを作れます。横並びにも縦並びにもできます。色とフォントを変えて、PNG、SVG、PDFでダウンロードし、ネタ画像や配信画面、スライドに使えます。無料で、Pornhubとは関係ありません。',
   makeOne: '作ってみる',
 
   pages: {

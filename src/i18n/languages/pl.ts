@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Polski */
 const pl: Messages = {
-  homeTitle: 'Logoly, minimalistyczny kreator logo',
+  homeTitle: 'Logoly, generator logo: styl PornHub i inne',
   homeDescription:
-    'Wpisz nazwę i od razu zobacz gotowe logo. Zmień font, kolory, ikonę i układ, a potem pobierz SVG, PDF, PNG albo cały komplet. Bezpłatnie i z otwartym kodem.',
+    'Wpisz nazwę i zobacz gotowe logo, od stylu PornHub po minimalistyczny napis. Zmień font, kolory i układ, a potem pobierz SVG, PDF lub PNG. Bezpłatnie i z otwartym kodem.',
 
   home: 'Strona główna',
   favorites: 'Zapisane',
@@ -206,6 +206,8 @@ const pl: Messages = {
   makeTitle: 'Kreator logo: {style}',
   makeDescription:
     'Wpisz nazwę i od razu zobacz ją w wersji „{style}”. Zmień font, kolory i układ, a potem pobierz SVG, PDF lub PNG. Bezpłatnie, także do użytku komercyjnego.',
+  pornhubDescription:
+    'Umieść własne słowa w logo w stylu PornHub, obok siebie lub jedno pod drugim. Zmień kolory i font, a potem pobierz PNG, SVG lub PDF do mema, transmisji albo slajdu. Bezpłatnie i bez związku z Pornhubem.',
   makeOne: 'Stwórz logo',
 
   // Links in the footer

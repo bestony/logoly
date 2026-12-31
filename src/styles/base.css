@@ -256,7 +256,7 @@ input[type="range"] {
 .notice-slot {
   order: 1;
   position: sticky;
-  bottom: 0;
+  bottom: var(--ad-bottom, 0);
   z-index: 5;
 }
 
@@ -403,7 +403,7 @@ body:has(.notice) .toasts {
 .toasts {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + var(--ad-bottom, 0px));
   transform: translateX(-50%);
   z-index: 30;
   max-width: calc(100vw - 32px);

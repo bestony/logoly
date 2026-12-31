@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Nederlands */
 const nl: Messages = {
-  homeTitle: 'Logoly, minimalistische logo’s maken',
+  homeTitle: 'Logoly logogenerator: PornHub-stijl en meer',
   homeDescription:
-    'Typ een naam en zie meteen kant-en-klare logo’s. Pas lettertype, kleuren, icoon en indeling aan en download SVG, PDF, PNG of de hele set. Gratis en open source.',
+    'Typ een naam en zie kant-en-klare logo’s, van de PornHub-stijl tot minimalistische tekst. Pas lettertype, kleuren en indeling aan en download SVG, PDF of PNG. Gratis en open source.',
 
   home: 'Home',
   favorites: 'Bewaard',
@@ -198,6 +198,8 @@ const nl: Messages = {
   makeTitle: 'Logo maken: {style}',
   makeDescription:
     'Typ een naam en zie die meteen in de stijl “{style}”. Pas lettertype, kleuren en indeling aan en download SVG, PDF of PNG. Gratis, ook voor commercieel gebruik.',
+  pornhubDescription:
+    'Zet je eigen woorden in een logo in PornHub-stijl, naast of onder elkaar. Pas kleuren en lettertype aan en download PNG, SVG of PDF voor een meme, stream of dia. Gratis, en niet verbonden aan Pornhub.',
   makeOne: 'Logo maken',
 
   // Links onderaan de pagina

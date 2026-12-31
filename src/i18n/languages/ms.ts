@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Bahasa Melayu */
 const ms: Messages = {
-  homeTitle: 'Logoly, pembuat logo minimalis',
+  homeTitle: 'Logoly, penjana logo: gaya PornHub dan lain-lain',
   homeDescription:
-    'Taip nama dan terus lihat logo yang sudah siap. Ubah fon, warna, ikon dan susun atur, kemudian muat turun SVG, PDF, PNG atau set penuh. Percuma dan bersumber terbuka.',
+    'Taip nama dan lihat logo yang sudah siap, daripada gaya PornHub hingga tulisan minimalis. Ubah fon, warna dan susun atur, kemudian muat turun SVG, PDF atau PNG. Percuma dan bersumber terbuka.',
 
   home: 'Laman utama',
   favorites: 'Disimpan',
@@ -195,6 +195,8 @@ const ms: Messages = {
   makeTitle: 'Pembuat logo: {style}',
   makeDescription:
     'Taip nama dan terus lihat hasilnya dalam gaya “{style}”. Ubah fon, warna dan susun atur, kemudian muat turun SVG, PDF atau PNG. Percuma, termasuk untuk kegunaan komersial.',
+  pornhubDescription:
+    'Letakkan perkataan anda sendiri dalam logo gaya PornHub, sebelah-menyebelah atau bertindan. Ubah warna dan fon, kemudian muat turun PNG, SVG atau PDF untuk meme, siaran langsung atau slaid. Percuma dan tiada kaitan dengan Pornhub.',
   makeOne: 'Buat logo',
 
   // Pautan di bahagian bawah halaman

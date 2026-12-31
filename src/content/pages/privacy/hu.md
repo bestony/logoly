@@ -25,6 +25,14 @@ A Microsoft Clarity segítségével látjuk, hogyan használják az emberek a we
 
 Az oldalon látható neveket, szlogeneket és logókat a rendszer kitakarja, mielőtt bármit elküldene, ezért a felvételen üres hely látszik helyettük. A Microsoft az [adatvédelmi nyilatkozatában](https://privacy.microsoft.com/privacystatement) ismerteti, hogyan használja fel az adatokat.
 
+## Hirdetések
+
+A Logoly a Google AdSense hirdetéseit jeleníti meg, hogy fedezze a webhely költségeit. Az Európai Gazdasági Térségben, az Egyesült Királyságban és Svájcban, valamint ha az ország ismeretlen, nem töltődnek be hirdetések.
+
+Külső szolgáltatók, köztük a Google, cookie-kat használnak, hogy az ezen vagy más webhelyeken tett korábbi látogatásaid alapján jelenítsenek meg hirdetéseket. A Google hirdetési cookie-jai lehetővé teszik, hogy a Google és partnerei e látogatások alapján mutassanak neked hirdetéseket. Megkapják az IP-címedet, a böngésződ adatait és azt, hogy melyik oldalon jársz. Azt, amit beírsz, és az elkészített logóidat nem adjuk át nekik.
+
+A személyre szabott hirdetéseket a Google [hirdetésbeállításaiban](https://adssettings.google.com) kapcsolhatod ki. Ha bármelyik oldal alján a „Cookie-beállítások” gombnál elutasítod, hirdetések sem töltődnek be. A Google leírja, [hogyan használja az ilyen webhelyekről származó adatokat](https://policies.google.com/technologies/partner-sites).
+
 ## A statisztikával kapcsolatos döntésed
 
 Az Európai Gazdasági Térségben, az Egyesült Királyságban és Svájcban először a hozzájárulásodat kérjük. Amíg nem fogadod el, a Google Analytics és a Microsoft Clarity nem töltődik be, így nem helyeznek el cookie-kat, és semmit sem kapnak meg. Hogy tudjuk, kell-e kérdeznünk, azt az országot használjuk, amelyet a Vercel az IP-címedből állapít meg, és nem tároljuk. Ha az ország ismeretlen, akkor is megkérdezünk. Máshol mindkettő elindul, amikor megnyitod a webhelyet.

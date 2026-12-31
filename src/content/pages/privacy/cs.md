@@ -25,6 +25,14 @@ Pomocí Microsoft Clarity zjišťujeme, jak lidé web používají a co jim pře
 
 Názvy, slogany a loga na stránce se zakryjí dřív, než se cokoli odešle, takže na záznamu je místo nich prázdné místo. Jak Microsoft údaje používá, vysvětluje ve svém [prohlášení o zásadách ochrany osobních údajů](https://privacy.microsoft.com/privacystatement).
 
+## Reklamy
+
+Logoly zobrazuje reklamy Google AdSense, aby pokrylo náklady na web. V Evropském hospodářském prostoru, Spojeném království a Švýcarsku a také tehdy, když země není známá, se reklamy nenačítají.
+
+Dodavatelé třetích stran, včetně Googlu, používají soubory cookie k zobrazování reklam podle vašich dřívějších návštěv tohoto nebo jiných webů. Reklamní soubory cookie Googlu umožňují Googlu a jeho partnerům zobrazovat vám reklamy podle těchto návštěv. Dostávají vaši IP adresu, prohlížeč a stránku, na které jste. To, co píšete, ani vaše loga jim nepředáváme.
+
+Personalizovanou reklamu můžete vypnout v [nastavení reklam](https://adssettings.google.com) Googlu. Když odmítnete přes „Volba cookies“ dole na kterékoli stránce, nenačtou se ani reklamy. Google vysvětluje, [jak používá údaje z webů, jako je tento](https://policies.google.com/technologies/partner-sites).
+
 ## Vaše volba ohledně statistiky
 
 V Evropském hospodářském prostoru, Spojeném království a Švýcarsku vás nejdříve žádáme o souhlas. Dokud nesouhlasíte, Google Analytics ani Microsoft Clarity se nenačtou, takže neukládají soubory cookie a nic nedostávají. Abychom věděli, zda se máme ptát, používáme zemi, kterou Vercel zjistí z vaší IP adresy, a neukládáme ji. Když země není známá, ptáme se také. Jinde se obě služby spustí po otevření webu.

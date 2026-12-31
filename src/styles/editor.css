@@ -1,6 +1,7 @@
 .editor {
   position: fixed;
-  inset: 0;
+  /* 给锚定广告让出的高度，见 lib/ads.ts */
+  inset: var(--ad-top, 0) 0 var(--ad-bottom, 0);
   z-index: 10;
   outline: 0;
   background: var(--bg);

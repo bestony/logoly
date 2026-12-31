@@ -6,9 +6,10 @@ export const GA_ID = 'G-YX7X8HWGB1';
 export const CLARITY_ID = 'u8y08eermc';
 
 const { hostname } = new URL(SITE_URL);
-const OFFICIAL_HOSTS = [hostname, `www.${hostname}`];
+const ROOT_DOMAIN = hostname.replace(/^www\./, '');
+const OFFICIAL_HOSTS = [ROOT_DOMAIN, `www.${ROOT_DOMAIN}`];
 
-/** 只在正式网址上统计，本地和预览网址都不加载 */
+/** 只在正式网址上统计和放广告，本地和预览网址都不加载 */
 export const isOfficialHost = (host: string) => OFFICIAL_HOSTS.includes(host);
 
 const CLARITY_GRANTED = { ad_Storage: 'denied', analytics_Storage: 'granted' };
@@ -54,7 +55,7 @@ export function clearCookies() {
     const name = cookie.split('=')[0].trim();
     if (!COOKIES.test(name)) continue;
     // 删除时域名要和设置时一样，两个统计都设在主域名上
-    for (const domain of ['', `; domain=${hostname}`]) {
+    for (const domain of ['', `; domain=${ROOT_DOMAIN}`]) {
       // biome-ignore lint/suspicious/noDocumentCookie: Cookie Store API 还不是每个浏览器都有
       document.cookie = `${name}=; path=/; max-age=0${domain}`;
     }

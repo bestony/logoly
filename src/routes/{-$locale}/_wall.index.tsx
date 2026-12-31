@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { isStyle } from '~/lib/content';
-import { pageHead } from '~/lib/seo';
+import { pageHead, siteData } from '~/lib/seo';
 
 export interface HomeSearch {
   /** fav 是只看收藏。以前也用来筛选风格，现在会转到那种风格自己的网址 */
@@ -13,7 +13,9 @@ export const Route = createFileRoute('/{-$locale}/_wall/')({
     view === 'fav' || isStyle(view) ? { view } : {},
   head: ({ match }) => {
     const { locale, t } = match.context;
-    return pageHead({ locale, path: '/', title: t.homeTitle, description: t.homeDescription });
+    const description = t.homeDescription;
+    const head = pageHead({ locale, path: '/', title: t.homeTitle, description });
+    return { ...head, meta: [...head.meta, siteData(locale, description)] };
   },
   component: OldAddress,
 });

@@ -1,11 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES, languageOf } from '~/i18n/locales';
 import * as exporter from '~/lib/export';
 import { parseMarkdown } from '~/lib/markdown';
 import { pageHead } from '~/lib/seo';
-import { PAGES } from '~/lib/site';
+import { PAGES, SITE_URL } from '~/lib/site';
 import { getRouter } from '~/router';
 import { resetGenerator, setBrief } from '~/stores/generator';
 
@@ -29,7 +30,7 @@ describe('介绍和条款页', () => {
     await open(`/${page}`);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBeTruthy();
     expect(meta('description')?.length).toBeGreaterThan(40);
-    expect(canonical()).toBe(`https://logoly.pro/${page}`);
+    expect(canonical()).toBe(`https://www.logoly.pro/${page}`);
     expect(document.body.textContent).not.toMatch(/\{\w+\}/);
     const footer = within(screen.getByRole('contentinfo'));
     const links = footer.getAllByRole('link').map((link) => link.getAttribute('href'));
@@ -58,16 +59,16 @@ describe('风格说明页', () => {
     await waitFor(() => expect(document.querySelectorAll('.samples .art img')).toHaveLength(6));
     fireEvent.click(screen.getByRole('link', { name: '做一个' }));
     await waitFor(() => expect(router.state.location.href).toBe('/zh/overlap/make'));
-    expect(canonical()).toBe('https://logoly.pro/zh/overlap/make');
+    expect(canonical()).toBe('https://www.logoly.pro/zh/overlap/make');
   });
 
   it('写了文字的语言才收录，互相连起来', () => {
     const page = { path: '/overlap', title: 't', locales: ['zh', 'ja'] as const };
     const head = pageHead({ ...page, locales: [...page.locales], locale: 'zh' });
     expect(head.links?.map(({ href }) => href)).toEqual([
-      'https://logoly.pro/zh/overlap',
-      'https://logoly.pro/zh/overlap',
-      'https://logoly.pro/ja/overlap',
+      'https://www.logoly.pro/zh/overlap',
+      'https://www.logoly.pro/zh/overlap',
+      'https://www.logoly.pro/ja/overlap',
     ]);
     const other = pageHead({ ...page, locales: [...page.locales], locale: 'en' });
     expect(other.meta).toContainEqual({ name: 'robots', content: 'noindex' });
@@ -177,5 +178,48 @@ it('Markdown 里的标题、列表、加粗和链接', () => {
       { type: 'ul', items: [['一'], [{ bold: '二' }]] },
       { type: 'ol', items: [[{ text: '甲', href: '/a' }]] },
     ],
+  });
+});
+
+describe('给搜索引擎的信息', () => {
+  const data = () =>
+    JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}')[
+      '@graph'
+    ];
+
+  it.each(LOCALES)('%s 的首页和 PornHub 风格页各有自己的标题和简介', async (locale) => {
+    const prefix = locale === 'en' ? '' : `/${locale}`;
+    await open(prefix || '/');
+    const home = [document.title, meta('description')];
+    expect(home[0]).toMatch(/PornHub/);
+    expect(home[1]).toMatch(/PornHub/);
+    expect(data().map((item: { '@type': string }) => item['@type'])).toEqual(
+      locale === 'en' ? ['WebSite', 'WebApplication'] : ['WebApplication'],
+    );
+    cleanup();
+    await open(`${prefix}/pornhub/make`);
+    expect(document.title).toMatch(/PornHub/);
+    expect(meta('description')).toMatch(/PNG/);
+    expect(home).not.toContain(document.title);
+    expect(home).not.toContain(meta('description'));
+  });
+
+  it('分享信息、图标和主题色都在', async () => {
+    await open('/zh');
+    const property = (name: string) =>
+      document.querySelector(`meta[property="${name}"]`)?.getAttribute('content');
+    expect(property('og:locale')).toBe('zh_CN');
+    expect(property('og:url')).toBe('https://www.logoly.pro/zh');
+    expect(meta('twitter:title')).toBe(document.title);
+    expect(meta('twitter:description')).toBe(meta('description'));
+    expect(meta('twitter:site')).toBe('@xiqingongzi');
+    expect(meta('google-adsense-account')).toBe('ca-pub-9877802927933140');
+    expect(document.querySelectorAll('meta[name="theme-color"]')).toHaveLength(2);
+    expect(document.querySelector('link[rel="apple-touch-icon"]')).toBeTruthy();
+    expect(document.body.classList.contains('google-anno-skip')).toBe(true);
+  });
+
+  it('robots.txt 指向的网站地图和规范网址是同一个域名', () => {
+    expect(readFileSync('public/robots.txt', 'utf8')).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 });

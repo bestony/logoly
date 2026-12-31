@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** 한국어 */
 const ko: Messages = {
-  homeTitle: 'Logoly, 미니멀 로고 메이커',
+  homeTitle: 'Logoly 로고 생성기: PornHub 스타일과 그 밖의 스타일',
   homeDescription:
-    '이름을 입력하면 완성된 로고를 바로 볼 수 있습니다. 글꼴, 색상, 아이콘, 레이아웃을 바꾸고 SVG, PDF, PNG 또는 전체 세트로 다운로드하세요. 무료 오픈소스입니다.',
+    '이름을 입력하면 PornHub 스타일부터 미니멀 워드마크까지 완성된 로고를 바로 볼 수 있습니다. 글꼴, 색상, 레이아웃을 바꾸고 SVG, PDF, PNG로 다운로드하세요. 무료 오픈소스입니다.',
 
   home: '홈',
   favorites: '저장한 로고',
@@ -191,6 +191,8 @@ const ko: Messages = {
   makeTitle: '{style} 로고 만들기',
   makeDescription:
     '이름을 입력하면 ‘{style}’ 로고를 바로 볼 수 있습니다. 글꼴, 색상, 레이아웃을 바꾸고 SVG, PDF, PNG로 다운로드하세요. 무료이며 상업적으로도 사용할 수 있습니다.',
+  pornhubDescription:
+    '원하는 문구로 PornHub 스타일 로고를 만드세요. 가로로도, 위아래로도 배치할 수 있습니다. 색상과 글꼴을 바꾸고 PNG, SVG, PDF로 다운로드해 밈, 방송 화면, 슬라이드에 사용하세요. 무료이며 Pornhub와는 관련이 없습니다.',
   makeOne: '만들어 보기',
 
   pages: {

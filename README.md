@@ -64,11 +64,19 @@ The fonts in `public/fonts` cover every style on the wall. The rest of the Googl
 
 To make Chinese the default language, change `DEFAULT_LOCALE` in `src/i18n/locales.ts`.
 
+### Search engines
+
+`src/lib/seo.ts` writes the title, description, share information and language versions of every page. The addresses use `SITE_URL` in `src/lib/site.ts`, which is the www address, because `logoly.pro` redirects there. If that changes, change `SITE_URL` and `public/robots.txt` together.
+
 ### Analytics
 
 Google Analytics and Microsoft Clarity start only on `logoly.pro` and `www.logoly.pro`, see `src/lib/analytics.ts`. Clarity records the page, so everything that shows a name carries `data-clarity-mask="true"`, and logos are drawn as images, because Clarity can't mask the paths of an SVG in the page. `tests/pages.test.tsx` checks this.
 
 In the European Economic Area, the United Kingdom and Switzerland, neither script is loaded until the visitor agrees, see `src/stores/consent.ts`. The pages are static, so the country comes from Vercel: the `/region` rules in `vercel.json` answer with one of two files in `public/geo`. When the country is unknown the site asks too. On other hosts nothing is asked or loaded, but “Cookie choices” in the footer still shows the notice.
+
+### Ads
+
+Google AdSense Auto ads load only on `logoly.pro` and `www.logoly.pro`, and only when `/region` says the visitor is outside those places, see `src/lib/ads.ts`. Showing ads there needs a consent tool certified by Google, and the notice on this site only asks about statistics. AdSense decides where the ads go; the editor makes room for an ad fixed to the edge of the screen, so it can’t cover the download buttons.
 
 ## Contributing
 

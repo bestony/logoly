@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Svenska */
 const sv: Messages = {
-  homeTitle: 'Logoly, en enkel logotypgenerator',
+  homeTitle: 'Logoly logotypgenerator: PornHub-stil och mer',
   homeDescription:
-    'Skriv ett namn och se färdiga logotyper direkt. Ändra typsnitt, färger, ikon och layout och ladda sedan ner SVG, PDF, PNG eller hela paketet. Gratis och öppen källkod.',
+    'Skriv ett namn och få färdiga logotyper, från PornHub-stil till enkel text. Ändra typsnitt, färger och layout och ladda sedan ner SVG, PDF eller PNG. Gratis och öppen källkod.',
 
   home: 'Startsida',
   favorites: 'Sparade',
@@ -198,6 +198,8 @@ const sv: Messages = {
   makeTitle: 'Logotypgenerator: {style}',
   makeDescription:
     'Skriv ett namn och se det direkt i stilen ”{style}”. Ändra typsnitt, färger och layout och ladda sedan ner SVG, PDF eller PNG. Gratis, även för kommersiell användning.',
+  pornhubDescription:
+    'Sätt dina egna ord i en logotyp i PornHub-stil, sida vid sida eller staplat. Ändra färger och typsnitt och ladda ner PNG, SVG eller PDF till ett meme, en stream eller en bild i en presentation. Gratis och utan koppling till Pornhub.',
   makeOne: 'Skapa en logotyp',
 
   // Länkar i sidfoten

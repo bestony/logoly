@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Slovenščina */
 const sl: Messages = {
-  homeTitle: 'Logoly, minimalističen generator logotipov',
+  homeTitle: 'Logoly, generator logotipov: slog PornHub in drugi',
   homeDescription:
-    'Vnesite ime in takoj boste videli končane logotipe. Spremenite pisavo, barve, ikono in postavitev, nato pa prenesite SVG, PDF, PNG ali cel komplet. Brezplačno in z odprto kodo.',
+    'Vnesite ime in videli boste končane logotipe, od sloga PornHub do minimalističnega napisa. Spremenite pisavo, barve in postavitev, nato pa prenesite SVG, PDF ali PNG. Brezplačno in z odprto kodo.',
 
   home: 'Domov',
   favorites: 'Shranjeno',
@@ -203,6 +203,8 @@ const sl: Messages = {
   makeTitle: 'Izdelava logotipa: {style}',
   makeDescription:
     'Vnesite ime in takoj ga boste videli v izvedbi »{style}«. Spremenite pisavo, barve in postavitev, nato pa prenesite SVG, PDF ali PNG. Brezplačno, tudi za komercialno uporabo.',
+  pornhubDescription:
+    'Postavite svoje besede v logotip v slogu PornHub, eno ob drugi ali eno pod drugo. Spremenite barve in pisavo ter prenesite PNG, SVG ali PDF za mem, prenos v živo ali predstavitev. Brezplačno in brez povezave s Pornhubom.',
   makeOne: 'Ustvari logotip',
 
   pages: {

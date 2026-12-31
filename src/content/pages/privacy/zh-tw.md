@@ -25,6 +25,14 @@ Logoly 是由 {operator} 經營的 Logo 產生器。這裡沒有帳號，你輸�
 
 頁面上的名稱、標語和 Logo 在傳送之前就會先遮蔽，所以在紀錄裡，這些位置只會是空白。Microsoft 在其[隱私權聲明](https://privacy.microsoft.com/privacystatement)中說明如何使用這些資料。
 
+## 廣告
+
+Logoly 會顯示 Google AdSense 的廣告，用來支付網站的開銷。在歐洲經濟區、英國和瑞士，以及無法判斷國家或地區時，不會載入廣告。
+
+包括 Google 在內的第三方供應商會使用 Cookie，根據你先前造訪本站或其他網站的情況放送廣告。Google 的廣告 Cookie 讓 Google 和合作夥伴能根據這些造訪向你顯示廣告。它們會收到你的 IP 位址、瀏覽器資訊和你所在的頁面。我們不會把你輸入的內容和你做的 Logo 交給它們。
+
+你可以在 Google 的[廣告設定](https://adssettings.google.com)關閉個人化廣告。如果你在任一頁底部的「Cookie 選擇」選擇拒絕，廣告也不會載入。Google 如何使用來自這類網站的資料，請參閱[它的說明](https://policies.google.com/technologies/partner-sites)。
+
 ## 你對統計的選擇
 
 在歐洲經濟區、英國和瑞士，我們會先徵求你的同意。在你同意之前，Google Analytics 和 Microsoft Clarity 都不會載入，因此不會設定 Cookie，也收不到任何資料。為了判斷是否需要詢問，我們會使用 Vercel 根據 IP 位址推算的國家或地區，但不會儲存。無法判斷國家或地區時，也會先詢問。在其他地方，開啟網站時兩項統計就會啟動。

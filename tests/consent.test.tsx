@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES } from '~/i18n/locales';
 import { loadMessages } from '~/i18n/messages';
+import { ADSENSE_ID } from '~/lib/ads';
 import { GA_ID } from '~/lib/analytics';
 import { loadPage } from '~/lib/content';
 import { getRouter } from '~/router';
@@ -16,6 +17,7 @@ const scripts = () => [
     'script[src*="googletagmanager"], script[src*="clarity.ms"]',
   ),
 ];
+const ads = () => document.querySelectorAll('script[src*="googlesyndication"]');
 const google = () => (window.dataLayer ?? []).map((entry) => [...(entry as IArguments)]);
 const clarity = () => (window.clarity?.q ?? []).map((entry) => [...(entry as IArguments)]);
 const asking = () => consentStore.state.asking;
@@ -43,7 +45,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.stubGlobal('fetch', realFetch);
-  for (const script of scripts()) script.remove();
+  for (const script of [...scripts(), ...ads()]) script.remove();
   for (const key of ['gtag', 'dataLayer', 'clarity', `ga-disable-${GA_ID}`] as const) {
     delete window[key];
   }
@@ -51,6 +53,7 @@ afterEach(() => {
 
 const nothingLoaded = () => {
   expect(scripts()).toHaveLength(0);
+  expect(ads()).toHaveLength(0);
   expect(window.gtag).toBeUndefined();
   expect(window.clarity).toBeUndefined();
 };
@@ -76,12 +79,12 @@ describe('统计要不要先问', () => {
     expect(saved().answer).toBe('agreed');
   });
 
-  it('同意过的访客再来：直接启动，不问，也不查地区', async () => {
+  it('同意过的欧洲访客再来：统计直接启动，不问，也没有广告', async () => {
     remember('agreed', 5 * MONTH);
     await initConsent(HOST);
-    expect(asked).not.toHaveBeenCalled();
     expect(asking()).toBe(false);
     expect(scripts()).toHaveLength(2);
+    expect(ads()).toHaveLength(0);
     expect(google()[0][0]).toBe('consent');
   });
 
@@ -135,6 +138,29 @@ describe('统计要不要先问', () => {
     expect(scripts()).toHaveLength(2);
     expect(google().map(([command]) => command)).toEqual(['js', 'config']);
     expect(clarity()).toEqual([]);
+  });
+
+  it.each(['logoly.pro', 'www.logoly.pro'])('欧洲以外的 %s 上有广告，只加载一次', async (host) => {
+    from('other\n');
+    await initConsent(host);
+    await initConsent(host);
+    expect([...ads()].map((script) => script.getAttribute('src'))).toEqual([
+      `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ID}`,
+    ]);
+  });
+
+  it('欧洲以外同意过统计的访客也有广告', async () => {
+    from('other');
+    remember('agreed');
+    await initConsent(HOST);
+    expect(ads()).toHaveLength(1);
+  });
+
+  it('同意统计不等于同意广告：欧洲访客点了同意也没有广告', async () => {
+    await initConsent(HOST);
+    answerConsent('agreed', HOST);
+    await initConsent(HOST);
+    expect(ads()).toHaveLength(0);
   });
 
   it('六个月后：欧洲再问一次；欧洲以外拒绝过的一直算数', async () => {

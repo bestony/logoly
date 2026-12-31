@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** 简体中文。风格、选项、行业和原因的名字直接用引擎里的，不用在这里再写一遍 */
 const zh: Messages = {
-  homeTitle: 'Logoly 极简 Logo 生成器',
+  homeTitle: 'Logoly Logo 生成器：PornHub 风格和更多',
   homeDescription:
-    '输入名字，直接看到成品 Logo。换字体、配色、图标和排列，再下载 SVG、PDF、PNG 或整套文件。中文和英文名字都支持，免费开源。',
+    '输入名字，直接看到成品 Logo，从 PornHub 风格到极简文字都有。换字体、配色和排列，再下载 SVG、PDF 或 PNG。中文和英文名字都支持，免费开源。',
 
   home: '首页',
   favorites: '收藏',
@@ -190,6 +190,8 @@ const zh: Messages = {
   makeTitle: '{style} Logo 生成器',
   makeDescription:
     '输入名字，直接看到“{style}”风格的 Logo。换字体、配色和排列，再下载 SVG、PDF 或 PNG。免费，可商用。',
+  pornhubDescription:
+    '用你自己的文字做一个 PornHub 风格的 Logo，左右排或上下排都行。换颜色和字体，再下载 PNG、SVG 或 PDF，放进表情包、直播画面或幻灯片。免费，和 Pornhub 没有任何关系。',
   makeOne: '做一个',
 
   // 页脚的链接

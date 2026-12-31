@@ -1,4 +1,5 @@
 import { createStore } from '@tanstack/react-store';
+import { startAds } from '~/lib/ads';
 import { clearCookies, isOfficialHost, startAnalytics, stopAnalytics } from '~/lib/analytics';
 import { mustAskConsent } from '~/lib/region';
 
@@ -53,7 +54,12 @@ const apply = ({ answer }: Saved, host: string) => {
   else clearCookies();
 };
 
-/** 打开网站时调用。没有同意之前，需要询问的地方一个统计脚本也不加载 */
+/**
+ * 打开网站时调用。没有同意之前，需要询问的地方一个统计脚本也不加载。
+ *
+ * 广告只在明确知道访客不在这些地方时加载：在欧洲放广告要用 Google 认证的同意工具，这里的询问条
+ * 只问统计，不能代替它。在别处拒绝过的访客也不放。
+ */
 export async function initConsent(host = window.location.hostname) {
   if (!isOfficialHost(host)) return;
   // 在另一个标签页拒绝时，这一页也停下
@@ -61,11 +67,14 @@ export async function initConsent(host = window.location.hostname) {
     if (key === STORAGE_KEY && read()?.answer === 'declined') stopAnalytics();
   });
   const saved = read();
-  if (saved && Date.now() - saved.at < VALID_FOR) return apply(saved, host);
+  const valid = saved && Date.now() - saved.at < VALID_FOR;
+  if (valid) apply(saved, host);
+  if (valid && saved.answer === 'declined') return;
 
   const mustAsk = await mustAskConsent();
+  if (!mustAsk && read()?.answer !== 'declined') startAds(host);
   // 等结果时可能已经从页脚回答过了
-  if (read()?.at !== saved?.at) return;
+  if (valid || read()?.at !== saved?.at) return;
   if (mustAsk) consentStore.setState(() => ({ asking: true, opened: false }));
   else if (saved?.answer === 'declined') apply(saved, host);
   else startAnalytics(host);

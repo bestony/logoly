@@ -25,6 +25,14 @@ Kami menggunakan Microsoft Clarity untuk melihat cara orang menggunakan laman in
 
 Nama, slogan dan logo pada halaman disembunyikan sebelum apa-apa dihantar, jadi rakaman hanya menunjukkan ruang kosong di tempatnya. Microsoft menerangkan cara data ini digunakan dalam [pernyataan privasinya](https://privacy.microsoft.com/privacystatement).
 
+## Iklan
+
+Logoly memaparkan iklan daripada Google AdSense untuk membantu menampung kos laman. Di Kawasan Ekonomi Eropah, United Kingdom dan Switzerland, serta apabila negara tidak diketahui, iklan tidak dimuatkan.
+
+Vendor pihak ketiga, termasuk Google, menggunakan kuki untuk menyiarkan iklan berdasarkan lawatan anda sebelum ini ke laman ini atau laman lain. Kuki pengiklanan Google membolehkan Google dan rakan kongsinya memaparkan iklan berdasarkan lawatan tersebut. Mereka menerima alamat IP, pelayar dan halaman yang sedang anda buka. Kami tidak menyerahkan apa yang anda taip atau logo yang anda buat.
+
+Anda boleh mematikan iklan diperibadikan dalam [Tetapan Iklan](https://adssettings.google.com) Google. Jika anda menolak melalui “Pilihan kuki” di bahagian bawah mana-mana halaman, iklan juga tidak dimuatkan. Google menerangkan [cara mereka menggunakan data daripada laman seperti ini](https://policies.google.com/technologies/partner-sites).
+
 ## Pilihan anda tentang statistik
 
 Di Kawasan Ekonomi Eropah, United Kingdom dan Switzerland, kami meminta persetujuan anda dahulu. Sebelum anda bersetuju, Google Analytics dan Microsoft Clarity tidak dimuatkan, jadi kedua-duanya tidak menetapkan kuki dan tidak menerima apa-apa. Untuk mengetahui sama ada kami perlu bertanya, kami menggunakan negara yang dianggarkan oleh Vercel daripada alamat IP anda, dan kami tidak menyimpannya. Jika negara tidak diketahui, kami juga bertanya. Di tempat lain, kedua-duanya bermula apabila anda membuka laman.

@@ -3,9 +3,9 @@
  * Texts that depend on a number list the plural forms of the language (one, few, many, other).
  */
 const en = {
-  homeTitle: 'Logoly, a minimal logo maker',
+  homeTitle: 'Logoly logo generator: PornHub style and more',
   homeDescription:
-    'Type a name and see finished logos right away. Change the font, colors, icon and layout, then download SVG, PDF, PNG or the full set. Free and open source.',
+    'Type a name and get finished logos, from the PornHub style to minimal wordmarks. Change the font, colors and layout, then download SVG, PDF or PNG. Free and open source.',
 
   home: 'Home',
   favorites: 'Saved',
@@ -192,6 +192,9 @@ const en = {
   makeTitle: '{style} logo maker',
   makeDescription:
     'Type a name and see your “{style}” logo right away. Change the font, colors and layout, then download SVG, PDF or PNG. Free, also for commercial use.',
+  // Description of the PornHub style page for search results
+  pornhubDescription:
+    'Put your own words in a PornHub style logo, side by side or stacked. Change the colors and font, then download PNG, SVG or PDF for a meme, a stream or a slide. Free, and not affiliated with Pornhub.',
   makeOne: 'Make one',
 
   // Links in the footer

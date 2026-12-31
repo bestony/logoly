@@ -25,6 +25,14 @@ Kami menggunakan Microsoft Clarity untuk melihat cara orang memakai situs ini da
 
 Nama, slogan, dan logo di halaman disamarkan sebelum apa pun dikirim, sehingga rekaman hanya menampilkan ruang kosong di tempatnya. Microsoft menjelaskan cara penggunaan data ini dalam [pernyataan privasinya](https://privacy.microsoft.com/privacystatement).
 
+## Iklan
+
+Logoly menampilkan iklan dari Google AdSense untuk membantu membiayai situs. Di Wilayah Ekonomi Eropa, Britania Raya, dan Swiss, serta saat negara tidak diketahui, iklan tidak dimuat.
+
+Vendor pihak ketiga, termasuk Google, menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan Anda sebelumnya ke situs ini atau situs lain. Cookie iklan Google memungkinkan Google dan mitranya menampilkan iklan berdasarkan kunjungan tersebut. Mereka menerima alamat IP, browser, dan halaman yang sedang Anda buka. Kami tidak meneruskan apa yang Anda ketik atau logo yang Anda buat.
+
+Anda dapat menonaktifkan iklan hasil personalisasi di [Setelan Iklan](https://adssettings.google.com) Google. Jika Anda menolak melalui “Pilihan cookie” di bagian bawah halaman mana pun, iklan juga tidak dimuat. Google menjelaskan [cara mereka menggunakan data dari situs seperti ini](https://policies.google.com/technologies/partner-sites).
+
 ## Pilihan Anda tentang statistik
 
 Di Wilayah Ekonomi Eropa, Britania Raya, dan Swiss, kami meminta persetujuan Anda terlebih dahulu. Sebelum Anda setuju, Google Analytics dan Microsoft Clarity tidak dimuat, sehingga keduanya tidak memasang cookie dan tidak menerima apa pun. Untuk mengetahui apakah kami perlu bertanya, kami menggunakan negara yang diperkirakan Vercel dari alamat IP Anda, dan kami tidak menyimpannya. Jika negara tidak diketahui, kami juga bertanya. Di tempat lain, keduanya mulai berjalan saat Anda membuka situs.

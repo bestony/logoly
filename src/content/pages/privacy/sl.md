@@ -25,6 +25,14 @@ Z Microsoft Clarity ugotavljamo, kako ljudje uporabljajo spletno mesto in kaj ji
 
 Imena, slogani in logotipi na strani se zakrijejo, preden se kar koli pošlje, zato je na posnetku na njihovem mestu prazen prostor. Microsoft v svoji [izjavi o zasebnosti](https://privacy.microsoft.com/privacystatement) pojasnjuje, kako podatke uporablja.
 
+## Oglasi
+
+Logoly prikazuje oglase Google AdSense, da pokrije stroške spletnega mesta. V Evropskem gospodarskem prostoru, Združenem kraljestvu in Švici ter kadar država ni znana, se oglasi ne naložijo.
+
+Zunanji ponudniki, vključno z Googlom, uporabljajo piškotke za prikazovanje oglasov glede na vaše prejšnje obiske tega ali drugih spletnih mest. Googlovi oglaševalski piškotki omogočajo Googlu in njegovim partnerjem, da vam prikazujejo oglase glede na te obiske. Prejmejo vaš naslov IP, brskalnik in stran, na kateri ste. Tega, kar vnesete, in logotipov, ki jih naredite, jim ne posredujemo.
+
+Prilagojeno oglaševanje lahko izklopite v Googlovih [nastavitvah oglasov](https://adssettings.google.com). Če zavrnete prek »Izbira piškotkov« na dnu katere koli strani, se tudi oglasi ne naložijo. Google pojasnjuje, [kako uporablja podatke s takih spletnih mest](https://policies.google.com/technologies/partner-sites).
+
 ## Vaša izbira glede statistike
 
 V Evropskem gospodarskem prostoru, Združenem kraljestvu in Švici vas najprej prosimo za soglasje. Dokler se ne strinjate, se Google Analytics in Microsoft Clarity ne naložita, zato ne nastavita piškotkov in ne prejmeta ničesar. Da vemo, ali moramo vprašati, uporabimo državo, ki jo Vercel ugotovi iz vašega naslova IP, in je ne shranimo. Če država ni znana, prav tako vprašamo. Drugje se obe orodji zaženeta, ko odprete spletno mesto.

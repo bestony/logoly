@@ -25,6 +25,14 @@ Logoly 是由 {operator} 运营的 Logo 生成器。它没有账号，你输入�
 
 页面上的名字、副标题和 Logo 在发送之前就会遮住，录像里那些地方是空的。Microsoft 怎样使用这些数据，见它的[隐私声明](https://privacy.microsoft.com/privacystatement)。
 
+## 广告
+
+Logoly 展示 Google AdSense 的广告，用来支付网站的开销。在欧洲经济区、英国和瑞士，以及认不出国家或地区的时候，不加载广告。
+
+包括 Google 在内的第三方供应商会使用 Cookie，根据你以前访问本站或其他网站的情况来投放广告。Google 的广告 Cookie 让 Google 和它的合作伙伴能根据这些访问向你展示广告。它们会收到你的 IP 地址、浏览器信息和你所在的页面。我们不会把你输入的内容和你做的 Logo 交给它们。
+
+你可以在 Google 的[广告设置](https://adssettings.google.com)里关闭个性化广告。如果你在任意一页底部的“Cookie 选择”里选择拒绝，广告也不会加载。Google 怎样使用来自这类网站的数据，见[它的说明](https://policies.google.com/technologies/partner-sites)。
+
 ## 你对统计的选择
 
 在欧洲经济区、英国和瑞士，我们会先征得你的同意。你同意之前，Google Analytics 和 Microsoft Clarity 都不会加载，所以不会设置 Cookie，也收不到任何数据。为了知道要不要询问，我们会用 Vercel 根据 IP 地址推算的国家或地区，这个结果我们不保存。认不出国家或地区时，也会先询问。在其他地方，打开网站时两个统计就会启动。

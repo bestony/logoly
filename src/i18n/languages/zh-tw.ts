@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** 繁體中文（台灣） */
 const zhTw: Messages = {
-  homeTitle: 'Logoly 極簡 Logo 產生器',
+  homeTitle: 'Logoly Logo 產生器：PornHub 風格與更多',
   homeDescription:
-    '輸入名稱，馬上看到完成的 Logo。更換字型、配色、圖示和排列方式，再下載 SVG、PDF、PNG 或整套檔案。免費且開放原始碼。',
+    '輸入名稱，馬上看到完成的 Logo，從 PornHub 風格到極簡文字都有。更換字型、配色和排列方式，再下載 SVG、PDF 或 PNG。免費且開放原始碼。',
 
   home: '首頁',
   favorites: '收藏',
@@ -180,6 +180,8 @@ const zhTw: Messages = {
   makeTitle: '{style} Logo 產生器',
   makeDescription:
     '輸入名稱，馬上看到「{style}」的 Logo。更換字型、配色和排列方式，再下載 SVG、PDF 或 PNG。免費，也可以商用。',
+  pornhubDescription:
+    '用你自己的文字做一個 PornHub 風格的 Logo，左右或上下排列都可以。更換顏色和字型，再下載 PNG、SVG 或 PDF，用在迷因圖、直播畫面或簡報。免費，與 Pornhub 沒有任何關係。',
   makeOne: '做一個',
 
   pages: {

@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Português (Portugal) */
 const ptPt: Messages = {
-  homeTitle: 'Logoly, criador de logótipos minimalistas',
+  homeTitle: 'Logoly, gerador de logótipos: estilo PornHub e mais',
   homeDescription:
-    'Escreva um nome e veja de imediato logótipos prontos a usar. Altere o tipo de letra, as cores, o ícone e a disposição e transfira em SVG, PDF, PNG ou o kit completo. Gratuito e de código aberto.',
+    'Escreva um nome e veja logótipos prontos, do estilo PornHub ao texto minimalista. Altere o tipo de letra, as cores e a disposição e transfira em SVG, PDF ou PNG. Gratuito e de código aberto.',
 
   home: 'Início',
   favorites: 'Guardados',
@@ -200,6 +200,8 @@ const ptPt: Messages = {
   makeTitle: 'Criador de logótipos: {style}',
   makeDescription:
     'Escreva um nome e veja de imediato como fica no estilo “{style}”. Altere o tipo de letra, as cores e a disposição e transfira em SVG, PDF ou PNG. Gratuito, também para utilização comercial.',
+  pornhubDescription:
+    'Coloque as suas próprias palavras num logótipo ao estilo PornHub, lado a lado ou empilhado. Altere as cores e o tipo de letra e transfira em PNG, SVG ou PDF para um meme, um direto ou um diapositivo. Gratuito e sem ligação ao Pornhub.',
   makeOne: 'Criar um',
 
   pages: {

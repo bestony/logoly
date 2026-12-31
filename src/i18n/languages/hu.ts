@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Magyar */
 const hu: Messages = {
-  homeTitle: 'Logoly, minimalista logókészítő',
+  homeTitle: 'Logoly logógenerátor: PornHub-stílus és mások',
   homeDescription:
-    'Írj be egy nevet, és máris kész logókat látsz. Módosítsd a betűtípust, a színeket, az ikont és az elrendezést, majd töltsd le SVG, PDF vagy PNG formátumban, vagy akár a teljes csomagot. Ingyenes és nyílt forráskódú.',
+    'Írj be egy nevet, és kész logókat látsz a PornHub-stílustól a minimalista feliratig. Módosítsd a betűtípust, a színeket és az elrendezést, majd töltsd le SVG, PDF vagy PNG formátumban. Ingyenes és nyílt forráskódú.',
 
   home: 'Főoldal',
   favorites: 'Mentettek',
@@ -191,6 +191,8 @@ const hu: Messages = {
   makeTitle: 'Logókészítő: {style}',
   makeDescription:
     'Írj be egy nevet, és máris látod „{style}” változatban. Módosítsd a betűtípust, a színeket és az elrendezést, majd töltsd le SVG, PDF vagy PNG formátumban. Ingyenes, kereskedelmi célra is.',
+  pornhubDescription:
+    'Tedd a saját szavaidat egy PornHub-stílusú logóba, egymás mellé vagy egymás alá. Módosítsd a színeket és a betűtípust, majd töltsd le PNG, SVG vagy PDF formátumban mémhez, streamhez vagy diához. Ingyenes, és nincs kapcsolatban a Pornhubbal.',
   makeOne: 'Logó készítése',
 
   // Links in the footer

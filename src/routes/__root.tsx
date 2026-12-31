@@ -5,6 +5,7 @@ import { SiteFrame } from '~/components/site-frame';
 import { languageOf, splitPath } from '~/i18n/locales';
 import { loadMessages } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
+import { ADSENSE_ID } from '~/lib/ads';
 import { initConsent } from '~/stores/consent';
 import { restore } from '~/stores/generator';
 import appCss from '~/styles/app.css?url';
@@ -19,10 +20,13 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'color-scheme', content: 'light dark' },
+      // AdSense 靠它确认网站是谁的，放在哪个网址上都不会加载广告
+      { name: 'google-adsense-account', content: ADSENSE_ID },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'manifest', href: '/site.webmanifest' },
     ],
   }),
@@ -40,9 +44,12 @@ function Root() {
   return (
     <html lang={lang} dir={direction}>
       <head>
+        {/* 同名的 meta 在 head() 里只留得下一个，所以写在这里 */}
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113" />
         <HeadContent />
       </head>
-      <body>
+      <body className="google-anno-skip">
         <DirectionProvider direction={direction}>
           <SiteFrame>
             <Outlet />

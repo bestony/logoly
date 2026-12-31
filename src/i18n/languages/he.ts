@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** עברית */
 const he: Messages = {
-  homeTitle: 'Logoly, מחולל לוגו מינימליסטי',
+  homeTitle: 'Logoly, מחולל לוגו: סגנון PornHub ועוד',
   homeDescription:
-    'מקלידים שם ורואים מיד לוגואים מוכנים. אפשר לשנות גופן, צבעים, אייקון ופריסה, ואז להוריד SVG, PDF, PNG או את הערכה המלאה. בחינם ובקוד פתוח.',
+    'מקלידים שם ומקבלים לוגואים מוכנים, מסגנון PornHub ועד טקסט מינימליסטי. אפשר לשנות גופן, צבעים ופריסה, ואז להוריד SVG, PDF או PNG. בחינם ובקוד פתוח.',
 
   home: 'דף הבית',
   favorites: 'שמורים',
@@ -196,6 +196,8 @@ const he: Messages = {
   makeTitle: 'מחולל לוגו: {style}',
   makeDescription:
     'מקלידים שם ורואים אותו מיד בסגנון ”{style}”. אפשר לשנות גופן, צבעים ופריסה, ואז להוריד SVG, PDF או PNG. בחינם, גם לשימוש מסחרי.',
+  pornhubDescription:
+    'שימו את המילים שלכם בלוגו בסגנון PornHub, זו לצד זו או זו מעל זו. אפשר לשנות צבעים וגופן ולהוריד PNG, SVG או PDF למם, לשידור או למצגת. בחינם וללא קשר ל-Pornhub.',
   makeOne: 'יצירת לוגו כזה',
 
   // Links in the footer

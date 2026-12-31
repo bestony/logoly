@@ -25,6 +25,14 @@ Wir nutzen Microsoft Clarity, um zu sehen, wie die Website genutzt wird und was 
 
 Die Namen, Slogans und Logos auf der Seite werden unkenntlich gemacht, bevor etwas gesendet wird. In einer Aufzeichnung ist an ihrer Stelle nur eine leere Fläche zu sehen. Wie Microsoft die Daten verwendet, steht in der [Datenschutzerklärung von Microsoft](https://privacy.microsoft.com/privacystatement).
 
+## Werbung
+
+Logoly zeigt Anzeigen von Google AdSense, um die Kosten der Website zu decken. Im Europäischen Wirtschaftsraum, im Vereinigten Königreich und in der Schweiz sowie bei unbekanntem Land wird keine Werbung geladen.
+
+Drittanbieter, einschließlich Google, verwenden Cookies, um Anzeigen auf Grundlage deiner früheren Besuche auf dieser oder anderen Websites auszuliefern. Mit den Werbe-Cookies von Google können Google und seine Partner dir Anzeigen auf Grundlage dieser Besuche zeigen. Sie erhalten deine IP-Adresse, deinen Browser und die Seite, auf der du bist. Deine Eingaben und deine Logos geben wir nicht weiter.
+
+Personalisierte Werbung kannst du in den [Einstellungen für Werbung](https://adssettings.google.com) von Google ausschalten. Wenn du über „Cookie-Auswahl“ am Ende einer Seite ablehnst, wird auch keine Werbung geladen. Google erklärt, [wie es Daten von solchen Websites verwendet](https://policies.google.com/technologies/partner-sites).
+
 ## Deine Wahl zur Statistik
 
 Im Europäischen Wirtschaftsraum, im Vereinigten Königreich und in der Schweiz fragen wir zuerst nach deiner Einwilligung. Bis du zustimmst, werden Google Analytics und Microsoft Clarity nicht geladen. Sie setzen also keine Cookies und erhalten nichts. Um zu wissen, ob wir fragen müssen, nutzen wir das Land, das Vercel aus deiner IP-Adresse ermittelt. Wir speichern es nicht. Ist das Land unbekannt, fragen wir ebenfalls. Anderswo starten beide, sobald du die Website öffnest.

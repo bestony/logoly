@@ -25,6 +25,14 @@ We use Microsoft Clarity to see how people use the site and what gets in their w
 
 The names, taglines and logos on the page are masked before anything is sent, so a recording shows an empty space in their place. Microsoft explains how it uses the data in its [privacy statement](https://privacy.microsoft.com/privacystatement).
 
+## Ads
+
+Logoly shows ads from Google AdSense to help pay for the site. In the European Economic Area, the United Kingdom and Switzerland, and wherever the country is unknown, no ads are loaded.
+
+Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this site or other sites. Google’s advertising cookies let Google and its partners show you ads based on those visits. They receive your IP address, your browser and the page you are on. We do not pass on what you type or the logos you make.
+
+You can turn off personalized advertising in Google’s [Ads Settings](https://adssettings.google.com). If you decline with “Cookie choices” at the bottom of any page, ads are not loaded either. Google explains [how it uses data from sites like this one](https://policies.google.com/technologies/partner-sites).
+
 ## Your choice about statistics
 
 In the European Economic Area, the United Kingdom and Switzerland, we ask for your consent first. Until you agree, Google Analytics and Microsoft Clarity are not loaded, so they set no cookies and receive nothing. To know whether to ask, we use the country that Vercel works out from your IP address, and we do not store it. If the country is unknown, we ask too. In other places, both start when you open the site.

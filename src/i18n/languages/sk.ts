@@ -2,9 +2,9 @@ import type { Messages } from '../messages';
 
 /** Slovenčina */
 const sk: Messages = {
-  homeTitle: 'Logoly, minimalistický generátor loga',
+  homeTitle: 'Logoly, generátor log: štýl PornHub a ďalšie',
   homeDescription:
-    'Zadajte názov a hneď uvidíte hotové logá. Zmeňte písmo, farby, ikonu aj rozloženie a stiahnite si SVG, PDF, PNG alebo celú sadu. Zadarmo a s otvoreným zdrojovým kódom.',
+    'Zadajte názov a uvidíte hotové logá, od štýlu PornHub po minimalistický nápis. Zmeňte písmo, farby a rozloženie a stiahnite si SVG, PDF alebo PNG. Zadarmo a s otvoreným zdrojovým kódom.',
 
   home: 'Domov',
   favorites: 'Uložené',
@@ -203,6 +203,8 @@ const sk: Messages = {
   makeTitle: 'Tvorba loga: {style}',
   makeDescription:
     'Zadajte názov a hneď ho uvidíte vo vyhotovení „{style}“. Zmeňte písmo, farby a rozloženie a stiahnite si SVG, PDF alebo PNG. Zadarmo, aj na komerčné použitie.',
+  pornhubDescription:
+    'Vložte vlastné slová do loga v štýle PornHub, vedľa seba alebo pod sebou. Zmeňte farby a písmo a stiahnite si PNG, SVG alebo PDF do mému, streamu či prezentácie. Zadarmo a bez spojenia s Pornhubom.',
   makeOne: 'Vytvoriť logo',
 
   pages: {
