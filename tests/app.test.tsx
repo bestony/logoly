@@ -1,5 +1,5 @@
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as exporter from '~/lib/export';
 import { getRouter } from '~/router';
@@ -31,7 +31,7 @@ const stored = () => JSON.parse(localStorage.getItem('logoly-v1') ?? '{}');
 const wallName = () => screen.getByLabelText('名字');
 
 async function openFirst(style: string) {
-  await open(`/zh/make?view=${style}`);
+  await open(`/zh?view=${style}`);
   await drawn();
   fireEvent.click(cards()[0].querySelector('.open') as HTMLElement);
   return screen.getByRole('dialog');
@@ -40,27 +40,30 @@ async function openFirst(style: string) {
 beforeEach(resetGenerator);
 
 describe('首页', () => {
-  it('根网址是英文，/zh 是中文', async () => {
+  it('打开就是 Logo 墙，根网址是英文，/zh 是中文', async () => {
     await open('/');
     expect(document.documentElement.lang).toBe('en');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Type a name, see your logo',
-    );
-  });
-
-  it('输入名字，点按钮，带着名字进挑选页', async () => {
-    const router = await open('/zh');
+    await drawn();
+    cleanup();
+    await open('/zh');
     expect(document.documentElement.lang).toBe('zh-CN');
-    type('名字', '山野');
-    fireEvent.click(screen.getByRole('button', { name: '去挑 Logo' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/zh/make'));
-    expect(await screen.findByDisplayValue('山野')).toBeTruthy();
+    await drawn();
   });
 
-  it('/en 转到根网址，不认识的语言显示找不到', async () => {
-    const router = await open('/en/make');
-    expect(router.state.location.pathname).toBe('/make');
-    resetGenerator();
+  it('/en 转到根网址，参数还在', async () => {
+    const router = await open('/en?view=pixel');
+    expect(router.state.location.href).toBe('/?view=pixel');
+  });
+
+  it('旧网址都跳到首页', () => {
+    const targets = Object.fromEntries(vercel.redirects.map((r) => [r.source, r.destination]));
+    expect(targets).toEqual({
+      '/onlyfans{/}?': '/',
+      '/about{/}?': '/',
+      '/make{/}?': '/',
+      '/zh/make{/}?': '/zh',
+      '/vertical-ph{/}?': '/?view=pornhub&layout=stacked',
+    });
   });
 
   it('不存在的网址', async () => {
@@ -69,9 +72,9 @@ describe('首页', () => {
   });
 });
 
-describe('挑选页', () => {
+describe('Logo 墙', () => {
   it('铺出每种风格，隐藏不适合的并说明原因', async () => {
-    await open('/zh/make');
+    await open('/zh');
     await drawn();
     // 没填副标题，少一种“主副标题”，每种三个
     expect(cards()).toHaveLength(25 * 3);
@@ -81,7 +84,7 @@ describe('挑选页', () => {
   });
 
   it('PornHub 风格排第一，第一张是经典配色，换一批之后也是', async () => {
-    await open('/zh/make');
+    await open('/zh');
     await drawn();
     const tabs = within(screen.getByRole('navigation', { name: '按风格筛选' }));
     expect(tabs.getAllByRole('button')[1].textContent).toBe('PornHub 风格');
@@ -110,7 +113,7 @@ describe('挑选页', () => {
   });
 
   it('按风格筛选会写进网址，并补够数量', async () => {
-    const router = await open('/make');
+    const router = await open('/');
     fireEvent.click(screen.getByRole('button', { name: 'Pixel' }));
     await waitFor(() => expect(router.state.location.search).toEqual({ view: 'pixel' }));
     await waitFor(() => expect(cards().length).toBeGreaterThanOrEqual(11));
@@ -120,14 +123,14 @@ describe('挑选页', () => {
   });
 
   it('名字改得不适合当前风格时回到全部', async () => {
-    const router = await open('/zh/make?view=swap');
+    const router = await open('/zh?view=swap');
     await waitFor(() => expect(cards().length).toBeGreaterThanOrEqual(11));
     fireEvent.change(wallName(), { target: { value: '山野' } });
     await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
 
   it('输入法拼写时不重画', async () => {
-    await open('/zh/make');
+    await open('/zh');
     const input = wallName();
     fireEvent.compositionStart(input);
     const event = new InputEvent('input', { bubbles: true, isComposing: true });
@@ -139,7 +142,7 @@ describe('挑选页', () => {
   });
 
   it('收藏、取消、撤销，刷新后还在', async () => {
-    const router = await open('/zh/make');
+    const router = await open('/zh');
     await drawn();
     const heart = cards()[1].querySelector('.fav') as HTMLElement;
     fireEvent.click(heart);
@@ -160,7 +163,7 @@ describe('挑选页', () => {
   it('读得出原型最早版本的收藏，并保持单行', async () => {
     const spec = { style: 'word', fl: 'outfit-700', fc: 'noto-sans-sc-900', o: {}, ik: 1 };
     const p = { bg: '#ffffff', fg: '#111113', ac: '#2f5bff', on: '#ffffff' };
-    await open('/zh/make?view=fav', {
+    await open('/zh?view=fav', {
       seed: 9,
       name: 'Hello World Studio',
       favs: [{ ...spec, p }],
@@ -285,6 +288,17 @@ describe('微调', () => {
     expect(name).toBe('Logoly-logo.svg');
     expect(blob.type).toBe('image/svg+xml');
     expect(within(dialog).getByText('已导出 SVG。')).toBeTruthy();
+  });
+
+  it('下载 PDF', async () => {
+    const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
+    const dialog = await openFirst('pornhub');
+    type('名字', '山野咖啡', dialog);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'PDF' }));
+    await within(dialog).findByText('已导出 PDF。');
+    const [name, blob] = download.mock.lastCall ?? [];
+    expect(name).toBe('山野咖啡-logo.pdf');
+    expect(blob?.type).toBe('application/pdf');
   });
 
   it('下载只统计一次，不带用户输入的名字', async () => {

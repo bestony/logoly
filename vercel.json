@@ -6,9 +6,11 @@
   "redirects": [
     { "source": "/onlyfans{/}?", "destination": "/", "permanent": true },
     { "source": "/about{/}?", "destination": "/", "permanent": true },
+    { "source": "/make{/}?", "destination": "/", "permanent": true },
+    { "source": "/zh/make{/}?", "destination": "/zh", "permanent": true },
     {
       "source": "/vertical-ph{/}?",
-      "destination": "/make?view=pornhub&layout=stacked",
+      "destination": "/?view=pornhub&layout=stacked",
       "permanent": true
     }
   ],

@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
-import { Route as Char123LocaleChar125MakeRouteImport } from './routes/{-$locale}/make'
 
 const R404Route = R404RouteImport.update({
   id: '/404',
@@ -31,37 +30,28 @@ const Char123LocaleChar125IndexRoute =
     path: '/',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
-const Char123LocaleChar125MakeRoute =
-  Char123LocaleChar125MakeRouteImport.update({
-    id: '/make',
-    path: '/make',
-    getParentRoute: () => Char123LocaleChar125RouteRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
-  '/{-$locale}/make': typeof Char123LocaleChar125MakeRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesByTo {
   '/404': typeof R404Route
-  '/{-$locale}/make': typeof Char123LocaleChar125MakeRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
-  '/{-$locale}/make': typeof Char123LocaleChar125MakeRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$locale}' | '/404' | '/{-$locale}/make' | '/{-$locale}/'
+  fullPaths: '/{-$locale}' | '/404' | '/{-$locale}/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/404' | '/{-$locale}/make' | '/{-$locale}'
-  id: '__root__' | '/{-$locale}' | '/404' | '/{-$locale}/make' | '/{-$locale}/'
+  to: '/404' | '/{-$locale}'
+  id: '__root__' | '/{-$locale}' | '/404' | '/{-$locale}/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -92,24 +82,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
-    '/{-$locale}/make': {
-      id: '/{-$locale}/make'
-      path: '/make'
-      fullPath: '/{-$locale}/make'
-      preLoaderRoute: typeof Char123LocaleChar125MakeRouteImport
-      parentRoute: typeof Char123LocaleChar125RouteRoute
-    }
   }
 }
 
 interface Char123LocaleChar125RouteRouteChildren {
-  Char123LocaleChar125MakeRoute: typeof Char123LocaleChar125MakeRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
   {
-    Char123LocaleChar125MakeRoute: Char123LocaleChar125MakeRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
   }
 

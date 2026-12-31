@@ -13,6 +13,7 @@ import { fontName, styleName } from '~/i18n/engine-labels';
 import type { Locale } from '~/i18n/locales';
 import { MESSAGES } from '~/i18n/messages';
 import { colorKeys } from './palettes';
+import { pdfBlob } from './pdf';
 import { iconMarkup } from './specs';
 import { encodeText, ico, type PackedFile, zip } from './zip';
 
@@ -75,8 +76,8 @@ interface KitItem {
   path: string;
   size: number;
   draw: () => Promise<Drawing>;
-  /** 除了 PNG，再放一份 SVG */
-  svg?: boolean;
+  /** 除了 PNG，再放一份 SVG 和 PDF */
+  vector?: boolean;
   /** PNG 另起名字 */
   pngPath?: string;
 }
@@ -93,7 +94,7 @@ function kitItems(spec: FullSpec): KitItem[] {
   ): KitItem => ({
     path: `logo/${path}`,
     size: LARGE,
-    svg: true,
+    vector: true,
     draw: () => render(source, name, icon, { pad: 0.02, size: LARGE, ...options }),
   });
   const smallIcon = (path: string, size: number, full: boolean): KitItem => ({
@@ -118,7 +119,7 @@ function kitItems(spec: FullSpec): KitItem[] {
       draw: () => render(spec, name, icon, { bg: true, pad: 0.5, ratio: 1200 / 630, size: 1200 }),
     },
     smallIcon('social/avatar-800', 800, true),
-    { ...smallIcon('icon/icon', 512, false), svg: true, pngPath: 'icon/icon-512' },
+    { ...smallIcon('icon/icon', 512, false), vector: true, pngPath: 'icon/icon-512' },
     smallIcon('icon/icon-192', 192, false),
     smallIcon('icon/apple-touch-icon', 180, true),
     smallIcon('icon/app-icon-1024', 1024, true),
@@ -158,10 +159,13 @@ export async function buildKit(
   const files: PackedFile[] = [readme(spec, locale)];
   const total = items.length + 1;
 
-  for (const [index, { path, size, draw, svg, pngPath }] of items.entries()) {
+  for (const [index, { path, size, draw, vector, pngPath }] of items.entries()) {
     onStep(index + 1, total);
     const drawing = await draw();
-    if (svg) files.push([`${path}.svg`, encodeText(drawing.svg)]);
+    if (vector) {
+      files.push([`${path}.svg`, encodeText(drawing.svg)]);
+      files.push([`${path}.pdf`, await toBytes(pdfBlob(drawing))]);
+    }
     files.push([`${pngPath ?? path}.png`, await toBytes(await pngBlob(drawing, size))]);
   }
 

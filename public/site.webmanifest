@@ -1,8 +1,8 @@
 {
   "name": "Logoly",
   "short_name": "Logoly",
-  "description": "Type a name, pick a logo, download it as SVG or PNG.",
-  "start_url": "/make",
+  "description": "Type a name, pick a logo, download it as SVG, PDF or PNG.",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#111113",

@@ -4,15 +4,13 @@ import { defineConfig } from 'vite';
 import { LOCALES, localePath } from './src/i18n/locales.ts';
 import { SITE_URL } from './src/lib/site.ts';
 
-// 每个页面、每种语言都在构建时生成静态 HTML，产物在 dist/client，不需要服务器
-const pages = ['/', '/make'].flatMap((path) =>
-  LOCALES.map((locale) => ({
-    path: localePath(locale, path),
-    sitemap: {
-      alternateRefs: LOCALES.map((l) => ({ href: SITE_URL + localePath(l, path), hreflang: l })),
-    },
-  })),
-);
+// 每种语言都在构建时生成静态 HTML，产物在 dist/client，不需要服务器
+const pages = LOCALES.map((locale) => ({
+  path: localePath(locale, '/'),
+  sitemap: {
+    alternateRefs: LOCALES.map((l) => ({ href: SITE_URL + localePath(l, '/'), hreflang: l })),
+  },
+}));
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },

@@ -13,6 +13,7 @@ import {
   pngBlob,
   svgBlob,
 } from '~/lib/export';
+import { pdfBlob } from '~/lib/pdf';
 
 /** 低于这个对比度，字基本看不清 */
 const LOWEST_CONTRAST = 1.6;
@@ -85,6 +86,11 @@ export function ExportBar({ spec, problem }: Props) {
       download(fileName(spec.name, 'svg'), svgBlob((await draw(1024)).svg));
       trackDownload('svg');
     }, t.savedSvg);
+  const savePdf = () =>
+    run(async () => {
+      download(fileName(spec.name, 'pdf'), pdfBlob(await draw(1024)));
+      trackDownload('pdf');
+    }, t.savedPdf);
   const copySvg = () =>
     run(async () => navigator.clipboard.writeText((await draw(1024)).svg), t.copied, t.copyFailed);
 
@@ -151,6 +157,9 @@ export function ExportBar({ spec, problem }: Props) {
           </button>
           <button type="button" className="plain" disabled={disabled} onClick={saveSvg}>
             SVG
+          </button>
+          <button type="button" className="plain" disabled={disabled} onClick={savePdf}>
+            PDF
           </button>
           <button type="button" className="plain" disabled={disabled} onClick={copySvg}>
             {t.copySvg}

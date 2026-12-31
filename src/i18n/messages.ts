@@ -26,21 +26,14 @@ const zh = {
 
   homeTitle: 'Logoly 极简 Logo 生成器',
   homeDescription:
-    '输入名字，直接看到成品 Logo。换字体、配色、图标和排列，再下载 SVG、PNG 或整套文件。中文和英文名字都支持，免费开源。',
-  makeTitle: '挑 Logo · Logoly',
-  makeDescription: '输入名字，直接铺出各种风格的成品 Logo，点选后微调，再下载 SVG 或 PNG。',
+    '输入名字，直接看到成品 Logo。换字体、配色、图标和排列，再下载 SVG、PDF、PNG 或整套文件。中文和英文名字都支持，免费开源。',
 
   home: '首页',
   favorites: '收藏',
   save: '收藏',
 
   // 首页
-  heroTitle: '输入名字，马上看到 Logo',
-  heroButton: '去挑 Logo',
-  showcase: '用你的名字做的几个样子',
-  allStyles: (styles: number) => `看全部 ${styles} 种风格`,
-  stepsTitle: '三步做好',
-  steps: ['输入名字', '挑一个，再微调', '下载'],
+  pageTitle: '输入名字，马上看到 Logo',
   faqTitle: '常见问题',
   faq: [
     [
@@ -51,11 +44,9 @@ const zh = {
       '名字会上传到服务器吗？',
       '不会。Logo 在你的浏览器里画出来，收藏也只存在这台设备上。更多字体在用到时从 Google 下载，只取字体文件，不带你的名字。网站用 Google Analytics 统计访问量和下载次数，不包含你输入的内容。',
     ],
-    ['下载的 SVG 需要另外装字体吗？', '不需要。文字已经转成路径，在哪里打开都一样。'],
+    ['下载的 SVG 和 PDF 需要另外装字体吗？', '不需要。文字已经转成路径，在哪里打开都一样。'],
   ],
 
-  // 挑选页
-  pageTitle: '输入名字，直接挑 Logo',
   name: '名字',
   namePlaceholder: '品牌、店铺或项目名',
   sub: '副标题，选填',
@@ -164,6 +155,7 @@ const zh = {
   working: '处理中…',
   savedSvg: '已导出 SVG。',
   savedPng: '已导出 PNG。',
+  savedPdf: '已导出 PDF。',
   copied: '已复制 SVG，可以直接粘贴到 Figma 等工具。',
   copyFailed: '浏览器不允许复制，请改用下载。',
   saveFailed: '没有保存成功，可以重试，或改用“复制 SVG”。',
@@ -188,7 +180,7 @@ const zh = {
     '颜色',
     ...colors.map(([label, value]) => `  ${label}  ${value}`),
     '',
-    'logo 文件夹：SVG 是矢量文件，放大不会糊，交给设计或印刷时用它；PNG 长边 2048 像素。',
+    'logo 文件夹：SVG 和 PDF 是矢量文件，放大不会糊，交给设计或印刷时用它们；PNG 长边 2048 像素。',
     '  logo-with-background  带底色的原版',
     `  logo-on-light         透明底，放在浅色背景上${darkBackground ? '（文字颜色按浅色背景调整过）' : ''}`,
     `  logo-on-dark          透明底，放在深色背景上${darkBackground ? '' : '（文字颜色按深色背景调整过）'}`,
@@ -229,21 +221,13 @@ const en: Messages = {
 
   homeTitle: 'Logoly, a minimal logo maker',
   homeDescription:
-    'Type a name and see finished logos right away. Change the font, colors, icon and layout, then download SVG, PNG or the full set. Free and open source.',
-  makeTitle: 'Pick a logo · Logoly',
-  makeDescription:
-    'Type a name to see finished logos in many styles. Pick one, adjust it, and download SVG or PNG.',
+    'Type a name and see finished logos right away. Change the font, colors, icon and layout, then download SVG, PDF, PNG or the full set. Free and open source.',
 
   home: 'Home',
   favorites: 'Saved',
   save: 'Save',
 
-  heroTitle: 'Type a name, see your logo',
-  heroButton: 'See logos',
-  showcase: 'A few logos made with your name',
-  allStyles: (styles) => `See all ${styles} styles`,
-  stepsTitle: 'Three steps',
-  steps: ['Type a name', 'Pick one and adjust it', 'Download'],
+  pageTitle: 'Type a name, see your logo',
   faqTitle: 'Questions',
   faq: [
     [
@@ -255,12 +239,11 @@ const en: Messages = {
       'No. Logos are drawn in your browser, and saved ones stay on this device. Extra fonts are downloaded from Google when you view them, without your name. The site counts visits and downloads with Google Analytics, without anything you type.',
     ],
     [
-      'Do I need to install fonts to use the SVG?',
+      'Do I need to install fonts to use the SVG or PDF?',
       'No. The text is already converted to paths, so it looks the same everywhere.',
     ],
   ],
 
-  pageTitle: 'Type a name, pick a logo',
   name: 'Name',
   namePlaceholder: 'Brand, shop or project',
   sub: 'Tagline, optional',
@@ -364,6 +347,7 @@ const en: Messages = {
   working: 'Working…',
   savedSvg: 'SVG downloaded.',
   savedPng: 'PNG downloaded.',
+  savedPdf: 'PDF downloaded.',
   copied: 'SVG copied. You can paste it into Figma and similar tools.',
   copyFailed: 'The browser blocked copying. Download the file instead.',
   saveFailed: 'Not saved. Try again, or use “Copy SVG”.',
@@ -380,7 +364,7 @@ const en: Messages = {
     'Colors',
     ...colors.map(([label, value]) => `  ${label}  ${value}`),
     '',
-    'logo folder: SVG files are vector and stay sharp at any size, so use them for design and print. PNG files are 2048 pixels on the long side.',
+    'logo folder: SVG and PDF files are vector and stay sharp at any size, so use them for design and print. PNG files are 2048 pixels on the long side.',
     '  logo-with-background  the original, with its background',
     `  logo-on-light         transparent, for light backgrounds${darkBackground ? ' (text color adjusted)' : ''}`,
     `  logo-on-dark          transparent, for dark backgrounds${darkBackground ? '' : ' (text color adjusted)'}`,

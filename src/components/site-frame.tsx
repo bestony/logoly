@@ -1,4 +1,4 @@
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
 import type { ReactNode } from 'react';
 import { localeParam } from '~/i18n/locales';
@@ -11,12 +11,9 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   const { locale, t } = useI18n();
   const favorites = useSelector(generatorStore, (state) => state.favorites.length);
   const view = useView();
-  const onMake = useRouterState({
-    select: (state) => state.location.pathname.replace(/\/$/, '').endsWith('/make'),
-  });
   const params = { locale: localeParam(locale) };
   const otherParams = { locale: localeParam(locale === 'en' ? 'zh' : 'en') };
-  const showingFavorites = onMake && view === 'fav';
+  const showingFavorites = view === 'fav';
 
   return (
     <>
@@ -32,16 +29,16 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         </Link>
         <nav className="site-nav" aria-label="Logoly">
           <Link
-            to={onMake ? '/{-$locale}/make' : '/{-$locale}'}
+            to="/{-$locale}"
             params={otherParams}
-            search={onMake && view ? { view } : {}}
+            search={view ? { view } : {}}
             className="quiet"
             lang={locale === 'en' ? 'zh-CN' : 'en'}
           >
             {t.otherLanguage}
           </Link>
           <Link
-            to="/{-$locale}/make"
+            to="/{-$locale}"
             params={params}
             search={showingFavorites ? {} : { view: 'fav' }}
             className={showingFavorites ? 'plain on' : 'plain'}

@@ -3,10 +3,10 @@
 ## 2.0.0 (unreleased)
 
 - Rewrote the site in React with TanStack Start, Router and Store. The Vue app is not carried over. The PornHub generator is back as the first style, side by side or stacked, and the OnlyFans generator is gone.
-- Redirected the old addresses `/onlyfans`, `/about` and `/vertical-ph` to the new pages.
+- Redirected the old addresses `/onlyfans`, `/about` and `/vertical-ph` to the home page. `/vertical-ph` opens the stacked layout.
 - Added a logo engine with 26 styles for English, Chinese and Japanese kana.
-- Added an editor with undo, and downloads as SVG, PNG or a full set of files.
-- Added a home page, and English and Chinese versions. Pages carry titles and labels only, without descriptive text.
+- Added an editor with undo, and downloads as SVG, PDF, PNG or a full set of files. PDFs are vector, with the text as paths.
+- The home page opens straight on the logo wall, in English and Chinese. Pages carry titles and labels only, without descriptive text.
 - Added the whole Google Fonts library to the editor, with search, categories, weights and italics.
 - Kept Google Analytics on the live site. It counts visits and downloads, never what people type.
 

@@ -730,7 +730,7 @@ const STYLES = [
         tx = c.lay === 'h' ? S + gap - r.x0 : -r.x0;
       return [
         (fill ? rect(X, Y, S, S, c.p.ac, S * 0.24) : '') +
-          `<g transform="translate(${n2(X + o)} ${n2(Y + o)}) scale(${n2(k)})" fill="none" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>` +
+          `<g transform="translate(${n2(X + o)} ${n2(Y + o)}) scale(${n2(k)})" fill="none" color="${col}" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>` +
           text(r, c.p.fg, tx),
         c.lay === 'h'
           ? [0, Math.min(Y, r.y0), S + gap + w, Math.max(Y + S, r.y1)]
@@ -1789,7 +1789,7 @@ const STYLES = [
         }
       if (c.mid === 'icon') {
         const z = (Q * 0.95) / 24;
-        s += `<g transform="translate(${n2(-12 * z)} ${n2(-12 * z)}) scale(${n2(z)})" fill="none" stroke="${c.p.ac}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>`;
+        s += `<g transform="translate(${n2(-12 * z)} ${n2(-12 * z)}) scale(${n2(z)})" fill="none" color="${c.p.ac}" stroke="${c.p.ac}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${c.icon}</g>`;
       }
       if (c.mid === 'letter') {
         const t0 = run(c.f, initials(c.t, 1)),
@@ -2302,7 +2302,7 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
   const small = shape === 'circle' || shape === 'drop' ? 0.88 : 1;
   let g = '';
   const pic = (col, z = 58) =>
-    `<g transform="translate(${n2(q - z / 2)} ${n2(q - z / 2)}) scale(${n2(z / 24)})" fill="none" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
+    `<g transform="translate(${n2(q - z / 2)} ${n2(q - z / 2)}) scale(${n2(z / 24)})" fill="none" color="${col}" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
   if (id === 'icon') g = pic(filled ? p.on : c.base === 'color' ? p.ac : p.fg);
   else if (id === 'ring' && c.mid === 'icon') g = pic(p.ac);
   else if (id === 'pattern') {

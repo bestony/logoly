@@ -1,85 +1,208 @@
-import { Link, useNavigate } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
-import { useMemo } from 'react';
-import { fits, STYLES } from '~/engine/engine.js';
-import type { FullSpec } from '~/engine/types';
-import { styleName } from '~/i18n/engine-labels';
-import { localeParam } from '~/i18n/locales';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { clean, fits, STYLES, stat } from '~/engine/engine.js';
+import { ICONS } from '~/engine/icons.js';
+import type { Spec } from '~/engine/types';
+import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
 import { useI18n } from '~/i18n/use-i18n';
-import { SHOWCASE } from '~/lib/showcase';
-import { resolveSpec } from '~/lib/specs';
+import { resolveSpec, specKey } from '~/lib/specs';
 import { useDebounced } from '~/lib/use-debounced';
-import { briefOf, generatorStore, setBrief } from '~/stores/generator';
-import { cardClass, cardColors } from './logo-card';
-import { Markup, useLogo } from './logo-svg';
+import {
+  briefOf,
+  ensureEnough,
+  favoriteKeys,
+  generatorStore,
+  loadMore,
+  regenerate,
+  setBrief,
+  toggleFavorite,
+} from '~/stores/generator';
+import { Editor } from './editor/editor';
+import { LogoCard } from './logo-card';
 import { TextInput } from './text-input';
+import { Toast } from './toast';
 
-export function HomePage() {
+interface Props {
+  /** 风格的 id，或 fav；不传就是全部 */
+  view: string | undefined;
+  /** 上下排的放在前面 */
+  stackedFirst?: boolean;
+  onViewChange: (view: string | undefined) => void;
+}
+
+/** 输入停下来再重画，免得每敲一个字母都画几十个 Logo */
+const TYPING_DELAY = 140;
+
+export function HomePage({ view, stackedFirst, onViewChange }: Props) {
   const { locale, t } = useI18n();
-  const navigate = useNavigate();
-  const params = { locale: localeParam(locale) };
-  const name = useSelector(generatorStore, (state) => state.name);
-  const revision = useSelector(generatorStore, (state) => state.revision);
-  const typed = useDebounced(name, 140);
-  const samples = useMemo(() => {
-    const brief = briefOf({ name: typed, sub: '', field: '' });
-    return SHOWCASE.filter((spec) => fits(spec.style, brief.name)).map((spec) =>
-      resolveSpec(spec, brief),
-    );
-  }, [typed]);
+  const { name, sub, field, specs, favorites, page, revision } = useSelector(
+    generatorStore,
+    (state) => state,
+  );
+  const settledName = useDebounced(name, TYPING_DELAY);
+  const settledSub = useDebounced(sub, TYPING_DELAY);
+  const brief = useMemo(
+    () => briefOf({ name: settledName, sub: settledSub, field }),
+    [settledName, settledSub, field],
+  );
+  /** 打开微调时墙上的顺序，和正在改第几张 */
+  const [editing, setEditing] = useState<{ ids: string[]; index: number } | null>(null);
+
+  const showingFavorites = view === 'fav';
+  const style = showingFavorites ? undefined : view;
+  const { t: usableName, bad } = clean(brief.name);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 换一批、重新读取之后也要补够
+  useEffect(() => {
+    if (style) ensureEnough(style);
+  }, [style, page, revision]);
+
+  // 名字改得不再适合当前风格时，回到全部
+  const styleFits = !style || fits(style, brief.name, brief.sub);
+  useEffect(() => {
+    if (!styleFits) onViewChange(undefined);
+  }, [styleFits, onViewChange]);
+
+  const visible = useMemo(() => {
+    const list = showingFavorites
+      ? favorites
+      : specs.filter(
+          (spec) =>
+            (!style || spec.style === style) &&
+            fits(spec.style, spec.name || brief.name, spec.sub ?? brief.sub),
+        );
+    const stacked = (spec: Spec) => spec.o.lay === 'v';
+    const ordered =
+      stackedFirst && style
+        ? [...list.filter(stacked), ...list.filter((spec) => !stacked(spec))]
+        : list;
+    return ordered.map((spec) => resolveSpec(spec, brief));
+  }, [showingFavorites, favorites, specs, style, stackedFirst, brief]);
+  const saved = useMemo(() => favoriteKeys(favorites, brief), [favorites, brief]);
+
+  const onType = (patch: { name?: string; sub?: string }) => {
+    setBrief(patch);
+    if (showingFavorites) onViewChange(undefined);
+  };
+  const open = useCallback(
+    (index: number) => setEditing({ ids: visible.map((spec) => spec.id), index }),
+    [visible],
+  );
+  const toggle = useCallback(
+    (spec: (typeof visible)[number]) =>
+      toggleFavorite(spec, showingFavorites ? spec.id : undefined),
+    [showingFavorites],
+  );
+
+  const available = STYLES.filter(({ id }) => fits(id, brief.name, brief.sub));
+  const hidden = usableName ? STYLES.filter((item) => !available.includes(item)) : [];
+  const note = showingFavorites
+    ? ''
+    : [
+        bad.length > 0 && t.missingNote(bad),
+        hidden.length > 0 &&
+          t.hiddenNote(
+            hidden.map(({ id }) => ({
+              name: styleName(locale, id),
+              why: styleReason(locale, id, brief.name, brief.sub),
+            })),
+          ),
+      ]
+        .filter(Boolean)
+        .join(' ');
 
   return (
-    <main className="home">
-      <section className="wrap">
-        <h1>{t.heroTitle}</h1>
-        <form
-          className="start"
-          onSubmit={(event) => {
-            event.preventDefault();
-            navigate({ to: '/{-$locale}/make', params });
-          }}
-        >
+    <main>
+      <div className="wrap">
+        <h1>{t.pageTitle}</h1>
+        <div className="form">
           <label className="name">
             <span>{t.name}</span>
             <TextInput
               key={revision}
               initial={name}
-              onCommit={(value) => setBrief({ name: value })}
+              onCommit={(value) => onType({ name: value })}
               maxLength={24}
               placeholder={t.namePlaceholder}
             />
           </label>
-          <button type="submit" className="main">
-            {t.heroButton}
+          <label>
+            <span>{t.sub}</span>
+            <TextInput
+              key={revision}
+              initial={sub}
+              onCommit={(value) => onType({ sub: value })}
+              maxLength={40}
+              placeholder={t.subPlaceholder}
+            />
+          </label>
+          <label>
+            <span>{t.field}</span>
+            <select value={field} onChange={(event) => setBrief({ field: event.target.value })}>
+              <option value="">{t.anyField}</option>
+              {Object.keys(ICONS).map((key) => (
+                <option key={key} value={key}>
+                  {fieldName(locale, key)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="main again"
+            onClick={() => {
+              if (showingFavorites) onViewChange(undefined);
+              regenerate(style);
+            }}
+          >
+            {t.again}
           </button>
-        </form>
-      </section>
-
-      <section className="wrap" aria-label={t.showcase}>
-        <div className="wall">
-          {samples.map((spec) => (
-            <Sample key={spec.style} spec={spec} />
-          ))}
         </div>
-        <p className="more">
-          <Link to="/{-$locale}/make" params={params} className="main">
-            {t.allStyles(STYLES.length)}
-          </Link>
-        </p>
-      </section>
+      </div>
 
-      <section className="wrap split">
-        <h2>{t.stepsTitle}</h2>
-        <ol className="steps">
-          {t.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </section>
+      <nav className="tabs wrap" aria-label={t.filterLabel}>
+        <Tab pressed={!view} onPress={() => onViewChange(undefined)}>
+          {t.all}
+        </Tab>
+        {available.map(({ id }) => (
+          <Tab key={id} pressed={view === id} onPress={() => onViewChange(id)}>
+            {styleName(locale, id)}
+          </Tab>
+        ))}
+      </nav>
+      <FontProgress />
+      <p className="note wrap" role="status">
+        {note}
+      </p>
 
-      <section className="wrap split">
+      <div className="wall wrap">
+        {visible.map((spec, index) => (
+          <LogoCard
+            key={spec.id}
+            spec={spec}
+            index={index}
+            favorite={saved.has(specKey(spec))}
+            onOpen={open}
+            onToggleFavorite={toggle}
+          />
+        ))}
+        {visible.length === 0 && (
+          <p className="empty">
+            {showingFavorites ? t.noFavorites : usableName ? t.noMatch : t.noUsableName}
+          </p>
+        )}
+      </div>
+      {!showingFavorites && usableName && (
+        <div className="more wrap">
+          <button type="button" className="main" onClick={() => loadMore(style)}>
+            {t.more}
+          </button>
+        </div>
+      )}
+
+      <section className="questions wrap">
         <h2>{t.faqTitle}</h2>
-        <dl className="faq">
+        <dl>
           {t.faq.map(([question, answer]) => (
             <div key={question}>
               <dt>{question}</dt>
@@ -88,26 +211,65 @@ export function HomePage() {
           ))}
         </dl>
       </section>
+
+      {editing ? (
+        <Editor
+          ids={editing.ids}
+          index={editing.index}
+          brief={brief}
+          onClose={() => setEditing(null)}
+        />
+      ) : (
+        <Toast />
+      )}
     </main>
   );
 }
 
-/** 点一个样子，就去挑选页看同一种风格的更多方案 */
-function Sample({ spec }: { spec: FullSpec }) {
-  const { locale } = useI18n();
-  const { value: drawing, failed } = useLogo(spec);
+interface TabProps {
+  pressed: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}
+
+function Tab({ pressed, onPress, children }: TabProps) {
   return (
-    <div className={cardClass(spec, drawing || failed)} style={cardColors(spec)}>
-      <Link
-        to="/{-$locale}/make"
-        params={{ locale: localeParam(locale) }}
-        search={{ view: spec.style }}
-        className="open"
-        aria-label={styleName(locale, spec.style)}
-      >
-        <Markup svg={drawing?.svg} />
-      </Link>
-      <small>{styleName(locale, spec.style)}</small>
-    </div>
+    <button type="button" aria-pressed={pressed} onClick={onPress}>
+      {children}
+    </button>
+  );
+}
+
+const SHOW_PROGRESS_AFTER = 500;
+const MEGABYTE = 1048576;
+
+/** 中文字体有好几 MB，下载超过半秒就告诉用户在等什么 */
+function FontProgress() {
+  const { t } = useI18n();
+  const [visible, setVisible] = useState(false);
+  const [megabytes, setMegabytes] = useState('');
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    stat.on = ({ todo, bytes }) => {
+      if (!todo) {
+        clearTimeout(timer);
+        timer = undefined;
+        setVisible(false);
+        return;
+      }
+      timer ??= setTimeout(() => setVisible(true), SHOW_PROGRESS_AFTER);
+      setMegabytes(bytes > 1e5 ? (bytes / MEGABYTE).toFixed(1) : '');
+    };
+    return () => {
+      clearTimeout(timer);
+      stat.on = null;
+    };
+  }, []);
+  if (!visible) return null;
+  return (
+    <p className="progress wrap">
+      {t.loadingFonts}
+      <span aria-hidden="true">{megabytes && t.loadedSize(megabytes)}</span>
+    </p>
   );
 }

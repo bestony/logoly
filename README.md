@@ -1,6 +1,6 @@
 # Logoly
 
-A minimal logo maker. Type a name and see finished logos in 26 styles, adjust the one you like, and download it as SVG, PNG or a full set of files. It works with English, Chinese (simplified and traditional) and Japanese kana.
+A minimal logo maker. Type a name and see finished logos in 26 styles, adjust the one you like, and download it as SVG, PDF, PNG or a full set of files. It works with English, Chinese (simplified and traditional) and Japanese kana.
 
 ![CI](https://github.com/bestony/logoly/actions/workflows/ci.yml/badge.svg) ![GitHub stars](https://img.shields.io/github/stars/bestony/logoly.svg?style=social)
 
@@ -12,11 +12,11 @@ This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub
 - Pick from the whole Google Fonts library: 1690 font families, with every weight and italic
 - Change the font, colors, icon, layout, line breaks, letter case and spacing, with undo
 - See the logo in a navigation bar, a browser tab, as an app icon and in one color
-- Download one SVG or PNG, or a zip with light, dark and one-color logos, an avatar, favicons and app icons
+- Download one SVG, PDF or PNG, or a zip with light, dark and one-color logos, an avatar, favicons and app icons
 - Save favorites in the browser
 - English at `/`, Chinese at `/zh`
 
-Logos are drawn in the browser. There is no server of our own, and the text in every SVG is already converted to paths.
+Logos are drawn in the browser. There is no server of our own, and the text in every SVG and PDF is already converted to paths.
 
 ## Get started
 
@@ -47,7 +47,7 @@ src/
   i18n/        languages, interface text, and English names for the engine's styles
   lib/         generating designs, palettes, exporting files
   stores/      name, favorites and generated designs, saved in localStorage
-  components/  pages and the editor
+  components/  the page and the editor
   routes/      TanStack Router files; {-$locale} is the optional language prefix
 public/fonts/  fonts the engine loads when a design needs them, with their licenses
 ```

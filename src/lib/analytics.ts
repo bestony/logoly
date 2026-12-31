@@ -33,6 +33,6 @@ export function startAnalytics(host = window.location.hostname) {
 }
 
 /** 只报文件格式。用户输入的名字和文件名都不发出去 */
-export function trackDownload(format: 'zip' | 'png' | 'svg') {
+export function trackDownload(format: 'zip' | 'png' | 'svg' | 'pdf') {
   window.gtag?.('event', 'download', { format });
 }
