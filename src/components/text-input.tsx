@@ -16,6 +16,8 @@ export function TextInput({ initial, onCommit, ...props }: Props) {
       type="text"
       autoComplete="off"
       spellCheck={false}
+      // 按输入的文字定方向；空着时跟着页面走
+      dir={text ? 'auto' : undefined}
       {...props}
       value={text}
       onChange={(event) => {

@@ -274,8 +274,6 @@
 }
 
 .font-popup {
-  display: flex;
-  flex-direction: column;
   width: var(--anchor-width);
   max-height: min(560px, var(--available-height));
   padding: 8px 8px 0;

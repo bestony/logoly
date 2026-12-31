@@ -179,7 +179,8 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
           params={params}
           search={{}}
           resetScroll={false}
-          aria-current={style || showingFavorites ? undefined : 'page'}
+          activeOptions={{ exact: true }}
+          className={style || showingFavorites ? undefined : 'on'}
         >
           {t.all}
         </Link>
@@ -189,7 +190,8 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
             to="/{-$locale}/$style/make"
             params={{ ...params, style: id }}
             resetScroll={false}
-            aria-current={style === id ? 'page' : undefined}
+            activeOptions={{ exact: true, includeSearch: false }}
+            className={style === id ? 'on' : undefined}
           >
             {styleName(t, id)}
           </Link>

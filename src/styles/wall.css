@@ -24,7 +24,7 @@
   text-decoration: none;
 }
 
-.tabs a[aria-current] {
+.tabs a.on {
   background: var(--ink);
   color: var(--bg);
 }

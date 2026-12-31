@@ -272,6 +272,9 @@ input[type="range"] {
 }
 
 .popup {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   min-width: var(--anchor-width);
   max-width: var(--available-width);
   max-height: min(420px, var(--available-height));
@@ -284,7 +287,7 @@ input[type="range"] {
 }
 
 .select-list {
-  max-height: inherit;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px;

@@ -156,6 +156,7 @@ describe('Logo 墙', () => {
     );
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pixel logo maker');
     expect(document.title).toBe('Pixel logo maker · Logoly');
+    expect(document.querySelectorAll('.tabs [aria-current], .tabs .on')).toHaveLength(1);
     expect(screen.getByLabelText('Name')).toBe(input);
     act(() => router.history.back());
     await waitFor(() => expect(router.state.location.href).toBe('/'));

@@ -18,7 +18,13 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <header className="site-header wrap">
-        <Link to="/{-$locale}" params={params} className="brand" aria-label={`Logoly, ${t.home}`}>
+        <Link
+          to="/{-$locale}"
+          params={params}
+          className="brand"
+          dir="ltr"
+          aria-label={`Logoly, ${t.home}`}
+        >
           Logo<b>ly</b>
         </Link>
         <nav className="site-nav" aria-label="Logoly">
