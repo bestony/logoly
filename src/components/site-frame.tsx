@@ -51,7 +51,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
                 {t.pages[page]}
               </Link>
             ))}
-            <button type="button" id="stats-choice" className="link" onClick={openConsent}>
+            <button type="button" id="stats-choice" className="text-button" onClick={openConsent}>
               {t.stats.choice}
             </button>
             <a href={REPO_URL}>{t.source}</a>
