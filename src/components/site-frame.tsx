@@ -53,6 +53,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       {children}
       <footer className="site-footer wrap">
         <p>{t.footer}</p>
+        <p>{t.notAffiliated}</p>
         <p>
           <a href={REPO_URL}>{t.source}</a>
           <a href={AUTHOR_URL}>© Bestony</a>

@@ -1,7 +1,7 @@
 import { STYLES, twoLines } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
-import type { FullSpec, Spec } from '~/engine/types';
-import { PALETTES, TRI_PALETTES } from './palettes';
+import type { FullSpec, Spec, StyleDef } from '~/engine/types';
+import { PALETTES, PORNHUB_PALETTE, TRI_PALETTES } from './palettes';
 import { createRandom, shuffle } from './random';
 
 export const ALL_ICONS = Object.values(ICONS).flat();
@@ -12,6 +12,22 @@ export interface Brief {
   name: string;
   sub: string;
   field: string;
+}
+
+/** 排在墙上第一个的风格，和它开头几张的样子：先经典横排，再上下排 */
+const LEAD_STYLE = 'pornhub';
+const LEAD_LAYOUTS = ['h', 'v'];
+
+const leadFirst = ({ id }: StyleDef) => (id === LEAD_STYLE ? 0 : 1);
+
+function leadSpec(index: number): Pick<Spec, 'fl' | 'fc' | 'p' | 'o'> {
+  const { fl, fc } = STYLES[LEAD_STYLE];
+  return {
+    fl: fl[0],
+    fc: fc[0],
+    p: { ...PORNHUB_PALETTE },
+    o: { lay: LEAD_LAYOUTS[index], side: 'last' },
+  };
 }
 
 /** 每种风格各出 perStyle 个方案。种子和页码相同，方案就相同 */
@@ -29,7 +45,10 @@ export function createSpecs(seed: number, perStyle: number, page = 0): Spec[] {
   const specs: Spec[] = [];
   let paletteIndex = 0;
   for (let i = 0; i < perStyle; i++) {
-    for (const { style, fl, fc, tri, opts } of shuffle(kits, random)) {
+    const order = shuffle(kits, random);
+    // 每一批的第一张都是它
+    if (i === 0 && page === 0) order.sort((a, b) => leadFirst(a.style) - leadFirst(b.style));
+    for (const { style, fl, fc, tri, opts } of order) {
       const palette = style.tri ? tri[i % tri.length] : palettes[paletteIndex++ % palettes.length];
       specs.push({
         id: `${seed}-${page}-${specs.length}`,
@@ -45,6 +64,7 @@ export function createSpecs(seed: number, perStyle: number, page = 0): Spec[] {
           }),
         ),
         ik: Math.floor(random() * 1e6),
+        ...(style.id === LEAD_STYLE && page === 0 && i < LEAD_LAYOUTS.length && leadSpec(i)),
       });
     }
   }

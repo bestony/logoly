@@ -11,6 +11,13 @@ interface StyleLabels {
 const badge = { round: 'Rounded', circle: 'Circle', square: 'Square', drop: 'Drop' };
 
 export const STYLES_EN: Record<string, StyleLabels> = {
+  pornhub: {
+    name: 'PornHub style',
+    opts: {
+      lay: ['Layout', { h: 'Side by side', v: 'Stacked' }],
+      side: ['Block position', { last: 'Second half', first: 'First half' }],
+    },
+  },
   block: {
     name: 'Color block',
     opts: {

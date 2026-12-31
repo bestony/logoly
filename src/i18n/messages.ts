@@ -226,6 +226,7 @@ const zh = {
   // 页脚和找不到页面
   footer:
     '字体均为可商用的开源字体（OFL、Apache 或 UFL 许可），图标来自 Lucide（ISC 许可）。正式使用前，请自行确认名字和图形没有与他人商标冲突。',
+  notAffiliated: 'Logoly 和 Pornhub 没有任何关系。',
   source: '源代码',
   notFoundTitle: '没有这个页面',
   notFoundText: '网址可能写错了，或者页面已经搬走。',
@@ -431,6 +432,7 @@ const en: Messages = {
 
   footer:
     'All fonts are open source and free for commercial use (OFL, Apache or UFL license). Icons come from Lucide (ISC license). Before you use a logo, check that the name and the design don’t conflict with someone else’s trademark.',
+  notAffiliated: 'Logoly is not affiliated with Pornhub.',
   source: 'Source code',
   notFoundTitle: 'Page not found',
   notFoundText: 'The address may be wrong, or the page has moved.',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clean, fits, mark, render, STYLES } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
+import { PORNHUB_PALETTE } from '~/lib/palettes';
 import { createSpecs, iconMarkup, resolveSpec } from '~/lib/specs';
 
 const drawAll = async (name: string, sub: string) => {
@@ -41,6 +42,27 @@ describe('engine', () => {
       }
     }
   });
+
+  it.each(['Hi', 'Logoly', 'International Coffee Lab', '山野', '山野咖啡和面包'])(
+    'PornHub 风格的每种排法都能画出 %s',
+    async (name) => {
+      for (const lay of ['h', 'v']) {
+        for (const side of ['first', 'last']) {
+          const spec = {
+            style: 'pornhub',
+            fl: 'inter-700',
+            fc: 'noto-sans-sc-900',
+            o: { lay, side },
+          };
+          const { svg, w, h } = await render({ ...spec, p: PORNHUB_PALETTE }, name);
+          expect(svg).not.toMatch(/NaN|undefined/);
+          expect(svg.match(/#ff9900/g)).toHaveLength(1);
+          expect(h).toBeGreaterThan(0);
+          if (lay === 'h') expect(w).toBeGreaterThan(h * 0.8);
+        }
+      }
+    },
+  );
 
   it('画出来的 SVG 只有路径，不带输入的文字', async () => {
     const [{ parts }] = await drawAll('Logoly', '');

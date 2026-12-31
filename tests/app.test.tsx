@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as exporter from '~/lib/export';
 import { getRouter } from '~/router';
 import { generatorStore, resetGenerator } from '~/stores/generator';
+import vercel from '../vercel.json';
 
 async function open(url: string, saved?: object) {
   if (saved) localStorage.setItem('logoly-v1', JSON.stringify(saved));
@@ -73,10 +74,38 @@ describe('挑选页', () => {
     await open('/zh/make');
     await drawn();
     // 没填副标题，少一种“主副标题”，每种三个
-    expect(cards()).toHaveLength(24 * 3);
+    expect(cards()).toHaveLength(25 * 3);
     expect(screen.getByText(/主副标题（填上副标题才会出现）/)).toBeTruthy();
     type(/副标题/, 'coffee');
-    await waitFor(() => expect(cards()).toHaveLength(25 * 3));
+    await waitFor(() => expect(cards()).toHaveLength(26 * 3));
+  });
+
+  it('PornHub 风格排第一，第一张是经典配色，换一批之后也是', async () => {
+    await open('/zh/make');
+    await drawn();
+    const tabs = within(screen.getByRole('navigation', { name: '按风格筛选' }));
+    expect(tabs.getAllByRole('button')[1].textContent).toBe('PornHub 风格');
+    const first = () => ({
+      style: cards()[0].querySelector('small')?.textContent,
+      background: cards()[0].style.getPropertyValue('--b'),
+    });
+    expect(first()).toEqual({ style: 'PornHub 风格', background: '#000000' });
+    fireEvent.click(screen.getByRole('button', { name: '换一批' }));
+    expect(first()).toEqual({ style: 'PornHub 风格', background: '#000000' });
+    expect(screen.getByText('Logoly 和 Pornhub 没有任何关系。')).toBeTruthy();
+  });
+
+  it('/vertical-ph 跳过来时，上下排的在前面', async () => {
+    const { destination } = vercel.redirects.find(({ source }) => source === '/vertical-ph') ?? {};
+    await open(destination ?? '');
+    await drawn();
+    const taller = cards().map((card) => {
+      const [, , width, height] =
+        card.querySelector('svg')?.getAttribute('viewBox')?.split(' ') ?? [];
+      return Number(height) / Number(width) > 0.45;
+    });
+    expect(taller[0]).toBe(true);
+    expect(taller).toEqual([...taller].sort((a, b) => Number(b) - Number(a)));
   });
 
   it('按风格筛选会写进网址，并补够数量', async () => {

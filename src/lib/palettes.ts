@@ -26,6 +26,14 @@ export const PALETTES: Palette[] = [
   return { bg, fg, ac, on };
 });
 
+/** PornHub 风格的配色，和旧版的默认颜色一样 */
+export const PORNHUB_PALETTE: Palette = {
+  bg: '#000000',
+  fg: '#ffffff',
+  ac: '#ff9900',
+  on: '#000000',
+};
+
 /** 叠色风格用的配色：底色和三个颜色 */
 export const TRI_PALETTES: Palette[] = [
   'ffffff ff4a2b 2f9bff ffc400',
@@ -41,7 +49,10 @@ export const TRI_PALETTES: Palette[] = [
   return { bg, c1, c2, c3, fg: isDark(bg) ? '#ffffff' : '#111113' };
 });
 
-export const palettesFor = (style: StyleDef) => (style.tri ? TRI_PALETTES : PALETTES);
+export function palettesFor(style: StyleDef) {
+  if (style.tri) return TRI_PALETTES;
+  return style.id === 'pornhub' ? [PORNHUB_PALETTE, ...PALETTES] : PALETTES;
+}
 
 /** 这种风格能改的颜色，底色总是可以改 */
 export const colorKeys = (style: StyleDef) => [

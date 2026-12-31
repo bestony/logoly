@@ -557,6 +557,66 @@ const R = { square: 0, round: 0.22, pill: 1 };
 // 每种风格：fl/fc 可用的英文/中文字体，opts 可调项，ok 判断名字是否适合，draw 返回 [svg, 外框]
 const STYLES = [
   {
+    // 旧版 Logoly 的招牌样式：前半段直接写，后半段压在圆角色块上
+    id: 'pornhub',
+    name: 'PornHub 风格',
+    fl: ['inter-700', ...SANS.filter((id) => id !== 'inter-700')],
+    fc: ALLC,
+    split: 1,
+    ok: two,
+    keys: 'fg,ac,on',
+    opts: [
+      [
+        'lay',
+        '排列',
+        [
+          ['h', '横排'],
+          ['v', '上下'],
+        ],
+      ],
+      [
+        'side',
+        '色块位置',
+        [
+          ['last', '后半段'],
+          ['first', '前半段'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const H = cap(c.f),
+        px = H * 0.24,
+        py = H * 0.4;
+      // 每段的外框。色块上下留得一样多，有下伸笔画时再放宽
+      const [a, b] = halves(c).map((t, i) => {
+        const r = run(c.f, t, c.track),
+          box = (i === 0) === (c.side === 'first');
+        return {
+          r,
+          box,
+          w: r.x1 - r.x0 + (box ? 2 * px : 0),
+          top: box ? Math.min(-H - py, r.y0 - H * 0.15) : Math.min(-H, r.y0),
+          bot: box ? Math.max(py, r.y1 + H * 0.15) : Math.max(0, r.y1),
+        };
+      });
+      const v = c.lay === 'v',
+        W = Math.max(a.w, b.w);
+      // 上下排时色块和整个 Logo 一样宽
+      const part = (s, x, y, w) =>
+        (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, H * 0.17) : '') +
+        text(s.r, s.box ? c.p.on : c.p.fg, x + (w - (s.r.x1 - s.r.x0)) / 2 - s.r.x0, y);
+      if (v) {
+        const y = a.bot + H * 0.24 - b.top;
+        return [part(a, 0, 0, W) + part(b, 0, y, W), [0, a.top, W, y + b.bot]];
+      }
+      const x = a.w + H * 0.17;
+      return [
+        part(a, 0, 0, a.w) + part(b, x, 0, b.w),
+        [0, Math.min(a.top, b.top), x + b.w, Math.max(a.bot, b.bot)],
+      ];
+    },
+  },
+  {
     id: 'block',
     name: '色块 + 文字',
     fl: SANS,

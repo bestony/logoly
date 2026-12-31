@@ -1,5 +1,5 @@
 import type { Spec } from '~/engine/types';
-import { PALETTES, TRI_PALETTES } from './palettes';
+import { PALETTES, PORNHUB_PALETTE, TRI_PALETTES } from './palettes';
 
 const show = (
   style: string,
@@ -12,7 +12,7 @@ const show = (
 
 /** 首页展示的几个方案，尽量让字体、配色和风格都不一样 */
 export const SHOWCASE: Spec[] = [
-  show('block', 'outfit-700', 'noto-sans-sc-900', PALETTES[0], { side: 'last', r: 'round' }),
+  show('pornhub', 'inter-700', 'noto-sans-sc-900', PORNHUB_PALETTE, { lay: 'h', side: 'last' }),
   show('overlap', 'fredoka-600', 'zcool-qingke', TRI_PALETTES[0], { ov: '.22' }),
   show(
     'icon',

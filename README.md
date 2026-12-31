@@ -1,14 +1,14 @@
 # Logoly
 
-A minimal logo maker. Type a name and see finished logos in 25 styles, adjust the one you like, and download it as SVG, PNG or a full set of files. It works with English, Chinese (simplified and traditional) and Japanese kana.
+A minimal logo maker. Type a name and see finished logos in 26 styles, adjust the one you like, and download it as SVG, PNG or a full set of files. It works with English, Chinese (simplified and traditional) and Japanese kana.
 
 ![CI](https://github.com/bestony/logoly/actions/workflows/ci.yml/badge.svg) ![GitHub stars](https://img.shields.io/github/stars/bestony/logoly.svg?style=social)
 
-This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub and OnlyFans style logos, is on the `master` branch.
+This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub and OnlyFans style logos, is on the `master` branch. Its `/onlyfans`, `/about` and `/vertical-ph` addresses redirect to the new pages, set up in `vercel.json`.
 
 ## Features
 
-- 25 styles, filled with the name as you type
+- 26 styles, filled with the name as you type. The PornHub style from version 1 comes first, side by side or stacked
 - Pick from the whole Google Fonts library: 1690 font families, with every weight and italic
 - Change the font, colors, icon, layout, line breaks, letter case and spacing, with undo
 - See the logo in a navigation bar, a browser tab, as an app icon and in one color

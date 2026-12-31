@@ -2,6 +2,7 @@ import { useSelector } from '@tanstack/react-store';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { clean, fits, STYLES, stat } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
+import type { Spec } from '~/engine/types';
 import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
 import { useI18n } from '~/i18n/use-i18n';
 import { resolveSpec, specKey } from '~/lib/specs';
@@ -24,13 +25,15 @@ import { Toast } from './toast';
 interface Props {
   /** 风格的 id，或 fav；不传就是全部 */
   view: string | undefined;
+  /** 上下排的放在前面 */
+  stackedFirst?: boolean;
   onViewChange: (view: string | undefined) => void;
 }
 
 /** 输入停下来再重画，免得每敲一个字母都画几十个 Logo */
 const TYPING_DELAY = 140;
 
-export function MakePage({ view, onViewChange }: Props) {
+export function MakePage({ view, stackedFirst, onViewChange }: Props) {
   const { locale, t } = useI18n();
   const { name, sub, field, specs, favorites, page, revision } = useSelector(
     generatorStore,
@@ -68,8 +71,13 @@ export function MakePage({ view, onViewChange }: Props) {
             (!style || spec.style === style) &&
             fits(spec.style, spec.name || brief.name, spec.sub ?? brief.sub),
         );
-    return list.map((spec) => resolveSpec(spec, brief));
-  }, [showingFavorites, favorites, specs, style, brief]);
+    const stacked = (spec: Spec) => spec.o.lay === 'v';
+    const ordered =
+      stackedFirst && style
+        ? [...list.filter(stacked), ...list.filter((spec) => !stacked(spec))]
+        : list;
+    return ordered.map((spec) => resolveSpec(spec, brief));
+  }, [showingFavorites, favorites, specs, style, stackedFirst, brief]);
   const saved = useMemo(() => favoriteKeys(favorites, brief), [favorites, brief]);
 
   const onType = (patch: { name?: string; sub?: string }) => {
