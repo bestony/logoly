@@ -287,9 +287,8 @@
 .font-categories {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
   padding-block: 8px 2px;
 }
 
@@ -333,6 +332,11 @@
   border-radius: 6px;
   cursor: pointer;
   outline: 0;
+}
+
+.font-sample,
+.font-sample + small {
+  grid-column: 1;
 }
 
 .font-sample {
@@ -514,6 +518,16 @@ input[type="color"]::-webkit-color-swatch {
   padding: 0 16px;
 }
 
+.row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row label span {
+  margin: 0;
+}
+
 .select.inline {
   display: flex;
   align-items: center;
@@ -604,6 +618,13 @@ body:has(.editor) .toasts {
 
   .hint:empty {
     display: none;
+  }
+
+  /* 屏幕矮，分类排成一行，左右滑 */
+  .font-categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   body:has(.editor) .toasts {
