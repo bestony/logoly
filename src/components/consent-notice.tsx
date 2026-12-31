@@ -26,7 +26,7 @@ function Notice() {
 
   const answer = (value: Answer) => {
     answerConsent(value);
-    if (opened) document.getElementById('stats-choice')?.focus();
+    if (opened) document.getElementById('stats-choice')?.focus({ preventScroll: true });
   };
 
   return (
