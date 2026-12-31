@@ -312,8 +312,8 @@ input[type="range"] {
 }
 
 /* 用 Tab 走到的按钮不藏在询问条后面，提示条改到上面 */
-html:has(.notice) {
-  scroll-padding-bottom: 240px;
+.notice-slot:has(.notice) + div :is(a, button, input) {
+  scroll-margin-bottom: 240px;
 }
 
 body:has(.notice) .toasts {
