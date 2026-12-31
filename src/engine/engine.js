@@ -2120,13 +2120,17 @@ const weightId = (f, w, it) => {
   const k = slugOf(f.n) + '-' + w;
   return FONTS[k] && FONTS[k].group !== 'part' ? k : `gf:${f.n}:${w}`;
 };
-const lightest = (ws) => (ws.includes(200) ? 200 : ws[0]);
 const thinOf = (s, f) => {
   if (!s.thin) return;
   if (s.thin[f]) return s.thin[f];
   const g = familyOf(f);
+  const it = ital(f) && g?.it;
   return g
-    ? weightId(g, lightest(ital(f) && g.it ? g.it.ws : g.ws), ital(f) && g.it)
+    ? weightId(
+        g,
+        (it || g).ws.reduce((a, b) => (Math.abs(b - 200) < Math.abs(a - 200) ? b : a)),
+        it,
+      )
     : 'outfit-200';
 };
 // 正体和斜体互换，字重取最接近的

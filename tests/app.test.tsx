@@ -96,7 +96,8 @@ describe('挑选页', () => {
   });
 
   it('/vertical-ph 跳过来时，上下排的在前面', async () => {
-    const { destination } = vercel.redirects.find(({ source }) => source === '/vertical-ph') ?? {};
+    const { destination } =
+      vercel.redirects.find(({ source }) => source.startsWith('/vertical-ph')) ?? {};
     await open(destination ?? '');
     await drawn();
     const taller = cards().map((card) => {

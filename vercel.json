@@ -4,10 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/client",
   "redirects": [
-    { "source": "/onlyfans", "destination": "/", "permanent": true },
-    { "source": "/about", "destination": "/", "permanent": true },
+    { "source": "/onlyfans{/}?", "destination": "/", "permanent": true },
+    { "source": "/about{/}?", "destination": "/", "permanent": true },
     {
-      "source": "/vertical-ph",
+      "source": "/vertical-ph{/}?",
       "destination": "/make?view=pornhub&layout=stacked",
       "permanent": true
     }
