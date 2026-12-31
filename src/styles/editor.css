@@ -620,6 +620,11 @@ body:has(.editor) .toasts {
     display: none;
   }
 
+  /* 上面 30vh 是 Logo，列表留在它下面 */
+  .font-popup {
+    max-height: calc(70vh - 20px);
+  }
+
   /* 屏幕矮，分类排成一行，左右滑 */
   .font-categories {
     flex-wrap: nowrap;

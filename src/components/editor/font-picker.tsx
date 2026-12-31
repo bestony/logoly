@@ -286,7 +286,12 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
         <Caret />
       </Combobox.Trigger>
       <Combobox.Portal>
-        <Combobox.Positioner className="popup-layer" sideOffset={4} align="start">
+        <Combobox.Positioner
+          className="popup-layer"
+          sideOffset={4}
+          align="start"
+          {...(window.innerWidth <= 860 && BELOW_LOGO)}
+        >
           <Combobox.Popup className="popup font-popup" aria-label={t.font}>
             <Combobox.Input
               className="font-search"
@@ -331,6 +336,12 @@ function FontList({ style, name, font, recommended, loaded, onChange }: FontList
     </Combobox.Root>
   );
 }
+
+/** 手机上列表不翻到上面去，往上挪也不盖住 Logo，换字体时看得到变化 */
+const BELOW_LOGO = {
+  collisionAvoidance: { side: 'shift', align: 'shift' },
+  collisionPadding: { top: 0, bottom: 8, left: 8, right: 8 },
+} as const;
 
 /** 每行的高度，和样式表里的 .font-item 一致 */
 const ROW = 60;
