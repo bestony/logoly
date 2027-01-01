@@ -104,7 +104,7 @@ const ja: Messages = {
   },
   swapColors: '背景と文字の色を入れ替える',
   colorCode: '{color}のカラーコード',
-  badColor: 'カラーコードは #FF9900 や #F90 の形で入力してください',
+  badColor: '#FF9900 や #F90 の形で入力してください',
   lines: '名前の行数',
   lineCounts: { 1: '1行', 2: '2行' },
   icon: 'アイコン',
