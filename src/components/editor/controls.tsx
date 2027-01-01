@@ -183,7 +183,8 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
 
-      {spec.o.txt !== 'no' && (
+      {/* 拼字爱心不显示名字时，格子里还有字 */}
+      {(spec.o.txt !== 'no' || style.id === 'heart') && (
         <Section label={t.flip}>
           <Choices
             value={spec.flip ?? 'none'}

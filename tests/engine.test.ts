@@ -168,6 +168,48 @@ describe('engine', () => {
     }
   });
 
+  it.each(['h', 'v'])('YouTube 风格：色块里的后半段调小，色块跟着变小：%s', async (lay) => {
+    const spec = { style: 'youtube', fl: 'oswald-700', fc: 'noto-sans-sc-900' };
+    const p = { bg: '#ffffff', fg: '#111111', ac: '#ff0000', on: '#fffffe' };
+    const draw = async (sz?: [number, number]) => {
+      const { svg } = await render({ ...spec, o: { lay, side: 'last' }, p, sz }, 'EditMe');
+      const [, , top, bottom] = edges(svg, '#fffffe');
+      return { text: bottom - top, box: Number(/height="([\d.]+)"/.exec(svg)?.[1]) };
+    };
+    const [plain, small] = [await draw(), await draw([1, 0.5])];
+    expect(small.text).toBeCloseTo(plain.text / 2, 0);
+    expect(small.box).toBeCloseTo(plain.box / 2, 0);
+  });
+
+  it('优酷风格：两段字号不同还在同一条基线上，从右往左读时也跟着自己那段', async () => {
+    const spec = { style: 'youku', fl: 'outfit-700', fc: 'noto-sans-sc-900', o: { lay: 'h' } };
+    const p = { bg: '#ffffff', fg: '#111111', ac: '#ff0000' };
+    const height = async (name: string, color: string, sz?: [number, number]) => {
+      const [, , top, bottom] = edges((await render({ ...spec, p, sz }, name)).svg, color);
+      return { tall: bottom - top, bottom };
+    };
+    for (const name of ['EditMe', 'שלום קפה']) {
+      const [first, last] = [await height(name, '#111111'), await height(name, '#ff0000')];
+      const sz: [number, number] = [1, 0.5];
+      expect((await height(name, '#111111', sz)).tall, name).toBeCloseTo(first.tall, 0);
+      const less = await height(name, '#ff0000', sz);
+      expect(less.tall, name).toBeCloseTo(last.tall / 2, 0);
+      expect(less.bottom, name).toBeCloseTo(last.bottom / 2, 0);
+    }
+  });
+
+  it('拼字爱心：翻转只动格子里的字，次序和大小不变', async () => {
+    const spec = { style: 'heart', fl: 'inter-700', fc: 'noto-sans-sc-900' };
+    const o = { kind: 'tile', n: '5', txt: 'no' };
+    const p = { bg: '#ffffff', fg: '#111111', ac: '#ff0000', on: '#ffffff' };
+    const plain = await render({ ...spec, o, p }, 'EditMe');
+    for (const flip of ['h', 'v', 'r'] as const) {
+      const turned = await render({ ...spec, o, p, flip }, 'EditMe');
+      expect(turned.svg, flip).not.toBe(plain.svg);
+      expect([turned.w, turned.h]).toEqual([plain.w, plain.h]);
+    }
+  });
+
   /** 一种风格的所有选项搭配 */
   const allOptions = (style: string) =>
     STYLES[style].opts.reduce<Record<string, string>[]>(

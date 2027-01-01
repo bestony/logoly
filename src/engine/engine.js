@@ -773,7 +773,7 @@ const STYLES = [
         sw = H * 0.17,
         x0 = r.x0 - H * 0.62,
         x1 = r.x1 + H * 0.62,
-        y0 = Math.min(-H, r.y0) - H * 0.55,
+        y0 = Math.min(-H * (r.two ? c.z[0] : 1), r.y0) - H * 0.55,
         y1 = Math.max(0, r.y1) + H * 0.55,
         q = H * 0.5,
         m = (y0 + y1) / 2,
@@ -819,12 +819,13 @@ const STYLES = [
         H = cap(c.f);
       // 颜色跟着阅读顺序走：从右往左读的名字，前半段在右边
       const col = c.rtl && !v ? [c.p.ac, c.p.fg] : [c.p.fg, c.p.ac],
-        [a, b] = halves(c, v).map((t) => run(c.f, t, c.track)),
+        z = sizes(c, v),
+        [a, b] = halves(c, v).map((t, i) => run(c.f, t, c.track, z[i])),
         wa = a.x1 - a.x0,
         wb = b.x1 - b.x0;
       if (v) {
         const W = Math.max(wa, wb),
-          y = Math.max(0, a.y1) + H * 0.22 - Math.min(-H, b.y0);
+          y = Math.max(0, a.y1) + H * 0.22 - Math.min(-H * z[1], b.y0);
         return [
           text(a, col[0], (W - wa) / 2 - a.x0) + text(b, col[1], (W - wb) / 2 - b.x0, y),
           [0, a.y0, W, y + b.y1],
@@ -920,7 +921,7 @@ const STYLES = [
         S = solo ? H * 3 : v ? H * 2.3 : r.two ? (r.y1 - r.y0) * 1.05 : H * 1.75,
         W = c.cut === 'step' ? S * 1.08 : S * 0.94,
         w = r.x1 - r.x0,
-        y0 = solo ? 0 : v ? Math.min(-H, r.y0) - H * 0.5 - S : r.mid - S / 2,
+        y0 = solo ? 0 : v ? Math.min(-H * (r.two ? c.z[0] : 1), r.y0) - H * 0.5 - S : r.mid - S / 2,
         x0 = solo || !v ? 0 : w / 2 - W / 2;
       const g = playShape(c.cut, W, S)
         .map(
@@ -982,7 +983,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
-      const r = run(c.f, c.L.replace(/\s/g, '')),
+      const r = run(c.f, c.L.replace(/\s/g, ''), 0, 1, 'each'),
         g = r.gl.filter((x) => !x.q.empty),
         H = cap(c.f),
         bare = c.kind === 'bare' && !c.plain,
@@ -2470,24 +2471,27 @@ const STYLES = [
     },
   },
 ];
-// 一段直接写，另一段压在圆角色块上。k 里的尺寸都按字高算：色块的左右和上下留白、圆角、两段之间的距离
+// 一段直接写，另一段压在圆角色块上。k 里的尺寸都按字高算，色块跟着自己那段的字号变：色块的左右和上下留白、圆角、两段之间的距离
 function wordInBlock(c, k) {
   const H = cap(c.f),
     v = c.lay === 'v',
-    side = v ? c.side : flip(c, 'side', 'first', 'last').side;
+    side = v ? c.side : flip(c, 'side', 'first', 'last').side,
+    z = sizes(c, v);
   const [a, b] = halves(c, v).map((t, i) => {
-    const r = run(c.f, t, c.track),
-      box = (i === 0) === (side === 'first');
+    const r = run(c.f, t, c.track, z[i]),
+      box = (i === 0) === (side === 'first'),
+      K = H * z[i];
     return {
       r,
       box,
-      w: r.x1 - r.x0 + (box ? 2 * k.px * H : 0),
-      top: box ? Math.min(-H, r.y0) - k.py * H : Math.min(-H, r.y0),
-      bot: box ? Math.max(0, r.y1) + k.py * H : Math.max(0, r.y1),
+      K,
+      w: r.x1 - r.x0 + (box ? 2 * k.px * K : 0),
+      top: box ? Math.min(-K, r.y0) - k.py * K : Math.min(-K, r.y0),
+      bot: box ? Math.max(0, r.y1) + k.py * K : Math.max(0, r.y1),
     };
   });
   const part = (s, x, y, w) =>
-    (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, H * k.r) : '') +
+    (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, s.K * k.r) : '') +
     text(s.r, s.box ? c.p.on : c.p.fg, x + (w - (s.r.x1 - s.r.x0)) / 2 - s.r.x0, y);
   if (v) {
     const W = Math.max(a.w, b.w),
