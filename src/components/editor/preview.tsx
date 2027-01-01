@@ -53,6 +53,7 @@ interface EditorDrawingsProps {
 export function EditorDrawings({ spec, usable, children }: EditorDrawingsProps) {
   const drawings = useDrawing(
     useCallback(async (queue) => (usable ? drawForEditor(spec, queue) : undefined), [spec, usable]),
+    { follow: true },
   );
   return <DrawingsContext value={drawings}>{children}</DrawingsContext>;
 }

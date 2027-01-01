@@ -1,9 +1,10 @@
 import { act, render as mount } from '@testing-library/react';
+import { useCallback } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Markup, useLogo } from '~/components/logo-svg';
+import { Markup, useDrawing, useLogo } from '~/components/logo-svg';
 import * as engine from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
-import { type Design, draw } from '~/lib/draw';
+import { type Design, type DrawOptions, draw } from '~/lib/draw';
 
 vi.mock('~/engine/engine.js', async (original) => {
   const real = await original<typeof engine>();
@@ -233,6 +234,25 @@ function Logo({ spec }: { spec: FullSpec }) {
   return <Markup ref={ref} svg={value?.svg} />;
 }
 
+/** 每个 name 当作滑块停在一个位置，arrive 里是还在画的 */
+const slides = { shown: [] as string[], arrive: new Map<string, () => void>() };
+function Follow({ name }: { name: string }) {
+  const { shown, arrive } = slides;
+  const run = useCallback(
+    ({ signal }: DrawOptions) => {
+      signal?.addEventListener('abort', () => arrive.delete(name));
+      return new Promise<string>((resolve, reject) => {
+        arrive.set(name, () => (name === 'bad' ? reject(new Error(name)) : resolve(name)));
+      });
+    },
+    [name, arrive],
+  );
+  const { value, failed } = useDrawing(run, { follow: true });
+  const now = failed ? 'failed' : value;
+  if (now && now !== shown.at(-1)) shown.push(now);
+  return null;
+}
+
 describe('useLogo', () => {
   const full = (): FullSpec => ({ ...design(), id: 'x', ik: 0, sub: '' });
   const image = () => document.querySelector('.art img')?.getAttribute('src');
@@ -247,6 +267,35 @@ describe('useLogo', () => {
     expect(image()).toBe(before);
     await vi.waitFor(() => expect(image()).not.toBe(before));
     expect(names()).toEqual([a.name, c.name]);
+  });
+
+  it('拖滑块时画得再慢，图也跟着动，只跳过中间的', async () => {
+    const { shown, arrive } = slides;
+    const finish = (name: string) => act(async () => arrive.get(name)?.());
+    const { rerender, unmount } = mount(<Follow name="1" />);
+    for (const name of ['2', '3', '4']) rerender(<Follow name={name} />);
+    expect([...arrive.keys()]).toEqual(['1', '4']);
+    await finish('1');
+    for (const name of ['5', '6']) rerender(<Follow name={name} />);
+    expect([...arrive.keys()]).toEqual(['1', '4', '6']);
+    // 新的先好，旧的就不要了
+    await finish('6');
+    await finish('4');
+    expect(shown).toEqual(['1', '6']);
+
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rerender(<Follow name="bad" />);
+    rerender(<Follow name="7" />);
+    await finish('bad');
+    expect(shown).toEqual(['1', '6']);
+    await finish('7');
+    rerender(<Follow name="bad" />);
+    await finish('bad');
+    expect(shown).toEqual(['1', '6', '7', 'failed']);
+    log.mockRestore();
+    rerender(<Follow name="8" />);
+    unmount();
+    expect(arrive.has('8')).toBe(false);
   });
 
   it('不在了就不画，也不报错', async () => {

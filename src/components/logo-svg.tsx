@@ -20,10 +20,13 @@ export interface AsyncResult<T> {
 
 /**
  * 异步画图，run 要用 useCallback 包好，把收到的 queue 传给 lib/draw 的 draw：内容换掉或者组件不在了，
- * 排着队的就不画了。换内容时先留着旧图，新图好了再换，避免闪一下空白
+ * 排着队的就不画了。换内容时先留着旧图，新图好了再换，避免闪一下空白。
+ *
+ * follow：拖滑块时内容换得比画得快，每次都不画旧的，图就一直不动。这时最早要的那张照画照换，只跳过中间的
  */
 export function useDrawing<T>(
   run: (queue: Pick<DrawOptions, 'signal' | 'visible'>) => Promise<T>,
+  { follow = false } = {},
 ): AsyncResult<T> {
   const [result, setResult] = useState<{ value: T | undefined; failed: boolean }>({
     value: undefined,
@@ -40,23 +43,40 @@ export function useDrawing<T>(
       stop?.();
     };
   }, []);
+  /** 还没画好的，从早到晚 */
+  const waiting = useRef<AbortController[]>([]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt 变了就再画一次
   useEffect(() => {
     const control = new AbortController();
     const { signal } = control;
+    const list = waiting.current;
+    for (const old of list.splice(follow ? 1 : 0)) old.abort();
+    list.push(control);
+    /** 这张有结果了，比它早的就不要了。返回它是不是最新的 */
+    const arrive = () => {
+      for (const old of list.splice(0, list.indexOf(control) + 1)) if (old !== control) old.abort();
+      return !list.length;
+    };
     const visible = () => !element.current || !offScreen.has(element.current);
     run({ signal, visible }).then(
       (value) => {
-        if (!signal.aborted) setResult({ value, failed: false });
+        if (signal.aborted) return;
+        arrive();
+        setResult({ value, failed: false });
       },
       (error) => {
         if (signal.aborted) return;
         console.error(error);
-        setResult({ value: undefined, failed: true });
+        if (arrive()) setResult({ value: undefined, failed: true });
       },
     );
-    return () => control.abort();
-  }, [run, attempt]);
+  }, [run, follow, attempt]);
+  useEffect(() => {
+    const list = waiting.current;
+    return () => {
+      for (const old of list.splice(0)) old.abort();
+    };
+  }, []);
   return { ...result, retry, ref };
 }
 
