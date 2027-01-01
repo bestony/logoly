@@ -40,9 +40,12 @@ export function SiteFrame({ children }: { children: ReactNode }) {
               to="/{-$locale}"
               params={params}
               search={showingFavorites ? {} : { view: 'fav' }}
-              className={showingFavorites ? 'plain on' : 'plain'}
+              className={showingFavorites ? 'plain favorites on' : 'plain favorites'}
             >
-              {t.favorites} {favorites}
+              <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 5c-1.8 4.4-9.3 9-9.3 9z" />
+              </svg>
+              <span className="favorites-word">{t.favorites}</span> {favorites}
             </Link>
           </div>
         </header>

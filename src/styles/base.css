@@ -247,7 +247,7 @@ input[type="range"] {
   transform: scaleY(-1);
 }
 
-.menu-popup {
+.popup.menu-popup {
   max-height: var(--available-height);
   overflow-y: auto;
 }
@@ -273,7 +273,7 @@ input[type="range"] {
   padding: 0;
 }
 
-.small-menu {
+.popup.small-menu {
   width: min(420px, var(--available-width));
   max-height: var(--available-height);
   overflow-y: auto;
@@ -312,6 +312,30 @@ input[type="range"] {
   /* 放不下时先缩语言 */
   .site-tools > .plain {
     flex: none;
+  }
+
+  .language .select-trigger {
+    padding-inline: 8px;
+  }
+}
+
+.favorites {
+  gap: 6px;
+}
+
+.favorites .glyph {
+  display: none;
+}
+
+/* 有的语言“收藏”很长，手机上换成心形 */
+@media (max-width: 480px) {
+  .favorites .glyph {
+    display: block;
+  }
+
+  .favorites-word {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 

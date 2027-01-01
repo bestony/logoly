@@ -69,6 +69,8 @@
 
 .art {
   display: grid;
+  /* 图片再高也不把格子撑大，否则会偏到下面 */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: 100%;
