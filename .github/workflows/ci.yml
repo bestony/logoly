@@ -3,10 +3,12 @@ name: CI
 on:
   push:
     branches:
+      - main
       - master
       - v2-react
   pull_request:
     branches:
+      - main
       - master
       - v2-react
 
