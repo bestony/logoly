@@ -27,6 +27,7 @@ Once you pushed into your own repository, you may open a pull request.
 1. Install Node.js 22.12 or newer.
 2. Install dependencies with `npm install` (or `npm ci`).
 3. Start the site with `npm run dev`.
-4. Before you open a pull request, run `npm run check:fix`, `npm run typecheck`, `npm test` and `npm run build`.
+4. See the [Development Guide](docs/development.md) for how the code is organized.
+5. Before you open a pull request, run `npm run check:fix`, `npm run typecheck`, `npm test` and `npm run build`.
 
 > The project uses npm. Please don't use Bun, pnpm or yarn, so that `package-lock.json` stays the only lockfile.

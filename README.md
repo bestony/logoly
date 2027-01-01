@@ -1,87 +1,76 @@
-# Logoly
+<img align="right" src="https://postimg.aliavv.com/mbp/adpsj.png" alt="Logoly Pro">
 
-A minimal logo maker. Type a name and see finished logos in 26 styles, adjust the one you like, and download it as SVG, PDF, PNG or a full set of files. It works with names in Latin, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew and Thai.
+# Logoly —— A Pornhub Flavour Logo Generator
 
-![CI](https://github.com/bestony/logoly/actions/workflows/ci.yml/badge.svg) ![GitHub stars](https://img.shields.io/github/stars/bestony/logoly.svg?style=social)
+![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-9cf) ![CI](https://github.com/bestony/logoly/actions/workflows/ci.yml/badge.svg) ![GitHub last commit](https://img.shields.io/github/last-commit/bestony/logoly.svg) ![GitHub issues](https://img.shields.io/github/issues/bestony/logoly.svg) ![GitHub stars](https://img.shields.io/github/stars/bestony/logoly.svg?style=social)
 
-This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub and OnlyFans style logos, is on the `master` branch. Its `/onlyfans` and `/vertical-ph` addresses redirect to the new pages, set up in `vercel.json`.
+**A Simple Online Logo Generator for People Who Want to Design Logos Easily.**
+
+Type a name and see it as finished logos: in the PornHub style, and in 25 more.
+
+## Screenshot
+
+![The home page: the name Logoly as logos in different styles](docs/images/wall.png)
+
+![The editor: a PornHub style logo with its font, colors and downloads](docs/images/editor.png)
 
 ## Features
 
-- 26 styles, filled with the name as you type. The PornHub style from version 1 comes first, side by side or stacked
-- Pick from the whole Google Fonts library: 1690 font families, with every weight and italic
-- Change the font, colors, icon, layout, line breaks, letter case and spacing, with undo
-- See the logo in a navigation bar, a browser tab, as an app icon and in one color
-- Download one SVG, PDF, PNG or `favicon.ico`, a zip with every website icon, or a zip with light, dark and one-color logos, an avatar, favicons and app icons
-- Save favorites in the browser
-- 28 languages, each with its own address: English at `/`, Chinese at `/zh`, Japanese at `/ja` and so on
-- Every style has its own page, such as `/overlap/make` and `/zh/overlap/make`
+- generate logos like **PornHub**, side by side or stacked, and in 25 other styles
+- download your own logo in PNG/SVG/PDF format, as website icons with a `favicon.ico`, or as a full set of files
+- customize the font: 1690 families from Google Fonts, in every weight and italic
+- customize the colors, icon, layout, letter case and spacing, with undo
+- see the logo in a navigation bar, in a browser tab, as an app icon and in one color
+- write the name in Latin, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew or Thai letters
+- use the site in 28 languages
+- save favorites in your browser
 
-Logos are drawn in the browser. There is no server of our own, and the text in every SVG and PDF is already converted to paths.
+Logos are drawn in your browser, and the name is never uploaded. The text in every SVG and PDF is already converted to paths, so the files look the same everywhere.
 
-## Get started
+## How to Use
 
-You need Node.js 22.12 or newer and npm.
+1. open the Logoly website: [https://www.logoly.pro/](https://www.logoly.pro/)
+2. type your name in the box
+3. click a logo you like, or choose a style from the menu first
+4. change the font, colors and layout as you like
+5. click **Download full set**, or **Single file** for one PNG, SVG, PDF or favicon
 
-```sh
-npm install
-npm run dev
-```
+## Changelog
 
-| Command             | What it does                                       |
-| ------------------- | -------------------------------------------------- |
-| `npm run dev`       | Start the development server                       |
-| `npm run build`     | Build static pages into `dist/client`              |
-| `npm run preview`   | Serve the build                                    |
-| `npm run check`     | Check formatting and lint with Biome (`check:fix`) |
-| `npm run typecheck` | Check types                                        |
-| `npm test`          | Run the tests                                      |
-| `npm run fonts`     | Refresh the addresses of the Google Fonts files    |
+See [Changelog](Changelog.md). This is version 2, rewritten in React. Version 1, the Vue app, is [still in the history](https://github.com/bestony/logoly/tree/9603ac669f5505fb7ad2d1bfbe134b3c5b04836d).
 
-## How it is built
+## How to Contribute
 
-[TanStack Start](https://tanstack.com/start) with TanStack Router and TanStack Store, React and TypeScript. Every page is prerendered, so any static host can serve `dist/client`. `vercel.json` sets this up for Vercel.
+For those who want to request new features or submit bug reports, click [this link](https://github.com/bestony/logoly/issues/new/choose) to open a new issue.
 
-```
-src/
-  engine/      the logo engine: name and options in, SVG paths out. No React, no page code
-  i18n/        languages. languages/ holds one file of interface text per language
-  content/     texts in Markdown: pages/ (about, privacy, terms…) and styles/ (about one style)
-  lib/         generating designs, palettes, exporting files
-  stores/      name, favorites and generated designs, saved in localStorage
-  components/  the pages and the editor. Selects, the font list, the header menu and messages use Base UI
-  routes/      TanStack Router files; {-$locale} is the optional language prefix
-public/fonts/  fonts the engine loads when a design needs them, with their licenses
-```
+For those who want to play around with this project, read the `Get Started` section, then the [Development Guide](docs/development.md): how the code is organized, how to add a style or a language, and how search engines, statistics and ads are set up.
 
-To add a style, add an entry to `STYLES` in `src/engine/engine.js` and its names to every file in `src/i18n/languages`. The tests fail when a translation is missing.
+Before you open a pull request, I suggest you read the [Contributing Guide](Contributing.md).
 
-To add a language, add it to `src/i18n/locales.ts`, then copy `src/i18n/languages/en.ts` and the `en.md` files in `src/content/pages` and translate them. The page, the sitemap and the language menu follow by themselves.
+## Requirements
 
-`/overlap` and `/zh/overlap` are for a text about one style. Write it in `src/content/styles`, as the [README there](src/content/styles/README.md) explains. A page without text stays out of search engines.
+- Node.js 22.12+
+- npm (official package manager; please don't submit other lockfiles)
 
-The fonts in `public/fonts` cover every style on the wall. The rest of the Google Fonts library is not in this repository: `public/fonts/google` holds the list and the address of each file, and the browser downloads a font from `fonts.gstatic.com` when someone looks at it. The name never goes to Google. When Google updates its fonts, run `npm run fonts` and commit the result.
+## Get Started
 
-To make Chinese the default language, change `DEFAULT_LOCALE` in `src/i18n/locales.ts`.
+1. clone this project
+2. install dependencies with `npm install` (or `npm ci` for a clean install) at the project root directory
+3. start the development server with `npm run dev`
+4. make changes
+5. check them with `npm run check`, `npm run typecheck` and `npm test`
+6. build with `npm run build`
 
-### Search engines
+## Related Project
 
-`src/lib/seo.ts` writes the title, description, share information and language versions of every page. The addresses use `SITE_URL` in `src/lib/site.ts`, which is the www address, because `logoly.pro` redirects there. If that changes, change `SITE_URL` and `public/robots.txt` together.
+- [Logoly.pro MiniProgram](https://github.com/GHLandy/logoly-pro)
 
-### Analytics
+## Sponsors
 
-Google Analytics and Microsoft Clarity start only on `logoly.pro` and `www.logoly.pro`, see `src/lib/analytics.ts`. Clarity records the page, so everything that shows a name carries `data-clarity-mask="true"`, and logos are drawn as images, because Clarity can't mask the paths of an SVG in the page. `tests/pages.test.tsx` checks this.
+[<img src="https://postimg.aliavv.com/picgo/20190331211014.png" height="40" alt="LeanCloud">](http://www.leancloud.app/)
 
-In the European Economic Area, the United Kingdom and Switzerland, neither script is loaded until the visitor agrees, see `src/stores/consent.ts`. The pages are static, so the country comes from Vercel: the `/region` rules in `vercel.json` answer with one of two files in `public/geo`. When the country is unknown the site asks too. On other hosts nothing is asked or loaded, but “Cookie choices” in the footer still shows the notice.
+## LICENSE
 
-### Ads
+[WTFPL 2](LICENSE) for the code. The fonts in this repository keep their own [SIL Open Font License 1.1](public/fonts/licenses). Fonts loaded from Google are under the OFL, Apache 2.0 or Ubuntu Font Licence. The icons come from Lucide, under the [ISC license](src/engine/lucide-LICENSE.txt).
 
-Google AdSense Auto ads load only on `logoly.pro` and `www.logoly.pro`, and only when `/region` says the visitor is outside those places, see `src/lib/ads.ts`. Showing ads there needs a consent tool certified by Google, and the notice on this site only asks about statistics. AdSense decides where the ads go; the editor makes room for an ad fixed to the edge of the screen, so it can’t cover the download buttons.
-
-## Contributing
-
-Open an [issue](https://github.com/bestony/logoly/issues/new/choose) to report a bug or ask for a feature. To work on the code, read the [contributing guide](Contributing.md). Changes are listed in the [changelog](Changelog.md).
-
-## License
-
-The code is under [WTFPL 2](LICENSE). The fonts in this repository keep their own SIL Open Font License 1.1, in [`public/fonts/licenses`](public/fonts/licenses). The fonts loaded from Google are under the OFL, Apache 2.0 or Ubuntu Font Licence; the list in `public/fonts/google/index.json` says which. The icons come from Lucide under the [ISC license](src/engine/lucide-LICENSE.txt).
+Logoly is not affiliated with Pornhub.
