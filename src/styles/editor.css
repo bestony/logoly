@@ -562,9 +562,14 @@ input[type="color"]::-webkit-color-swatch {
   border-color: light-dark(#c4261d, #ff8a80);
 }
 
-/* 几种格式排得进一行 */
+/* 几种格式平分一行，俄文那样长的也排得下 */
+.row.formats {
+  gap: 6px;
+}
+
 .formats .plain {
-  padding: 0 12px;
+  flex: 1 0 auto;
+  padding: 0 6px;
 }
 
 /* 网站图标的实际大小 */
