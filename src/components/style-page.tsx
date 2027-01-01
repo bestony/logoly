@@ -63,7 +63,7 @@ export function StylePage({ style, text }: { style: string; text: string }) {
 function Sample({ spec }: { spec: FullSpec }) {
   const { value } = useLogo(spec);
   return (
-    <span className={cardClass(spec, value)} style={cardColors(spec)}>
+    <span className={cardClass(spec)} style={cardColors(spec)}>
       <span className="open">
         <Markup svg={value?.svg} />
       </span>

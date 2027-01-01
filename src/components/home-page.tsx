@@ -3,13 +3,13 @@ import { useSelector } from '@tanstack/react-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clean, fits, STYLES, stat } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
-import type { Spec } from '~/engine/types';
+import type { FullSpec, Spec } from '~/engine/types';
 import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
 import { localeParam } from '~/i18n/locales';
 import { fill } from '~/i18n/messages';
 import { stylePageText } from '~/i18n/style-pages';
 import { useI18n } from '~/i18n/use-i18n';
-import { resolveSpec, specKey } from '~/lib/specs';
+import { type Brief, iconKey, resolveSpec, specKey } from '~/lib/specs';
 import { useDebounced } from '~/lib/use-debounced';
 import type { useEditing } from '~/lib/use-editing';
 import {
@@ -55,7 +55,7 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
     () => briefOf({ name: settledName, sub: settledSub, field }),
     [settledName, settledSub, field],
   );
-  const [Editor, loadEditor] = useEditor();
+  const [Editor, loadEditor] = useEditor(Boolean(editing));
 
   const { t: usableName, bad } = clean(brief.name);
 
@@ -77,7 +77,7 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
       stackedFirst && style
         ? [...list.filter(stacked), ...list.filter((spec) => !stacked(spec))]
         : list;
-    return ordered.map((spec) => resolveSpec(spec, brief));
+    return ordered.map((spec) => resolveOnce(spec, brief));
   }, [showingFavorites, favorites, specs, style, stackedFirst, brief]);
   const saved = useMemo(() => favoriteKeys(favorites, brief), [favorites, brief]);
 
@@ -91,17 +91,21 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
     setBrief(patch);
     leaveFavorites();
   };
+  /** 点开时才读墙上的顺序，这样 open 不用跟着墙变，别的卡片也就不用更新 */
+  const order = useRef(visible);
+  useEffect(() => {
+    order.current = visible;
+  }, [visible]);
   const open = useCallback(
-    (index: number) => {
+    ({ id: logo, style }: FullSpec) => {
       loadEditor();
-      const { id: logo, style } = visible[index];
       navigate({
         to: '/{-$locale}/$style/make',
         params: { locale: localeParam(locale), style },
-        state: { editing: { logo, ids: visible.map(({ id }) => id) } },
+        state: { editing: { logo, ids: order.current.map(({ id }) => id) } },
       });
     },
-    [visible, loadEditor, navigate, locale],
+    [loadEditor, navigate, locale],
   );
 
   // 读过保存的内容才知道有哪些方案。刷新之后找不到的，就留在墙上
@@ -140,8 +144,7 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
     returning.current = undefined;
   }, [editing]);
   const toggle = useCallback(
-    (spec: (typeof visible)[number]) =>
-      toggleFavorite(spec, showingFavorites ? spec.id : undefined),
+    (spec: FullSpec) => toggleFavorite(spec, showingFavorites ? spec.id : undefined),
     [showingFavorites],
   );
 
@@ -233,13 +236,13 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
         </p>
 
         <div className="wall wrap" ref={wall}>
-          {visible.map((spec, index) => (
+          {visible.map((spec) => (
             <LogoCard
               key={spec.id}
               spec={spec}
-              index={index}
               favorite={saved.has(specKey(spec))}
               onOpen={open}
+              onAim={loadEditor}
               onToggleFavorite={toggle}
             />
           ))}
@@ -272,8 +275,29 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
   );
 }
 
-/** 微调用得到的代码不少，等 Logo 墙出来了再下载。没下载成的话，点开时再试 */
-function useEditor() {
+const resolved = new WeakMap<Spec, FullSpec>();
+
+/** 内容没变就返回上次那个对象，点爱心、再来一些的时候，没变的卡片不用更新 */
+function resolveOnce(spec: Spec, brief: Brief): FullSpec {
+  const last = resolved.get(spec);
+  if (
+    last &&
+    last.name === (spec.name || brief.name) &&
+    last.sub === (spec.sub ?? brief.sub) &&
+    last.icon === iconKey(spec, brief.field)
+  ) {
+    return last;
+  }
+  const full = resolveSpec(spec, brief);
+  resolved.set(spec, full);
+  return full;
+}
+
+/** 先让开头几屏的字体下载，过这么久再找空闲 */
+const EDITOR_DELAY = 2000;
+
+/** 微调用得到的代码不少，等浏览器空下来，或者快要点开时再下载。没下载成的话，下次再试 */
+function useEditor(editing: boolean) {
   const [Editor, setEditor] = useState<typeof import('./editor/editor').Editor>();
   const load = useCallback(
     () =>
@@ -283,9 +307,23 @@ function useEditor() {
       ),
     [],
   );
+  // 刷新时正在微调，页面要靠它才打得开，不能等
   useEffect(() => {
-    load();
-  }, [load]);
+    if (editing) {
+      load();
+      return;
+    }
+    let idle = 0;
+    const timer = setTimeout(() => {
+      // Safari 没有 requestIdleCallback
+      if (window.requestIdleCallback) idle = requestIdleCallback(load);
+      else load();
+    }, EDITOR_DELAY);
+    return () => {
+      clearTimeout(timer);
+      window.cancelIdleCallback?.(idle);
+    };
+  }, [editing, load]);
   return [Editor, load] as const;
 }
 
