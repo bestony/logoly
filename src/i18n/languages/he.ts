@@ -39,13 +39,16 @@ const he: Messages = {
   more: 'הצגת עוד',
   filterLabel: 'סינון לפי סגנון',
   all: 'הכול',
-  hiddenNote: {
-    one: 'סגנון אחד מוסתר כרגע: {list}.',
-    two: 'שני סגנונות מוסתרים כרגע: {list}.',
-    other: '{count} סגנונות מוסתרים כרגע: {list}.',
+  moreStyles: 'עוד סגנונות',
+  searchStyles: 'חיפוש סגנון',
+  noStyle: 'לא נמצא סגנון.',
+  styleGroups: {
+    brand: 'סגנונות של מותגים',
+    text: 'טקסט',
+    shape: 'בלוקים ומסגרות',
+    mark: 'סמלים ודוגמאות',
+    hidden: 'מוסתרים כרגע',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'התווים האלה הושמטו כי הם לא קיימים בגופנים: {chars}.',
   noFavorites: 'עדיין לא נשמר כלום. לחצו על הלב בלוגו שמוצא חן בעיניכם.',
   noMatch: 'הסגנון הזה לא מתאים לשם. נסו סגנון אחר.',
@@ -457,7 +460,7 @@ const he: Messages = {
     travel: 'תיירות',
   },
 
-  // Why a style can’t be used with a name. Shown inside hiddenItem and notFit, so no capital and no period
+  // Why a style can’t be used with a name. Shown inside notFit and in the style window, so no capital and no period
   reasons: {
     unusable: 'אין בשם תווים שאפשר להשתמש בהם',
     latinOnly: 'אותיות לטיניות בלבד',

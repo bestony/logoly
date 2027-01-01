@@ -39,12 +39,16 @@ const hu: Messages = {
   more: 'Több logó',
   filterLabel: 'Szűrés stílus szerint',
   all: 'Összes',
-  hiddenNote: {
-    one: '{count} stílus most nem látható: {list}.',
-    other: '{count} stílus most nem látható: {list}.',
+  moreStyles: 'További stílusok',
+  searchStyles: 'Stílus keresése',
+  noStyle: 'Nincs ilyen stílus.',
+  styleGroups: {
+    brand: 'Márkastílusok',
+    text: 'Szöveg',
+    shape: 'Blokkok és keretek',
+    mark: 'Ikonok és minták',
+    hidden: 'Most nem látható',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Kimaradt karakterek, mert nincsenek meg a betűtípusokban: {chars}.',
   noFavorites: 'Még nincs mentett logód. Koppints a szívre annál, amelyik tetszik.',
   noMatch: 'Ez a stílus nem illik a névhez. Próbálj ki egy másikat.',
@@ -462,7 +466,7 @@ const hu: Messages = {
     travel: 'Utazás',
   },
 
-  // Why a style can’t be used with a name. Shown inside hiddenItem and notFit, so no capital and no period
+  // Why a style can’t be used with a name. Shown inside notFit and in the style window, so no capital and no period
   reasons: {
     unusable: 'a névben nincs használható karakter',
     latinOnly: 'csak latin betűkkel működik',

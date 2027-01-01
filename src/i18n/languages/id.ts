@@ -39,9 +39,16 @@ const id: Messages = {
   more: 'Tampilkan lagi',
   filterLabel: 'Filter menurut gaya',
   all: 'Semua',
-  hiddenNote: { other: '{count} gaya disembunyikan untuk saat ini: {list}.' },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
+  moreStyles: 'Gaya lainnya',
+  searchStyles: 'Cari gaya',
+  noStyle: 'Gaya tidak ditemukan.',
+  styleGroups: {
+    brand: 'Gaya merek',
+    text: 'Teks',
+    shape: 'Blok dan bingkai',
+    mark: 'Ikon dan pola',
+    hidden: 'Disembunyikan saat ini',
+  },
   missingNote: 'Dihilangkan karena tidak ada di font: {chars}.',
   noFavorites: 'Belum ada yang disimpan. Tekan ikon hati pada logo yang Anda suka.',
   noMatch: 'Gaya ini tidak cocok untuk nama tersebut. Coba gaya lain.',
@@ -471,7 +478,7 @@ const id: Messages = {
     travel: 'Perjalanan',
   },
 
-  // Alasan sebuah gaya tidak bisa dipakai. Tampil di dalam hiddenItem dan notFit, jadi tanpa huruf besar dan titik
+  // Alasan sebuah gaya tidak bisa dipakai. Tampil di dalam notFit dan di jendela gaya, jadi tanpa huruf besar dan titik
   reasons: {
     unusable: 'nama tidak berisi karakter yang bisa dipakai',
     latinOnly: 'hanya untuk huruf Latin',

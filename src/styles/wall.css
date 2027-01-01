@@ -5,35 +5,15 @@
   align-items: end;
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  overflow-x: auto;
-  padding-block: 16px 8px;
-  scrollbar-width: thin;
-}
-
-.tabs a {
-  flex: none;
-  display: flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 11px;
-  border-radius: 8px;
-  text-decoration: none;
-}
-
-.tabs a.on {
-  background: var(--ink);
-  color: var(--bg);
-}
-
 .note,
 .progress {
   margin-block: 0 8px;
   color: var(--soft);
   font-size: 14px;
+}
+
+.note:empty {
+  margin: 0;
 }
 
 .progress {
@@ -188,15 +168,6 @@
 
   .form > .select {
     grid-column: span 2;
-  }
-
-  .tabs {
-    flex-wrap: nowrap;
-  }
-
-  .tabs a {
-    height: 44px;
-    padding: 0 14px;
   }
 
   .open .art img {

@@ -427,6 +427,7 @@ input[type="range"] {
   flex-direction: column;
   width: 100%;
   max-height: 100%;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--bg);
@@ -459,7 +460,7 @@ input[type="range"] {
   max-width: 780px;
 }
 
-.languages-body {
+.search-body {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -489,15 +490,17 @@ input[type="range"] {
 }
 
 /* 搜到的变少时窗口不跟着变矮 */
-.language-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-content: start;
-  gap: 8px;
+.search-found {
   height: 406px;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 20px 20px;
+}
+
+.language-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .language-grid a {
@@ -538,10 +541,13 @@ input[type="range"] {
     place-items: start center;
   }
 
-  .language-grid {
-    grid-template-columns: 1fr 1fr;
+  .search-found {
     height: auto;
     min-height: 120px;
+  }
+
+  .language-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

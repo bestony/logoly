@@ -13,6 +13,7 @@ How the site is built and what to change where. To set it up, see [Get Started](
 | `npm run typecheck` | Check types                                        |
 | `npm test`          | Run the tests                                      |
 | `npm run fonts`     | Refresh the addresses of the Google Fonts files    |
+| `npm run pictures`  | Draw the small picture of each style               |
 
 ## How it is built
 
@@ -28,9 +29,10 @@ src/
   components/  the pages and the editor. Selects, menus, windows and messages use Base UI
   routes/      TanStack Router files; {-$locale} is the optional language prefix
 public/fonts/  fonts the engine loads when a design needs them, with their licenses
+public/pictures/  a small picture of each style, drawn by the engine, for the style filter
 ```
 
-To add a style, add an entry to `STYLES` in `src/engine/engine.js` and its names to every file in `src/i18n/languages`. The tests fail when a translation is missing.
+To add a style, add an entry to `STYLES` in `src/engine/engine.js` and its names to every file in `src/i18n/languages`. Put it in a group in `src/lib/style-groups.ts`, give it a picture in `scripts/style-pictures.mjs` and run `npm run pictures`. The tests fail when one of these is missing.
 
 To add a language, add it to `src/i18n/locales.ts`, then copy `src/i18n/languages/en.ts` and the `en.md` files in `src/content/pages` and translate them. The pages, the sitemap and the language window follow by themselves.
 
