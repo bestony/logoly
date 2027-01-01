@@ -1,31 +1,70 @@
-import { useCallback } from 'react';
+import { createContext, type ReactNode, useCallback, useContext } from 'react';
 import { clean, isDark, mark, render } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { useI18n } from '~/i18n/use-i18n';
 import { iconMarkup, isSquare } from '~/lib/specs';
-import { Markup, useDrawing } from '../logo-svg';
+import { type AsyncResult, Markup, useDrawing } from '../logo-svg';
+
+const BLACK = '#000000';
+const WHITE = '#ffffff';
+
+/** 制作页上要摆出来的图，都是 SVG */
+interface Drawings {
+  logo: string;
+  small: string;
+  black: string;
+  white: string;
+}
+
+/**
+ * 制作页每改一下，要画的都在这里。
+ * 主图不能换色变成单色版：单色版另有一套黑白配色。黑版和白版只差最后填的颜色，画一次就够。
+ */
+export async function drawForEditor(spec: FullSpec): Promise<Drawings> {
+  const icon = iconMarkup(spec.icon);
+  const [logo, small, black] = await Promise.all([
+    render(spec, spec.name, icon),
+    mark(spec, spec.name, icon),
+    render(spec, spec.name, icon, { mono: BLACK }),
+  ]);
+  return {
+    logo: logo.svg,
+    small: small.svg,
+    black: black.svg,
+    white: black.svg.replaceAll(BLACK, WHITE),
+  };
+}
+
+const DrawingsContext = createContext<AsyncResult<Drawings | undefined>>({
+  value: undefined,
+  failed: false,
+  retry: () => {},
+});
+export const useEditorDrawings = () => useContext(DrawingsContext);
+
+interface EditorDrawingsProps {
+  spec: FullSpec;
+  /** 名字适合这种风格。不适合时不画 */
+  usable: boolean;
+  children: ReactNode;
+}
+
+/** 预览和下载栏共用一份图。放在 context 里，图画好时只更新用到图的地方，不带着整个制作页再渲染一遍 */
+export function EditorDrawings({ spec, usable, children }: EditorDrawingsProps) {
+  const drawings = useDrawing(
+    useCallback(async () => (usable ? drawForEditor(spec) : undefined), [spec, usable]),
+  );
+  return <DrawingsContext value={drawings}>{children}</DrawingsContext>;
+}
 
 interface Props {
   spec: FullSpec;
-  /** 名字适合这种风格。不适合时保留上一次画好的样子 */
-  usable: boolean;
   onStep: ((direction: 1 | -1) => void) | undefined;
 }
 
-export function Preview({ spec, usable, onStep }: Props) {
+export function Preview({ spec, onStep }: Props) {
   const { t } = useI18n();
-  const draw = useCallback(async () => {
-    if (!usable) return undefined;
-    const icon = iconMarkup(spec.icon);
-    const [logo, small, black, white] = await Promise.all([
-      render(spec, spec.name, icon),
-      mark(spec, spec.name, icon),
-      render(spec, spec.name, icon, { mono: '#000000' }),
-      render(spec, spec.name, icon, { mono: '#ffffff' }),
-    ]);
-    return { logo: logo.svg, small: small.svg, black: black.svg, white: white.svg };
-  }, [spec, usable]);
-  const { value, failed, retry } = useDrawing(draw);
+  const { value, failed, retry } = useEditorDrawings();
 
   const { bg, fg } = spec.p;
   return (

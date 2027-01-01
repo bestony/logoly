@@ -16,7 +16,7 @@ import {
 } from '~/stores/generator';
 import { Controls } from './controls';
 import { ExportBar } from './export-bar';
-import { Preview } from './preview';
+import { EditorDrawings, Preview } from './preview';
 import { useDraft } from './use-draft';
 
 interface Props {
@@ -91,34 +91,36 @@ export function Editor({ opened, ids, onStep, onClose }: Props) {
   return (
     <main className="editor" aria-label={t.editor} onKeyDown={onKeyDown} ref={page} tabIndex={-1}>
       <h1 className="only-read">{fill(t.makeTitle, { style: styleName(t, spec.style) })}</h1>
-      <div className="editor-grid">
-        <Preview spec={spec} usable={!problem} onStep={ids.length > 1 ? step : undefined} />
-        <div className="side">
-          <div className="bar">
-            <button type="button" className="plain back" onClick={() => onClose(spec)}>
-              {t.back}
-            </button>
-            <button type="button" className="plain" disabled={!canUndo} onClick={undo}>
-              {t.undo}
-            </button>
-            <button type="button" className="plain" disabled={!changed} onClick={reset}>
-              {t.reset}
-            </button>
-            <button
-              type="button"
-              className="plain"
-              aria-pressed={ownFavorite || saved.has(specKey(spec))}
-              onClick={() => toggleFavorite(spec, ownFavorite ? spec.id : undefined)}
-            >
-              {t.save}
-            </button>
+      <EditorDrawings spec={spec} usable={!problem}>
+        <div className="editor-grid">
+          <Preview spec={spec} onStep={ids.length > 1 ? step : undefined} />
+          <div className="side">
+            <div className="bar">
+              <button type="button" className="plain back" onClick={() => onClose(spec)}>
+                {t.back}
+              </button>
+              <button type="button" className="plain" disabled={!canUndo} onClick={undo}>
+                {t.undo}
+              </button>
+              <button type="button" className="plain" disabled={!changed} onClick={reset}>
+                {t.reset}
+              </button>
+              <button
+                type="button"
+                className="plain"
+                aria-pressed={ownFavorite || saved.has(specKey(spec))}
+                onClick={() => toggleFavorite(spec, ownFavorite ? spec.id : undefined)}
+              >
+                {t.save}
+              </button>
+            </div>
+            <div className="controls">
+              <Controls spec={spec} revision={revision} fallbackName={brief.name} change={change} />
+            </div>
+            <ExportBar spec={spec} problem={problem} />
           </div>
-          <div className="controls">
-            <Controls spec={spec} revision={revision} fallbackName={brief.name} change={change} />
-          </div>
-          <ExportBar spec={spec} problem={problem} />
         </div>
-      </div>
+      </EditorDrawings>
     </main>
   );
 }

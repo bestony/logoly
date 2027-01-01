@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { clean, contrast, mark, STYLES } from '~/engine/engine.js';
+import { clean, contrast, STYLES } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
 import { fill } from '~/i18n/messages';
@@ -21,9 +21,9 @@ import {
   svgBlob,
 } from '~/lib/export';
 import { pdfBlob } from '~/lib/pdf';
-import { iconMarkup } from '~/lib/specs';
 import { Markup, useDrawing } from '../logo-svg';
 import { SelectBox } from '../select-box';
+import { useEditorDrawings } from './preview';
 
 /** 低于这个对比度，字基本看不清 */
 const LOWEST_CONTRAST = 1.6;
@@ -179,12 +179,6 @@ export function ExportBar({ spec, problem }: Props) {
         : hasLowContrast(spec)
           ? t.lowContrast
           : '';
-  const { value: icon } = useDrawing(
-    useCallback(
-      async () => (disabled ? undefined : (await mark(spec, spec.name, iconMarkup(spec.icon))).svg),
-      [spec, disabled],
-    ),
-  );
 
   return (
     <div className="export">
@@ -275,11 +269,7 @@ export function ExportBar({ spec, problem }: Props) {
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: 一排按钮，不是表单 */}
         <div className="row site-icons" role="group" aria-label="Favicon">
-          <span className="icon-sizes">
-            {PREVIEW_SIZES.map((length) => (
-              <Markup key={length} svg={icon} style={{ width: length, height: length }} />
-            ))}
-          </span>
+          <SmallIcons />
           <button type="button" className="plain" disabled={disabled} onClick={saveIco}>
             favicon.ico
           </button>
@@ -292,6 +282,17 @@ export function ExportBar({ spec, problem }: Props) {
         {status || warning}
       </p>
     </div>
+  );
+}
+
+function SmallIcons() {
+  const { value } = useEditorDrawings();
+  return (
+    <span className="icon-sizes">
+      {PREVIEW_SIZES.map((length) => (
+        <Markup key={length} svg={value?.small} style={{ width: length, height: length }} />
+      ))}
+    </span>
   );
 }
 
