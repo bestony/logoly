@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/client",
+  "trailingSlash": false,
   "redirects": [
     { "source": "/onlyfans{/}?", "destination": "/", "permanent": true },
     { "source": "/make{/}?", "destination": "/", "permanent": true },
@@ -11,7 +12,18 @@
       "source": "/vertical-ph{/}?",
       "destination": "/pornhub/make?layout=stacked",
       "permanent": true
-    }
+    },
+    { "source": "/tiktok{/}?", "destination": "/", "permanent": true },
+    { "source": "/twitch{/}?", "destination": "/", "permanent": true },
+    { "source": "/youtube{/}?", "destination": "/", "permanent": true },
+    { "source": "/netflix{/}?", "destination": "/", "permanent": true },
+    { "source": "/instagram{/}?", "destination": "/", "permanent": true },
+    { "source": "/spotify{/}?", "destination": "/", "permanent": true },
+    { "source": "/whatsapp{/}?", "destination": "/", "permanent": true },
+    { "source": "/twitter{/}?", "destination": "/", "permanent": true },
+    { "source": "/xiaohongshu{/}?", "destination": "/", "permanent": true },
+    { "source": "/snapchat{/}?", "destination": "/", "permanent": true },
+    { "source": "/discord{/}?", "destination": "/", "permanent": true }
   ],
   "rewrites": [
     {
