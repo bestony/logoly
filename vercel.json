@@ -15,7 +15,6 @@
     },
     { "source": "/tiktok{/}?", "destination": "/", "permanent": true },
     { "source": "/twitch{/}?", "destination": "/", "permanent": true },
-    { "source": "/youtube{/}?", "destination": "/", "permanent": true },
     { "source": "/netflix{/}?", "destination": "/", "permanent": true },
     { "source": "/instagram{/}?", "destination": "/", "permanent": true },
     { "source": "/spotify{/}?", "destination": "/", "permanent": true },

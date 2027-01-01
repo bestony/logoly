@@ -87,7 +87,6 @@ describe('首页', () => {
       '/vertical-ph{/}?': '/pornhub/make?layout=stacked',
       '/tiktok{/}?': '/',
       '/twitch{/}?': '/',
-      '/youtube{/}?': '/',
       '/netflix{/}?': '/',
       '/instagram{/}?': '/',
       '/spotify{/}?': '/',
