@@ -13,6 +13,7 @@
 
 /* 四周留出选中和焦点的框，再往外挪回来，第一张和上面的输入框对齐 */
 .style-row nav {
+  --fade: 56px;
   --start: 0px;
   --end: 0px;
   display: flex;
@@ -40,20 +41,20 @@
 }
 
 .style-row[data-before] nav {
-  --start: 56px;
+  --start: var(--fade);
 }
 
 .style-row[data-after] nav {
-  --end: 56px;
+  --end: var(--fade);
 }
 
 [dir="rtl"] .style-row[data-before] nav {
   --start: 0px;
-  --end: 56px;
+  --end: var(--fade);
 }
 
 [dir="rtl"] .style-row[data-after] nav {
-  --start: 56px;
+  --start: var(--fade);
 }
 
 [dir="rtl"] .style-row[data-after]:not([data-before]) nav {
@@ -86,6 +87,8 @@
   max-width: 100%;
   hyphens: auto;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+  word-break: keep-all;
 }
 
 .picture {
@@ -273,15 +276,16 @@
   }
 
   .style-row nav {
+    --fade: 36px;
     gap: 0;
   }
 
   .style-filter .style {
-    width: 82px;
+    width: 78px;
   }
 
   .style-filter .picture {
-    width: 74px;
+    width: 70px;
   }
 
   .styles .search-found {
@@ -289,7 +293,7 @@
   }
 
   .style-grid {
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   }
 
   .unfit-grid {

@@ -45,7 +45,7 @@ const en = {
   noStyle: 'No style found.',
   styleGroups: {
     brand: 'Brand styles',
-    text: 'Text only',
+    text: 'Text',
     shape: 'Blocks and frames',
     mark: 'Icons and patterns',
     hidden: 'Hidden for now',

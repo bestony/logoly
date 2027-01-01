@@ -44,7 +44,7 @@ const ru: Messages = {
   noStyle: 'Стиль не найден.',
   styleGroups: {
     brand: 'Стили брендов',
-    text: 'Только текст',
+    text: 'Текст',
     shape: 'Блоки и рамки',
     mark: 'Значки и узоры',
     hidden: 'Пока скрыты',

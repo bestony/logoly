@@ -44,7 +44,7 @@ const hr: Messages = {
   noStyle: 'Stil nije pronađen.',
   styleGroups: {
     brand: 'Stilovi brendova',
-    text: 'Samo tekst',
+    text: 'Tekst',
     shape: 'Blokovi i okviri',
     mark: 'Ikone i uzorci',
     hidden: 'Trenutačno skriveno',

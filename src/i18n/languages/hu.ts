@@ -44,7 +44,7 @@ const hu: Messages = {
   noStyle: 'Nincs ilyen stílus.',
   styleGroups: {
     brand: 'Márkastílusok',
-    text: 'Csak szöveg',
+    text: 'Szöveg',
     shape: 'Blokkok és keretek',
     mark: 'Ikonok és minták',
     hidden: 'Most nem látható',

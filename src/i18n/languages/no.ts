@@ -44,7 +44,7 @@ const no: Messages = {
   noStyle: 'Fant ikke stilen.',
   styleGroups: {
     brand: 'Merkestiler',
-    text: 'Bare tekst',
+    text: 'Tekst',
     shape: 'Blokker og rammer',
     mark: 'Ikoner og mønstre',
     hidden: 'Skjult akkurat nå',

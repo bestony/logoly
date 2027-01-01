@@ -44,7 +44,7 @@ const ptBr: Messages = {
   noStyle: 'Nenhum estilo encontrado.',
   styleGroups: {
     brand: 'Estilos de marcas',
-    text: 'Só texto',
+    text: 'Texto',
     shape: 'Blocos e molduras',
     mark: 'Ícones e padrões',
     hidden: 'Ocultos por enquanto',

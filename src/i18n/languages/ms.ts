@@ -44,7 +44,7 @@ const ms: Messages = {
   noStyle: 'Gaya tidak ditemui.',
   styleGroups: {
     brand: 'Gaya jenama',
-    text: 'Teks sahaja',
+    text: 'Teks',
     shape: 'Blok dan bingkai',
     mark: 'Ikon dan corak',
     hidden: 'Disembunyikan buat masa ini',

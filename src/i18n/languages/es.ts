@@ -44,7 +44,7 @@ const es: Messages = {
   noStyle: 'No se encontró ningún estilo.',
   styleGroups: {
     brand: 'Estilos de marcas',
-    text: 'Solo texto',
+    text: 'Texto',
     shape: 'Bloques y marcos',
     mark: 'Iconos y patrones',
     hidden: 'Ocultos por ahora',

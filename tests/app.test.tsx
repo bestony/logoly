@@ -763,7 +763,7 @@ describe('按风格筛选', () => {
       within(dialog)
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
-    ).toEqual(['品牌风格', '纯文字', '色块和边框', '图标和图案', '暂时隐藏']);
+    ).toEqual(['品牌风格', '文字', '色块和边框', '图标和图案', '暂时隐藏']);
     expect(names(dialog).at(-1)).toBe('主副标题填上副标题才会出现');
   });
 

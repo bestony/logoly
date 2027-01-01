@@ -41,7 +41,7 @@ const th: Messages = {
   noStyle: 'ไม่พบสไตล์',
   styleGroups: {
     brand: 'สไตล์แบรนด์',
-    text: 'ข้อความล้วน',
+    text: 'ข้อความ',
     shape: 'บล็อกและกรอบ',
     mark: 'ไอคอนและลวดลาย',
     hidden: 'ซ่อนไว้ตอนนี้',

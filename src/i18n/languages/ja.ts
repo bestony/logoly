@@ -44,7 +44,7 @@ const ja: Messages = {
   noStyle: 'スタイルが見つかりません。',
   styleGroups: {
     brand: 'ブランド風',
-    text: '文字だけ',
+    text: '文字',
     shape: 'ブロックと枠',
     mark: 'アイコンと模様',
     hidden: '現在は非表示',

@@ -42,7 +42,7 @@ const zh: Messages = {
   noStyle: '没有找到这种风格。',
   styleGroups: {
     brand: '品牌风格',
-    text: '纯文字',
+    text: '文字',
     shape: '色块和边框',
     mark: '图标和图案',
     hidden: '暂时隐藏',

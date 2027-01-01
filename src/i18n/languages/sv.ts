@@ -44,7 +44,7 @@ const sv: Messages = {
   noStyle: 'Ingen stil hittades.',
   styleGroups: {
     brand: 'Varumärkesstilar',
-    text: 'Bara text',
+    text: 'Text',
     shape: 'Block och ramar',
     mark: 'Ikoner och mönster',
     hidden: 'Dolda just nu',

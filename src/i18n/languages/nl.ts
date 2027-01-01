@@ -44,7 +44,7 @@ const nl: Messages = {
   noStyle: 'Geen stijl gevonden.',
   styleGroups: {
     brand: 'Merkstijlen',
-    text: 'Alleen tekst',
+    text: 'Tekst',
     shape: 'Blokken en kaders',
     mark: 'Iconen en patronen',
     hidden: 'Nu verborgen',

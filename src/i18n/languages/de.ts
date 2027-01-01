@@ -44,7 +44,7 @@ const de: Messages = {
   noStyle: 'Kein Stil gefunden.',
   styleGroups: {
     brand: 'Markenstile',
-    text: 'Nur Text',
+    text: 'Text',
     shape: 'Blöcke und Rahmen',
     mark: 'Icons und Muster',
     hidden: 'Gerade ausgeblendet',

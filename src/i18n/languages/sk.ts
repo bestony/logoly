@@ -44,7 +44,7 @@ const sk: Messages = {
   noStyle: 'Štýl sa nenašiel.',
   styleGroups: {
     brand: 'Štýly značiek',
-    text: 'Len text',
+    text: 'Text',
     shape: 'Bloky a rámčeky',
     mark: 'Ikony a vzory',
     hidden: 'Teraz skryté',

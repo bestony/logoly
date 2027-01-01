@@ -44,7 +44,7 @@ const id: Messages = {
   noStyle: 'Gaya tidak ditemukan.',
   styleGroups: {
     brand: 'Gaya merek',
-    text: 'Hanya teks',
+    text: 'Teks',
     shape: 'Blok dan bingkai',
     mark: 'Ikon dan pola',
     hidden: 'Disembunyikan saat ini',

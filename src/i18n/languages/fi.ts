@@ -44,7 +44,7 @@ const fi: Messages = {
   noStyle: 'Tyyliä ei löytynyt.',
   styleGroups: {
     brand: 'Bränditapaiset',
-    text: 'Vain teksti',
+    text: 'Teksti',
     shape: 'Palkit ja kehykset',
     mark: 'Kuvakkeet ja kuviot',
     hidden: 'Nyt piilotettu',

@@ -44,7 +44,7 @@ const cs: Messages = {
   noStyle: 'Styl nebyl nalezen.',
   styleGroups: {
     brand: 'Styly značek',
-    text: 'Jen text',
+    text: 'Text',
     shape: 'Bloky a rámečky',
     mark: 'Ikony a vzory',
     hidden: 'Teď skryté',

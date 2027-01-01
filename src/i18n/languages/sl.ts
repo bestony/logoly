@@ -44,7 +44,7 @@ const sl: Messages = {
   noStyle: 'Sloga ni bilo mogoče najti.',
   styleGroups: {
     brand: 'Slogi znamk',
-    text: 'Samo besedilo',
+    text: 'Besedilo',
     shape: 'Bloki in okvirji',
     mark: 'Ikone in vzorci',
     hidden: 'Trenutno skrito',

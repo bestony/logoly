@@ -41,7 +41,7 @@ const zhTw: Messages = {
   noStyle: '找不到這種風格。',
   styleGroups: {
     brand: '品牌風格',
-    text: '純文字',
+    text: '文字',
     shape: '色塊和邊框',
     mark: '圖示和圖案',
     hidden: '暫時隱藏',

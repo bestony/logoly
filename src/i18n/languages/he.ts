@@ -44,7 +44,7 @@ const he: Messages = {
   noStyle: 'לא נמצא סגנון.',
   styleGroups: {
     brand: 'סגנונות של מותגים',
-    text: 'טקסט בלבד',
+    text: 'טקסט',
     shape: 'בלוקים ומסגרות',
     mark: 'סמלים ודוגמאות',
     hidden: 'מוסתרים כרגע',

@@ -44,7 +44,7 @@ const da: Messages = {
   noStyle: 'Stilen blev ikke fundet.',
   styleGroups: {
     brand: 'Brandstile',
-    text: 'Kun tekst',
+    text: 'Tekst',
     shape: 'Blokke og rammer',
     mark: 'Ikoner og mønstre',
     hidden: 'Skjult lige nu',

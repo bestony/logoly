@@ -44,7 +44,7 @@ const fr: Messages = {
   noStyle: 'Aucun style trouvé.',
   styleGroups: {
     brand: 'Styles de marques',
-    text: 'Texte seul',
+    text: 'Texte',
     shape: 'Blocs et cadres',
     mark: 'Icônes et motifs',
     hidden: 'Masqués pour le moment',

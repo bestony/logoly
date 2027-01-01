@@ -44,7 +44,7 @@ const ko: Messages = {
   noStyle: '스타일을 찾을 수 없습니다.',
   styleGroups: {
     brand: '브랜드 스타일',
-    text: '글자만',
+    text: '글자',
     shape: '블록과 테두리',
     mark: '아이콘과 무늬',
     hidden: '지금은 숨김',
