@@ -23,3 +23,5 @@ src/content/styles/overlap/en.md   → logoly.pro/overlap
 - 列表
 - **加粗**和[链接](https://example.com)，站内链接写成 [隐私政策](/privacy)
 ```
+
+制作页（例如 `/overlap/make`）上通往说明页的链接，以及它自己的标题和简介，写在 `src/i18n/style-pages.ts`。写了说明之后记得也在那里加上，不然站内没有链接通到这里。
