@@ -172,6 +172,7 @@ input[type="range"] {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4px 16px;
   padding-block: 14px;
 }
 
@@ -192,10 +193,137 @@ input[type="range"] {
   margin-inline-start: 2px;
 }
 
-.site-nav {
+.site-tools {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+/* 页头的菜单 */
+
+.menu {
+  flex: 1;
+}
+
+.menu-list {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-item,
+.small-menu a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menu-list > li > .menu-item {
+  white-space: nowrap;
+}
+
+.menu-item:hover,
+.menu-item[data-popup-open],
+.small-menu a:hover {
+  background: var(--fill);
+}
+
+.menu-item[aria-current],
+.small-menu a[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.menu-item[data-popup-open] .menu-icon {
+  transform: scaleY(-1);
+}
+
+.menu-popup {
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
+
+.menu-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(170px, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.menu-styles :is(.menu-item, a) {
+  font-weight: 400;
+}
+
+.menu-button {
+  display: none;
+  flex: none;
+  order: 1;
+  width: 44px;
+  padding: 0;
+}
+
+.small-menu {
+  width: min(420px, var(--available-width));
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+
+.small-menu .label {
+  margin: 8px 12px 2px;
+  font-weight: 400;
+}
+
+.small-menu .menu-styles {
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+}
+
+@media (max-width: 1040px) {
+  .menu {
+    display: none;
+  }
+
+  .menu-button {
+    display: inline-flex;
+  }
+
+  .site-header {
+    gap: 4px;
+  }
+
+  .site-tools {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  /* 放不下时先缩语言 */
+  .site-tools > .plain {
+    flex: none;
+  }
+}
+
+/* 只给读屏软件听 */
+.only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .site-footer {

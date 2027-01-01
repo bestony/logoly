@@ -7,6 +7,8 @@ const ko: Messages = {
     '이름을 입력하면 PornHub 스타일부터 미니멀 워드마크까지 완성된 로고를 바로 볼 수 있습니다. 글꼴, 색상, 레이아웃을 바꾸고 SVG, PDF, PNG로 다운로드하세요. 무료 오픈소스입니다.',
 
   home: '홈',
+  menu: '메뉴',
+  allStyles: '모든 스타일',
   favorites: '저장한 로고',
   save: '저장',
 
@@ -54,7 +56,7 @@ const ko: Messages = {
   next: '다음',
   undo: '실행 취소',
   reset: '초기화',
-  close: '닫기',
+  back: '뒤로',
   subShort: '슬로건',
   font: '글꼴',
   searchFonts: '글꼴 검색',

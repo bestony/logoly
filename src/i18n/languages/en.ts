@@ -8,6 +8,8 @@ const en = {
     'Type a name and get finished logos, from the PornHub style to minimal wordmarks. Change the font, colors and layout, then download SVG, PDF or PNG. Free and open source.',
 
   home: 'Home',
+  menu: 'Menu',
+  allStyles: 'All styles',
   favorites: 'Saved',
   save: 'Save',
 
@@ -58,7 +60,7 @@ const en = {
   next: 'Next',
   undo: 'Undo',
   reset: 'Reset',
-  close: 'Close',
+  back: 'Back',
   subShort: 'Tagline',
   font: 'Font',
   searchFonts: 'Search fonts',

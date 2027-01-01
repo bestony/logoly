@@ -7,6 +7,8 @@ const zh: Messages = {
     '输入名字，直接看到成品 Logo，从 PornHub 风格到极简文字都有。换字体、配色和排列，再下载 SVG、PDF 或 PNG。中文和英文名字都支持，免费开源。',
 
   home: '首页',
+  menu: '菜单',
+  allStyles: '全部风格',
   favorites: '收藏',
   save: '收藏',
 
@@ -53,7 +55,7 @@ const zh: Messages = {
   next: '下一个',
   undo: '撤销',
   reset: '还原',
-  close: '关闭',
+  back: '返回',
   subShort: '副标题',
   font: '字体',
   searchFonts: '搜字体名',

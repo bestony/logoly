@@ -11,7 +11,8 @@
 - Added 28 languages, each with its own address.
 - Gave every style its own address, such as `/overlap/make`, and a page for a text about it.
 - Added about, contact, privacy, terms and license pages.
-- Selects, the font list, the editor dialog and messages use Base UI.
+- Selects, the font list, the header menu and messages use Base UI.
+- Every page has the same header and footer, the editor included. The header menu leads to the PornHub style, every other style, the questions and the about page.
 - Kept Google Analytics and added Microsoft Clarity on the live site. Neither gets what people type. Visitors in Europe are asked first, and everyone can change their choice from the footer.
 - Titles and descriptions mention the PornHub style again. Added a robots.txt, home screen icons, structured data and fuller share information, and all addresses now name www.logoly.pro.
 - Kept the Google AdSense Auto ads on the live site, except for visitors in Europe.

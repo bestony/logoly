@@ -7,6 +7,8 @@ const fi: Messages = {
     'Kirjoita nimi ja saat valmiita logoja PornHub-tyylistä pelkistettyyn tekstiin. Vaihda fontti, värit ja asettelu ja lataa sitten SVG, PDF tai PNG. Ilmainen ja avointa lähdekoodia.',
 
   home: 'Etusivu',
+  menu: 'Valikko',
+  allStyles: 'Kaikki tyylit',
   favorites: 'Tallennetut',
   save: 'Tallenna',
 
@@ -57,7 +59,7 @@ const fi: Messages = {
   next: 'Seuraava',
   undo: 'Kumoa',
   reset: 'Palauta',
-  close: 'Sulje',
+  back: 'Takaisin',
   subShort: 'Slogan',
   font: 'Fontti',
   searchFonts: 'Hae fontteja',

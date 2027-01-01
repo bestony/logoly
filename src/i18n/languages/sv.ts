@@ -7,6 +7,8 @@ const sv: Messages = {
     'Skriv ett namn och få färdiga logotyper, från PornHub-stil till enkel text. Ändra typsnitt, färger och layout och ladda sedan ner SVG, PDF eller PNG. Gratis och öppen källkod.',
 
   home: 'Startsida',
+  menu: 'Meny',
+  allStyles: 'Alla stilar',
   favorites: 'Sparade',
   save: 'Spara',
 
@@ -57,7 +59,7 @@ const sv: Messages = {
   next: 'Nästa',
   undo: 'Ångra',
   reset: 'Återställ',
-  close: 'Stäng',
+  back: 'Tillbaka',
   subShort: 'Slogan',
   font: 'Typsnitt',
   searchFonts: 'Sök typsnitt',

@@ -7,6 +7,8 @@ const he: Messages = {
     'מקלידים שם ומקבלים לוגואים מוכנים, מסגנון PornHub ועד טקסט מינימליסטי. אפשר לשנות גופן, צבעים ופריסה, ואז להוריד SVG, PDF או PNG. בחינם ובקוד פתוח.',
 
   home: 'דף הבית',
+  menu: 'תפריט',
+  allStyles: 'כל הסגנונות',
   favorites: 'שמורים',
   save: 'שמירה',
 
@@ -58,7 +60,7 @@ const he: Messages = {
   next: 'הבא',
   undo: 'ביטול',
   reset: 'איפוס',
-  close: 'סגירה',
+  back: 'חזרה',
   subShort: 'סלוגן',
   font: 'גופן',
   searchFonts: 'חיפוש גופנים',

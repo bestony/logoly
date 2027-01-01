@@ -20,8 +20,13 @@ export function LanguageMenu() {
       value={locale}
       items={items}
       onChange={(next) => {
-        const { pathname, searchStr } = router.state.location;
-        router.navigate({ href: localePath(next, splitPath(pathname).path) + searchStr });
+        const { pathname, searchStr, state } = router.state.location;
+        const href = localePath(next, splitPath(pathname).path) + searchStr;
+        // 正在微调时接着调，不算新的一步
+        if (state.editing) {
+          const editing = { ...state.editing, moved: true };
+          router.navigate({ href, state: { editing }, replace: true, resetScroll: false });
+        } else router.navigate({ href });
       }}
     />
   );

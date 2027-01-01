@@ -7,6 +7,8 @@ const hr: Messages = {
     'Upišite naziv i pogledajte gotove logotipe, od stila PornHub do minimalističkog natpisa. Promijenite font, boje i raspored, a zatim preuzmite SVG, PDF ili PNG. Besplatno i otvorenog koda.',
 
   home: 'Početna',
+  menu: 'Izbornik',
+  allStyles: 'Svi stilovi',
   favorites: 'Spremljeno',
   save: 'Spremi',
 
@@ -58,7 +60,7 @@ const hr: Messages = {
   next: 'Sljedeći',
   undo: 'Poništi',
   reset: 'Resetiraj',
-  close: 'Zatvori',
+  back: 'Natrag',
   subShort: 'Slogan',
   font: 'Font',
   searchFonts: 'Pretraži fontove',

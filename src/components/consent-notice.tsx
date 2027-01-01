@@ -24,13 +24,27 @@ function Notice() {
     if (opened) heading.current?.focus({ preventScroll: true });
   }, [opened]);
 
+  // 询问条贴在底部，告诉编辑器的下载栏要让开多高
+  const notice = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const { style } = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      style.setProperty('--notice', `${notice.current?.offsetHeight ?? 0}px`);
+    });
+    if (notice.current) observer.observe(notice.current);
+    return () => {
+      observer.disconnect();
+      style.removeProperty('--notice');
+    };
+  }, []);
+
   const answer = (value: Answer) => {
     answerConsent(value);
     if (opened) document.getElementById('stats-choice')?.focus({ preventScroll: true });
   };
 
   return (
-    <section className="notice" aria-labelledby="stats-title">
+    <section className="notice" aria-labelledby="stats-title" ref={notice}>
       <div className="notice-row wrap">
         <div>
           <h2 id="stats-title" ref={heading} tabIndex={-1}>

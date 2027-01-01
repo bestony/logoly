@@ -149,7 +149,7 @@ describe('Clarity 录不到名字', () => {
     act(() => setBrief({ name: `${NAME}\u0639`, sub: SUB }));
     await waitFor(() => expect(document.querySelector('.card .open img')).toBeTruthy());
     fireEvent.click(document.querySelector('.card .open') as Element);
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('main', { name: 'Adjust logo' });
     await waitFor(() => expect(dialog.querySelectorAll('.art img').length).toBeGreaterThan(4));
     check();
     fireEvent.click(within(dialog).getByRole('combobox', { name: /^Font/ }));

@@ -7,6 +7,8 @@ const sk: Messages = {
     'Zadajte názov a uvidíte hotové logá, od štýlu PornHub po minimalistický nápis. Zmeňte písmo, farby a rozloženie a stiahnite si SVG, PDF alebo PNG. Zadarmo a s otvoreným zdrojovým kódom.',
 
   home: 'Domov',
+  menu: 'Menu',
+  allStyles: 'Všetky štýly',
   favorites: 'Uložené',
   save: 'Uložiť',
 
@@ -59,7 +61,7 @@ const sk: Messages = {
   next: 'Ďalšie',
   undo: 'Späť',
   reset: 'Obnoviť',
-  close: 'Zavrieť',
+  back: 'Späť',
   subShort: 'Slogan',
   font: 'Písmo',
   searchFonts: 'Hľadať písmo',

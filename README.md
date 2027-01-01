@@ -49,7 +49,7 @@ src/
   content/     texts in Markdown: pages/ (about, privacy, terms…) and styles/ (about one style)
   lib/         generating designs, palettes, exporting files
   stores/      name, favorites and generated designs, saved in localStorage
-  components/  the pages and the editor. Selects, the font list, the editor dialog and messages use Base UI
+  components/  the pages and the editor. Selects, the font list, the header menu and messages use Base UI
   routes/      TanStack Router files; {-$locale} is the optional language prefix
 public/fonts/  fonts the engine loads when a design needs them, with their licenses
 ```

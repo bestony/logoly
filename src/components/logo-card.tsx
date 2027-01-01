@@ -38,6 +38,7 @@ export const LogoCard = memo(function LogoCard({
       <button
         type="button"
         className="open"
+        data-logo={spec.id}
         aria-label={fill(t.openCard, { style: label })}
         onClick={() => onOpen(index)}
       >

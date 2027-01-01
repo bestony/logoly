@@ -44,8 +44,10 @@ const update = (patch: Partial<GeneratorState>) =>
 
 export const resetGenerator = () => generatorStore.setState(initialState);
 
+/** 每次打开网站都不同，刷新之后历史记录里的旧编号就不会指到别的收藏 */
+const SESSION = Math.random().toString(36).slice(2, 8);
 let favoriteCount = 0;
-const favoriteId = () => `fav-${++favoriteCount}`;
+const favoriteId = () => `fav-${SESSION}-${++favoriteCount}`;
 
 function readFavorites(value: unknown, version: unknown): Spec[] {
   if (!Array.isArray(value)) return [];
@@ -155,6 +157,12 @@ export function toggleFavorite(spec: Spec, id?: string) {
   showToast('favoriteRemoved', () =>
     setFavorites(generatorStore.state.favorites.toSpliced(index, 0, removed)),
   );
+}
+
+/** 按编号找，先找收藏，再找墙上的 */
+export function findSpec(id: string) {
+  const { favorites, specs } = generatorStore.state;
+  return favorites.find((spec) => spec.id === id) ?? specs.find((spec) => spec.id === id);
 }
 
 /** 把微调的结果写回墙上或收藏里的那一张 */

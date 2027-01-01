@@ -7,6 +7,8 @@ const da: Messages = {
     'Skriv et navn, og få færdige logoer, fra PornHub-stil til enkel tekst. Skift skrifttype, farver og layout, og hent derefter SVG, PDF eller PNG. Gratis og open source.',
 
   home: 'Forside',
+  menu: 'Menu',
+  allStyles: 'Alle stilarter',
   favorites: 'Gemte',
   save: 'Gem',
 
@@ -57,7 +59,7 @@ const da: Messages = {
   next: 'Næste',
   undo: 'Fortryd',
   reset: 'Nulstil',
-  close: 'Luk',
+  back: 'Tilbage',
   subShort: 'Slogan',
   font: 'Skrifttype',
   searchFonts: 'Søg efter skrifttyper',

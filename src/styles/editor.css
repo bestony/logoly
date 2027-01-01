@@ -1,23 +1,23 @@
 .editor {
-  position: fixed;
-  /* 给锚定广告让出的高度，见 lib/ads.ts */
-  inset: var(--ad-top, 0) 0 var(--ad-bottom, 0);
-  z-index: 10;
+  position: relative;
   outline: 0;
-  background: var(--bg);
-  color: var(--ink);
+  border-block: 1px solid var(--line);
+  /* 固定住的部分给锚定广告和询问条让出的高度，见 lib/ads.ts 和 consent-notice.tsx */
+  --top: var(--ad-top, 0px);
+  --bottom: calc(var(--ad-bottom, 0px) + var(--notice, 0px));
 }
 
 .editor-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
-  grid-template-rows: minmax(0, 1fr);
-  height: 100%;
 }
 
-/* 左边：大图和用在各处的样子 */
+/* 左边：大图和用在各处的样子。右边往下滚时留在画面里。74px 是页头和边线 */
 
 .stage {
+  position: sticky;
+  top: var(--top);
+  height: max(440px, 100dvh - 74px);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
 }
@@ -202,26 +202,33 @@
 /* 右边：调节和下载 */
 
 .side {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
   border-inline-start: 1px solid var(--line);
 }
 
 .bar {
+  position: sticky;
+  top: var(--top);
+  z-index: 2;
+  background: var(--bg);
   display: flex;
   gap: 8px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
 }
 
-.bar .close {
-  margin-inline-start: auto;
+.bar .back {
+  margin-inline-end: auto;
 }
 
 .controls {
-  overflow-y: auto;
   padding: 4px 16px 20px;
+}
+
+/* 用 Tab 走到的按钮不藏在固定住的部分后面 */
+.controls :is(button, input) {
+  scroll-margin-block: 90px 220px;
 }
 
 .controls section {
@@ -493,6 +500,11 @@ input[type="color"]::-webkit-color-swatch {
 }
 
 .export {
+  position: sticky;
+  bottom: var(--bottom);
+  z-index: 2;
+  margin-top: auto;
+  background: var(--bg);
   border-top: 1px solid var(--line);
   padding: 12px 16px;
 }
@@ -554,7 +566,7 @@ input[type="color"]::-webkit-color-swatch {
 
 body:has(.editor) .toasts {
   bottom: auto;
-  top: 12px;
+  top: calc(12px + var(--ad-top, 0px));
   left: calc(50% - 200px);
 
   max-width: min(560px, calc(100vw - 440px));
@@ -565,12 +577,6 @@ body:has(.editor) .toasts {
   .editor-grid {
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-  }
-
-  .editor-grid > *,
-  .editor-grid > * > * {
-    flex: none;
   }
 
   .stage,
@@ -580,18 +586,15 @@ body:has(.editor) .toasts {
 
   .big {
     position: sticky;
-    top: 0;
+    top: var(--top);
     z-index: 2;
     height: 30vh;
   }
 
   .bar {
     order: 1;
-    position: sticky;
-    top: 30vh;
-    z-index: 2;
+    top: calc(30vh + var(--top));
     padding: 8px 16px;
-    background: var(--bg);
   }
 
   .mocks {
@@ -604,17 +607,20 @@ body:has(.editor) .toasts {
 
   .controls {
     order: 3;
-    overflow: visible;
+  }
+
+  .controls :is(button, input) {
+    scroll-margin-block: calc(30vh + 80px) 90px;
   }
 
   .export {
     order: 4;
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    margin-top: auto;
-    background: var(--bg);
     padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  }
+
+  /* 询问条在手机上很高，这时下载栏不固定，滚到底就看得见 */
+  body:has(.notice) .export {
+    position: static;
   }
 
   .hint:empty {

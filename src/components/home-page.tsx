@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clean, fits, STYLES, stat } from '~/engine/engine.js';
@@ -10,10 +10,12 @@ import { fill, fillPlural } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { resolveSpec, specKey } from '~/lib/specs';
 import { useDebounced } from '~/lib/use-debounced';
+import type { useEditing } from '~/lib/use-editing';
 import {
   briefOf,
   ensureEnough,
   favoriteKeys,
+  findSpec,
   generatorStore,
   loadMore,
   regenerate,
@@ -30,13 +32,16 @@ interface Props {
   showingFavorites: boolean;
   /** 上下排的放在前面 */
   stackedFirst: boolean;
+  /** 正在微调时，墙藏起来 */
+  editing: ReturnType<typeof useEditing>;
 }
 
 /** 输入停下来再重画，免得每敲一个字母都画几十个 Logo */
 const TYPING_DELAY = 140;
 
-export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
+export function HomePage({ style, showingFavorites, stackedFirst, editing }: Props) {
   const navigate = useNavigate();
+  const router = useRouter();
   const { locale, t } = useI18n();
   const { name, sub, field, specs, favorites, page, revision } = useSelector(
     generatorStore,
@@ -48,9 +53,7 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
     () => briefOf({ name: settledName, sub: settledSub, field }),
     [settledName, settledSub, field],
   );
-  /** 打开微调时墙上的顺序，和正在改第几张 */
   const [Editor, loadEditor] = useEditor();
-  const [editing, setEditing] = useState<{ ids: string[]; index: number } | null>(null);
 
   const { t: usableName, bad } = clean(brief.name);
 
@@ -88,10 +91,51 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
   const open = useCallback(
     (index: number) => {
       loadEditor();
-      setEditing({ ids: visible.map((spec) => spec.id), index });
+      const { id: logo, style } = visible[index];
+      navigate({
+        to: '/{-$locale}/$style/make',
+        params: { locale: localeParam(locale), style },
+        state: { editing: { logo, ids: visible.map(({ id }) => id) } },
+      });
     },
-    [visible, loadEditor],
+    [visible, loadEditor, navigate, locale],
   );
+
+  // 读过保存的内容才知道有哪些方案。刷新之后找不到的，就留在墙上
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 打开时找一次，之后换到哪张由 Editor 管
+  const opened = useMemo(
+    () => (editing && revision ? findSpec(editing.logo) : undefined),
+    [editing?.entry, revision],
+  );
+  const step = (spec: Spec) =>
+    navigate({
+      to: '/{-$locale}/$style/make',
+      params: { locale: localeParam(locale), style: spec.style },
+      state: (previous) => ({
+        editing: previous.editing && { ...previous.editing, logo: spec.id },
+      }),
+      replace: true,
+      resetScroll: false,
+    });
+  /** 点“返回”时正在看哪一张，回到墙上之后焦点放在它上面 */
+  const returning = useRef<string>(undefined);
+  const close = (spec: Spec) => {
+    returning.current = spec.id;
+    if (!editing?.moved) return router.history.back();
+    navigate({
+      to: '/{-$locale}/$style/make',
+      params: { locale: localeParam(locale), style: spec.style },
+      replace: true,
+    });
+  };
+  const wall = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editing || !returning.current) return;
+    wall.current
+      ?.querySelector<HTMLElement>(`[data-logo="${returning.current}"]`)
+      ?.focus({ preventScroll: true });
+    returning.current = undefined;
+  }, [editing]);
   const toggle = useCallback(
     (spec: (typeof visible)[number]) =>
       toggleFavorite(spec, showingFavorites ? spec.id : undefined),
@@ -139,128 +183,131 @@ export function HomePage({ style, showingFavorites, stackedFirst }: Props) {
     return why ? fill(t.notFit, { name: brief.name, style: styleName(t, style), why }) : t.noMatch;
   };
 
+  const showEditor = editing && opened && Editor;
   return (
-    <main>
-      <div className="wrap">
-        <h1>{style ? fill(t.makeTitle, { style: styleName(t, style) }) : t.pageTitle}</h1>
-        <div className="form">
-          <label className="name">
-            <span>{t.name}</span>
-            <TextInput
-              key={revision}
-              initial={name}
-              onCommit={(value) => onType({ name: value })}
-              maxLength={24}
-              placeholder={t.namePlaceholder}
-            />
-          </label>
-          <label>
-            <span>{t.sub}</span>
-            <TextInput
-              key={revision}
-              initial={sub}
-              onCommit={(value) => onType({ sub: value })}
-              maxLength={40}
-              placeholder={t.subPlaceholder}
-            />
-          </label>
-          <SelectBox
-            label={t.field}
-            value={field}
-            items={[
-              { value: '', label: t.anyField },
-              ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(t, key) })),
-            ]}
-            onChange={(value) => setBrief({ field: value })}
-          />
-          <button
-            type="button"
-            className="main again"
-            onClick={() => {
-              leaveFavorites();
-              regenerate(style);
-            }}
-          >
-            {t.again}
-          </button>
-        </div>
-      </div>
-
-      <nav className="tabs wrap" aria-label={t.filterLabel} ref={tabs}>
-        <Link
-          to="/{-$locale}"
-          params={params}
-          search={{}}
-          resetScroll={false}
-          activeOptions={{ exact: true }}
-          className={style || showingFavorites ? undefined : 'on'}
-        >
-          {t.all}
-        </Link>
-        {STYLES.filter((item) => item.id === style || available.includes(item)).map(({ id }) => (
-          <Link
-            key={id}
-            to="/{-$locale}/$style/make"
-            params={{ ...params, style: id }}
-            resetScroll={false}
-            activeOptions={{ exact: true, includeSearch: false }}
-            className={style === id ? 'on' : undefined}
-          >
-            {styleName(t, id)}
-          </Link>
-        ))}
-      </nav>
-      <FontProgress />
-      <p className="note wrap" role="status" data-clarity-mask="true">
-        {note}
-      </p>
-
-      <div className="wall wrap">
-        {visible.map((spec, index) => (
-          <LogoCard
-            key={spec.id}
-            spec={spec}
-            index={index}
-            favorite={saved.has(specKey(spec))}
-            onOpen={open}
-            onToggleFavorite={toggle}
-          />
-        ))}
-        {visible.length === 0 && (
-          <p className="empty" data-clarity-mask="true">
-            {emptyNote()}
-          </p>
-        )}
-      </div>
-      {!showingFavorites && visible.length > 0 && (
-        <div className="more wrap">
-          <button type="button" className="main" onClick={() => loadMore(style)}>
-            {t.more}
-          </button>
-        </div>
-      )}
-
-      <section className="questions wrap">
-        <h2>{t.faqTitle}</h2>
-        <dl>
-          {t.faq.map(([question, answer]) => (
-            <div key={question}>
-              <dt>{question}</dt>
-              <dd>{answer}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {editing && Editor && (
+    <>
+      {showEditor && (
         <Editor
+          key={editing.entry}
+          opened={opened}
           ids={editing.ids}
-          index={editing.index}
-          brief={brief}
-          onClose={() => setEditing(null)}
+          onStep={step}
+          onClose={close}
         />
       )}
-    </main>
+      <main hidden={Boolean(showEditor)}>
+        <div className="wrap">
+          <h1>{style ? fill(t.makeTitle, { style: styleName(t, style) }) : t.pageTitle}</h1>
+          <div className="form">
+            <label className="name">
+              <span>{t.name}</span>
+              <TextInput
+                key={revision}
+                initial={name}
+                onCommit={(value) => onType({ name: value })}
+                maxLength={24}
+                placeholder={t.namePlaceholder}
+              />
+            </label>
+            <label>
+              <span>{t.sub}</span>
+              <TextInput
+                key={revision}
+                initial={sub}
+                onCommit={(value) => onType({ sub: value })}
+                maxLength={40}
+                placeholder={t.subPlaceholder}
+              />
+            </label>
+            <SelectBox
+              label={t.field}
+              value={field}
+              items={[
+                { value: '', label: t.anyField },
+                ...Object.keys(ICONS).map((key) => ({ value: key, label: fieldName(t, key) })),
+              ]}
+              onChange={(value) => setBrief({ field: value })}
+            />
+            <button
+              type="button"
+              className="main again"
+              onClick={() => {
+                leaveFavorites();
+                regenerate(style);
+              }}
+            >
+              {t.again}
+            </button>
+          </div>
+        </div>
+
+        <nav className="tabs wrap" aria-label={t.filterLabel} ref={tabs}>
+          <Link
+            to="/{-$locale}"
+            params={params}
+            search={{}}
+            resetScroll={false}
+            activeOptions={{ exact: true }}
+            className={style || showingFavorites ? undefined : 'on'}
+          >
+            {t.all}
+          </Link>
+          {STYLES.filter((item) => item.id === style || available.includes(item)).map(({ id }) => (
+            <Link
+              key={id}
+              to="/{-$locale}/$style/make"
+              params={{ ...params, style: id }}
+              resetScroll={false}
+              activeOptions={{ exact: true, includeSearch: false }}
+              className={style === id ? 'on' : undefined}
+            >
+              {styleName(t, id)}
+            </Link>
+          ))}
+        </nav>
+        <FontProgress />
+        <p className="note wrap" role="status" data-clarity-mask="true">
+          {note}
+        </p>
+
+        <div className="wall wrap" ref={wall}>
+          {visible.map((spec, index) => (
+            <LogoCard
+              key={spec.id}
+              spec={spec}
+              index={index}
+              favorite={saved.has(specKey(spec))}
+              onOpen={open}
+              onToggleFavorite={toggle}
+            />
+          ))}
+          {visible.length === 0 && (
+            <p className="empty" data-clarity-mask="true">
+              {emptyNote()}
+            </p>
+          )}
+        </div>
+        {!showingFavorites && visible.length > 0 && (
+          <div className="more wrap">
+            <button type="button" className="main" onClick={() => loadMore(style)}>
+              {t.more}
+            </button>
+          </div>
+        )}
+
+        <section className="questions wrap" id="questions">
+          <h2>{t.faqTitle}</h2>
+          <dl>
+            {t.faq.map(([question, answer]) => (
+              <div key={question}>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </main>
+    </>
   );
 }
 

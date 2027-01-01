@@ -48,11 +48,14 @@ async function openFonts() {
 const stored = () => JSON.parse(localStorage.getItem('logoly-v1') ?? '{}');
 const wallName = () => screen.getByLabelText('名字');
 
+const findEditor = () => screen.findByRole('main', { name: '微调 Logo' });
+const editor = () => screen.queryByRole('main', { name: '微调 Logo' });
+
 async function openFirst(style: string) {
   await open(`/zh/${style}/make`);
   await drawn();
   fireEvent.click(cards()[0].querySelector('.open') as HTMLElement);
-  return screen.findByRole('dialog');
+  return findEditor();
 }
 
 beforeEach(resetGenerator);
@@ -232,8 +235,8 @@ describe('微调', () => {
     expect(pressed()).not.toContain(target);
 
     fireEvent.click(within(dialog).getByRole('button', { name: target }));
-    fireEvent.click(within(dialog).getByRole('button', { name: '关闭' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: '微调 Logo' })).toBeNull());
+    fireEvent.click(within(dialog).getByRole('button', { name: '返回' }));
+    await waitFor(() => expect(editor()).toBeNull());
     const now = () => generatorStore.state.specs.find((spec) => spec.id === before?.id);
     expect(now()?.o.shape).toBe(target === '水滴' ? 'drop' : 'circle');
     expect(now()).not.toHaveProperty('name');
@@ -366,5 +369,168 @@ describe('微调', () => {
     await within(dialog).findByText('已导出 SVG。');
     expect(vi.mocked(window.gtag).mock.calls).toEqual([['event', 'download', { format: 'svg' }]]);
     delete window.gtag;
+  });
+});
+
+describe('微调是普通页面', () => {
+  const href = (router: Awaited<ReturnType<typeof open>>) => router.state.location.href;
+  const openCard = async (index: number) => {
+    await drawn();
+    fireEvent.click(cards()[index].querySelector('.open') as HTMLElement);
+    return findEditor();
+  };
+
+  it('有页头和页脚，网址是那种风格自己的；后退回到墙上，焦点回到那张', async () => {
+    const router = await open('/zh');
+    const page = await openCard(0);
+    expect(href(router)).toBe('/zh/pornhub/make');
+    expect(screen.getByRole('banner')).toBeTruthy();
+    expect(screen.getByRole('contentinfo')).toBeTruthy();
+    expect(document.activeElement).toBe(page);
+    // 墙还在，只是藏起来，也没有跟着网址重排
+    expect(document.querySelector<HTMLElement>('main:has(.wall)')?.hidden).toBe(true);
+    expect(cards()).toHaveLength(25 * 3);
+
+    type('名字', '山野', page);
+    fireEvent.click(within(page).getByRole('button', { name: '返回' }));
+    await waitFor(() => expect(editor()).toBeNull());
+    expect(href(router)).toBe('/zh');
+    expect(cards()).toHaveLength(25 * 3);
+    expect(document.activeElement).toBe(cards()[0].querySelector('.open'));
+    expect(generatorStore.state.specs[0].name).toBe('山野');
+
+    act(() => router.history.forward());
+    const again = within(await findEditor());
+    expect((again.getByLabelText('名字') as HTMLInputElement).value).toBe('山野');
+  });
+
+  it('PornHub 风格：从菜单进去，换成上下排，改颜色和名字，再下载', async () => {
+    const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
+    const router = await open('/zh/about');
+    const menu = within(screen.getByRole('navigation', { name: '菜单' }));
+    fireEvent.click(menu.getAllByRole('link', { name: 'PornHub 风格' })[0]);
+    await waitFor(() => expect(href(router)).toBe('/zh/pornhub/make'));
+    const page = await openCard(0);
+    fireEvent.click(within(page).getByRole('button', { name: '上下', pressed: false }));
+    type('名字', 'My Blog', page);
+    type('强调色', '#00aaff', page);
+    fireEvent.click(within(page).getByRole('button', { name: 'SVG' }));
+    await within(page).findByText('已导出 SVG。');
+    const [name, blob] = download.mock.lastCall ?? [];
+    expect(name).toBe('My-Blog-logo.svg');
+    const svg = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(blob as Blob);
+    });
+    expect(svg).toContain('#00aaff');
+  });
+
+  it('换到别的风格时网址跟着换，不多出历史记录', async () => {
+    const router = await open('/zh');
+    const page = await openCard(0);
+    const second = generatorStore.state.specs[1].style;
+    fireEvent.click(within(page).getByRole('button', { name: '下一个' }));
+    await waitFor(() => expect(href(router)).toBe(`/zh/${second}/make`));
+    act(() => router.history.back());
+    await waitFor(() => expect(href(router)).toBe('/zh'));
+    await waitFor(() => expect(editor()).toBeNull());
+  });
+
+  it('从页头去别的地方，改动留下；点同一种风格就回到它的墙', async () => {
+    const router = await open('/zh/pornhub/make');
+    const page = await openCard(0);
+    const id = cards()[0].querySelector<HTMLElement>('.open')?.dataset.logo;
+    type('字距', '0.2', page);
+    const menu = within(screen.getByRole('navigation', { name: '菜单' }));
+    fireEvent.click(menu.getAllByRole('link', { name: 'PornHub 风格' })[0]);
+    await waitFor(() => expect(editor()).toBeNull());
+    expect(href(router)).toBe('/zh/pornhub/make');
+    expect(generatorStore.state.specs.find((spec) => spec.id === id)?.track).toBe(0.2);
+
+    act(() => router.history.back());
+    await findEditor();
+    fireEvent.click(menu.getByRole('link', { name: '关于' }));
+    await waitFor(() => expect(editor()).toBeNull());
+    expect(href(router)).toBe('/zh/about');
+  });
+
+  it('微调时换语言，改到一半的还在，返回到新语言的墙', async () => {
+    const router = await open('/zh');
+    const page = await openCard(0);
+    type('名字', 'Pebble', page);
+    await choose('语言', 'English');
+    const translated = await screen.findByRole('main', { name: 'Adjust logo' });
+    expect(href(router)).toBe('/pornhub/make');
+    expect((within(translated).getByLabelText('Name') as HTMLInputElement).value).toBe('Pebble');
+    fireEvent.click(within(translated).getByRole('button', { name: 'Back' }));
+    await waitFor(() => expect(screen.queryByRole('main', { name: 'Adjust logo' })).toBeNull());
+    expect(href(router)).toBe('/pornhub/make');
+  });
+
+  it.each([
+    ['刷新后还在同一张', 7, true],
+    ['刷新后找不到那一张，就留在墙上', 8, false],
+  ])('%s', async (_, seed, found) => {
+    localStorage.setItem('logoly-v1', JSON.stringify({ seed, name: 'Pebble' }));
+    const router = getRouter();
+    const history = createMemoryHistory({ initialEntries: ['/zh'] });
+    history.push('/zh/pornhub/make', { editing: { logo: '7-0-0', ids: ['7-0-0', '7-0-1'] } });
+    router.update({ ...router.options, history });
+    await act(() => router.load());
+    render(<RouterProvider router={router} />, { container: document });
+    if (found) {
+      const page = within(await findEditor());
+      expect((page.getByLabelText('名字') as HTMLInputElement).value).toBe('Pebble');
+    } else {
+      await drawn();
+      expect(editor()).toBeNull();
+      expect(document.querySelector<HTMLElement>('main')?.hidden).toBe(false);
+    }
+  });
+});
+
+describe('页头的菜单', () => {
+  it('每一页都有：PornHub 风格第一个，全部风格有 26 个真链接，常见问题和关于', async () => {
+    await open('/zh/terms');
+    const menu = screen.getByRole('navigation', { name: '菜单' });
+    const top = [...menu.querySelectorAll('.menu-list > li > *:not([hidden])')];
+    expect(top.map((item) => item.textContent)).toEqual([
+      'PornHub 风格',
+      '全部风格',
+      '常见问题',
+      '关于',
+    ]);
+    expect(top[0].getAttribute('href')).toBe('/zh/pornhub/make');
+    expect(top[2].getAttribute('href')).toBe('/zh#questions');
+    const styles = [...document.querySelectorAll('.menu-styles a')];
+    expect(styles).toHaveLength(26);
+    for (const link of styles) expect(link.getAttribute('href')).toMatch(/^\/zh\/\w+\/make$/);
+  });
+
+  it('下拉能打开，点一种风格就过去并收起', async () => {
+    const router = await open('/zh/about');
+    const trigger = screen.getByRole('button', { name: '全部风格' });
+    fireEvent.click(trigger);
+    await waitFor(() => expect(trigger.ariaExpanded).toBe('true'));
+    fireEvent.click(await screen.findByRole('link', { name: '像素字' }));
+    await waitFor(() => expect(router.state.location.href).toBe('/zh/pixel/make'));
+    await waitFor(() => expect(trigger.ariaExpanded).toBe('false'));
+  });
+
+  it('窄屏的按钮打开同样的链接，点了就收起', async () => {
+    const router = await open('/zh/about');
+    fireEvent.click(screen.getByRole('button', { name: '菜单' }));
+    const popup = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('.small-menu');
+      expect(found).toBeTruthy();
+      return found as HTMLElement;
+    });
+    const links = within(popup).getAllByRole('link');
+    expect(links).toHaveLength(3 + 26);
+    expect(links[0].textContent).toBe('PornHub 风格');
+    fireEvent.click(links[1]);
+    await waitFor(() => expect(document.querySelector('.small-menu')).toBeNull());
+    expect(router.state.location.href).toBe('/zh#questions');
   });
 });

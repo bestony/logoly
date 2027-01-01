@@ -7,6 +7,8 @@ const es: Messages = {
     'Escribe un nombre y obtén logos terminados, del estilo PornHub al texto minimalista. Cambia la fuente, los colores y la disposición, y descarga SVG, PDF o PNG. Gratis y de código abierto.',
 
   home: 'Inicio',
+  menu: 'Menú',
+  allStyles: 'Todos los estilos',
   favorites: 'Guardados',
   save: 'Guardar',
 
@@ -58,7 +60,7 @@ const es: Messages = {
   next: 'Siguiente',
   undo: 'Deshacer',
   reset: 'Restaurar',
-  close: 'Cerrar',
+  back: 'Volver',
   subShort: 'Eslogan',
   font: 'Fuente',
   searchFonts: 'Buscar fuentes',

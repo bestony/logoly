@@ -7,6 +7,8 @@ const id: Messages = {
     'Ketik nama dan lihat logo yang sudah jadi, dari gaya PornHub sampai tulisan minimalis. Ubah font, warna, dan tata letak, lalu unduh SVG, PDF, atau PNG. Gratis dan open source.',
 
   home: 'Beranda',
+  menu: 'Menu',
+  allStyles: 'Semua gaya',
   favorites: 'Tersimpan',
   save: 'Simpan',
 
@@ -54,7 +56,7 @@ const id: Messages = {
   next: 'Berikutnya',
   undo: 'Urungkan',
   reset: 'Reset',
-  close: 'Tutup',
+  back: 'Kembali',
   subShort: 'Slogan',
   font: 'Font',
   searchFonts: 'Cari font',

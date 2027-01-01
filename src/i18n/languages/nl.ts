@@ -7,6 +7,8 @@ const nl: Messages = {
     'Typ een naam en zie kant-en-klare logo’s, van de PornHub-stijl tot minimalistische tekst. Pas lettertype, kleuren en indeling aan en download SVG, PDF of PNG. Gratis en open source.',
 
   home: 'Home',
+  menu: 'Menu',
+  allStyles: 'Alle stijlen',
   favorites: 'Bewaard',
   save: 'Bewaren',
 
@@ -57,7 +59,7 @@ const nl: Messages = {
   next: 'Volgende',
   undo: 'Stap terug',
   reset: 'Reset',
-  close: 'Sluiten',
+  back: 'Terug',
   subShort: 'Slogan',
   font: 'Lettertype',
   searchFonts: 'Lettertypen zoeken',

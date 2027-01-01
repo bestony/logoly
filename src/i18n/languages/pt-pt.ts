@@ -7,6 +7,8 @@ const ptPt: Messages = {
     'Escreva um nome e veja logótipos prontos, do estilo PornHub ao texto minimalista. Altere o tipo de letra, as cores e a disposição e transfira em SVG, PDF ou PNG. Gratuito e de código aberto.',
 
   home: 'Início',
+  menu: 'Menu',
+  allStyles: 'Todos os estilos',
   favorites: 'Guardados',
   save: 'Guardar',
 
@@ -58,7 +60,7 @@ const ptPt: Messages = {
   next: 'Seguinte',
   undo: 'Anular',
   reset: 'Repor',
-  close: 'Fechar',
+  back: 'Voltar',
   subShort: 'Slogan',
   font: 'Tipo de letra',
   searchFonts: 'Procurar tipos de letra',

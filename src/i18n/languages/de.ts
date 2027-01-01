@@ -7,6 +7,8 @@ const de: Messages = {
     'Gib einen Namen ein und sieh fertige Logos, vom PornHub-Stil bis zum schlichten Schriftzug. Passe Schrift, Farben und Anordnung an und lade SVG, PDF oder PNG herunter. Kostenlos und Open Source.',
 
   home: 'Startseite',
+  menu: 'Menü',
+  allStyles: 'Alle Stile',
   favorites: 'Gemerkt',
   save: 'Merken',
 
@@ -59,7 +61,7 @@ const de: Messages = {
   next: 'Nächstes',
   undo: 'Rückgängig',
   reset: 'Reset',
-  close: 'Schließen',
+  back: 'Zurück',
   subShort: 'Slogan',
   font: 'Schrift',
   searchFonts: 'Schriften suchen',

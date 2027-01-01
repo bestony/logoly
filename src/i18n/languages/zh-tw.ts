@@ -7,6 +7,8 @@ const zhTw: Messages = {
     '輸入名稱，馬上看到完成的 Logo，從 PornHub 風格到極簡文字都有。更換字型、配色和排列方式，再下載 SVG、PDF 或 PNG。免費且開放原始碼。',
 
   home: '首頁',
+  menu: '選單',
+  allStyles: '所有風格',
   favorites: '收藏',
   save: '收藏',
 
@@ -51,7 +53,7 @@ const zhTw: Messages = {
   next: '下一個',
   undo: '復原',
   reset: '重設',
-  close: '關閉',
+  back: '返回',
   subShort: '標語',
   font: '字型',
   searchFonts: '搜尋字型',

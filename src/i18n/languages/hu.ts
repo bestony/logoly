@@ -7,6 +7,8 @@ const hu: Messages = {
     'Írj be egy nevet, és kész logókat látsz a PornHub-stílustól a minimalista feliratig. Módosítsd a betűtípust, a színeket és az elrendezést, majd töltsd le SVG, PDF vagy PNG formátumban. Ingyenes és nyílt forráskódú.',
 
   home: 'Főoldal',
+  menu: 'Menü',
+  allStyles: 'Minden stílus',
   favorites: 'Mentettek',
   save: 'Mentés',
 
@@ -57,7 +59,7 @@ const hu: Messages = {
   next: 'Következő',
   undo: 'Visszavon',
   reset: 'Eredeti',
-  close: 'Bezárás',
+  back: 'Vissza',
   subShort: 'Szlogen',
   font: 'Betűtípus',
   searchFonts: 'Betűtípus keresése',

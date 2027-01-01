@@ -7,6 +7,8 @@ const ms: Messages = {
     'Taip nama dan lihat logo yang sudah siap, daripada gaya PornHub hingga tulisan minimalis. Ubah fon, warna dan susun atur, kemudian muat turun SVG, PDF atau PNG. Percuma dan bersumber terbuka.',
 
   home: 'Laman utama',
+  menu: 'Menu',
+  allStyles: 'Semua gaya',
   favorites: 'Disimpan',
   save: 'Simpan',
 
@@ -54,7 +56,7 @@ const ms: Messages = {
   next: 'Seterusnya',
   undo: 'Buat asal',
   reset: 'Set semula',
-  close: 'Tutup',
+  back: 'Kembali',
   subShort: 'Slogan',
   font: 'Fon',
   searchFonts: 'Cari fon',

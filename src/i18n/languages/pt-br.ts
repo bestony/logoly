@@ -7,6 +7,8 @@ const ptBr: Messages = {
     'Digite um nome e veja logos prontos, do estilo PornHub ao texto minimalista. Mude a fonte, as cores e o layout e baixe em SVG, PDF ou PNG. Grátis e de código aberto.',
 
   home: 'Início',
+  menu: 'Menu',
+  allStyles: 'Todos os estilos',
   favorites: 'Salvos',
   save: 'Salvar',
 
@@ -58,7 +60,7 @@ const ptBr: Messages = {
   next: 'Próximo',
   undo: 'Desfazer',
   reset: 'Restaurar',
-  close: 'Fechar',
+  back: 'Voltar',
   subShort: 'Slogan',
   font: 'Fonte',
   searchFonts: 'Buscar fontes',

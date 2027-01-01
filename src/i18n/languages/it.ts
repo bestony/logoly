@@ -7,6 +7,8 @@ const it: Messages = {
     'Scrivi un nome e ottieni loghi finiti, dallo stile PornHub alla scritta minimalista. Cambia font, colori e disposizione, poi scarica SVG, PDF o PNG. Gratuito e open source.',
 
   home: 'Home',
+  menu: 'Menu',
+  allStyles: 'Tutti gli stili',
   favorites: 'Salvati',
   save: 'Salva',
 
@@ -58,7 +60,7 @@ const it: Messages = {
   next: 'Successivo',
   undo: 'Annulla',
   reset: 'Reimposta',
-  close: 'Chiudi',
+  back: 'Indietro',
   subShort: 'Slogan',
   font: 'Font',
   searchFonts: 'Cerca font',

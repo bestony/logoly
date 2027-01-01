@@ -9,6 +9,7 @@ import { openConsent } from '~/stores/consent';
 import { generatorStore } from '~/stores/generator';
 import { ConsentNotice } from './consent-notice';
 import { LanguageMenu } from './language-menu';
+import { SiteMenu } from './site-menu';
 import { Toasts } from './toast';
 
 export function SiteFrame({ children }: { children: ReactNode }) {
@@ -26,12 +27,14 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             to="/{-$locale}"
             params={params}
             className="brand"
+            activeOptions={{ exact: true }}
             dir="ltr"
             aria-label={`Logoly, ${t.home}`}
           >
             Logo<b>ly</b>
           </Link>
-          <nav className="site-nav" aria-label="Logoly">
+          <SiteMenu />
+          <div className="site-tools">
             <LanguageMenu />
             <Link
               to="/{-$locale}"
@@ -41,7 +44,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
             >
               {t.favorites} {favorites}
             </Link>
-          </nav>
+          </div>
         </header>
         {children}
         <footer className="site-footer wrap">

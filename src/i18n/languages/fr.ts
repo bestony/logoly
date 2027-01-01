@@ -7,6 +7,8 @@ const fr: Messages = {
     'Saisissez un nom et obtenez des logos terminés, du style PornHub au texte minimaliste. Changez la police, les couleurs et la disposition, puis téléchargez le SVG, le PDF ou le PNG. Gratuit et open source.',
 
   home: 'Accueil',
+  menu: 'Menu',
+  allStyles: 'Tous les styles',
   favorites: 'Favoris',
   save: 'Favori',
 
@@ -59,7 +61,7 @@ const fr: Messages = {
   next: 'Suivant',
   undo: 'Annuler',
   reset: 'Réinit.',
-  close: 'Fermer',
+  back: 'Retour',
   subShort: 'Slogan',
   font: 'Police',
   searchFonts: 'Rechercher une police',

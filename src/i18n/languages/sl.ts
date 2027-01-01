@@ -7,6 +7,8 @@ const sl: Messages = {
     'Vnesite ime in videli boste končane logotipe, od sloga PornHub do minimalističnega napisa. Spremenite pisavo, barve in postavitev, nato pa prenesite SVG, PDF ali PNG. Brezplačno in z odprto kodo.',
 
   home: 'Domov',
+  menu: 'Meni',
+  allStyles: 'Vsi slogi',
   favorites: 'Shranjeno',
   save: 'Shrani',
 
@@ -59,7 +61,7 @@ const sl: Messages = {
   next: 'Naslednji',
   undo: 'Razveljavi',
   reset: 'Ponastavi',
-  close: 'Zapri',
+  back: 'Nazaj',
   subShort: 'Slogan',
   font: 'Pisava',
   searchFonts: 'Išči pisavo',

@@ -7,6 +7,8 @@ const pl: Messages = {
     'Wpisz nazwę i zobacz gotowe logo, od stylu PornHub po minimalistyczny napis. Zmień font, kolory i układ, a potem pobierz SVG, PDF lub PNG. Bezpłatnie i z otwartym kodem.',
 
   home: 'Strona główna',
+  menu: 'Menu',
+  allStyles: 'Wszystkie style',
   favorites: 'Zapisane',
   save: 'Zapisz',
 
@@ -60,7 +62,7 @@ const pl: Messages = {
   next: 'Następne',
   undo: 'Cofnij',
   reset: 'Zresetuj',
-  close: 'Zamknij',
+  back: 'Wstecz',
   subShort: 'Slogan',
   font: 'Font',
   searchFonts: 'Szukaj fontów',

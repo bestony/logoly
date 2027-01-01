@@ -7,6 +7,8 @@ const ja: Messages = {
     '名前を入力するだけで、PornHub風からシンプルな文字ロゴまで、完成したロゴが見られます。フォント、配色、レイアウトを変えて、SVG、PDF、PNGでダウンロードできます。無料のオープンソースです。',
 
   home: 'ホーム',
+  menu: 'メニュー',
+  allStyles: 'すべてのスタイル',
   favorites: '保存済み',
   save: '保存',
 
@@ -54,7 +56,7 @@ const ja: Messages = {
   next: '次へ',
   undo: '元に戻す',
   reset: 'リセット',
-  close: '閉じる',
+  back: '戻る',
   subShort: 'キャッチコピー',
   font: 'フォント',
   searchFonts: 'フォントを検索',
