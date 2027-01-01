@@ -307,7 +307,34 @@ function pick(id, ch, sw) {
       ? [PAIR[id], 1.06]
       : [id, 1];
 }
-function run(id, text, track = 0, k0 = 1) {
+// 正在画的 Logo 里名字怎么翻：h 左右，v 上下，r 倒转。render 和 mark 每次画之前定下来，画的过程是同步的
+let turned = '';
+const TURNS = ['h', 'v', 'r'];
+const mirrored = () => turned === 'h' || turned === 'r',
+  upended = () => turned === 'v' || turned === 'r';
+// 一行字在原来的位置上翻。each 是每个字自己翻、次序不变，给一字一格的风格用
+function turn(gl, H, each) {
+  const vis = gl.filter((g) => !g.q.empty),
+    h = mirrored(),
+    v = upended();
+  if (!(h || v) || !vis.length) return gl;
+  const sum = Math.min(...vis.map((g) => g.x0)) + Math.max(...vis.map((g) => g.x1)),
+    out = gl.map((g) => {
+      const w = g.x0 + g.x1,
+        dx = h && !each ? sum - w : 0;
+      return {
+        ...g,
+        x: g.x + dx,
+        x0: g.x0 + dx,
+        x1: g.x1 + dx,
+        ...(h && { fx: w - 2 * g.x }),
+        ...(v && { fy: -H, y0: -H - g.y1, y1: -H - g.y0 }),
+      };
+    });
+  return h && !each ? out.reverse() : out;
+}
+// how：each 见上面；still 不翻，给名字以外的字用
+function run(id, text, track = 0, k0 = 1, how = '') {
   let x = 0,
     prev;
   const gl = [],
@@ -326,6 +353,7 @@ function run(id, text, track = 0, k0 = 1) {
     }
     gl.push({
       ch,
+      n: gl.length,
       q,
       x,
       k,
@@ -338,9 +366,10 @@ function run(id, text, track = 0, k0 = 1) {
     x += q.aw * k + track * E * k0;
     prev = q;
   }
+  const out = how === 'still' ? gl : turn(gl, cap(id) * k0, how === 'each');
   return box(
-    gl.filter((g) => !g.q.empty),
-    gl,
+    out.filter((g) => !g.q.empty),
+    out,
   );
 }
 const box = (vis, gl = vis) => ({
@@ -350,8 +379,20 @@ const box = (vis, gl = vis) => ({
   y0: Math.min(...vis.map((g) => g.y0)),
   y1: Math.max(...vis.map((g) => g.y1)),
 });
-const dOf = (g, dx = 0, dy = 0) =>
-  g.q.empty ? '' : g.q.g.getPath(g.x + dx, dy + (g.y || 0), E * g.k).toPathData(2);
+// 一个字的路径。翻转过的字有 fx、fy：翻转后左右两边、上下两边坐标之和，从 g.x、g.y 算起
+function outline(g, dx = 0, dy = 0) {
+  const x = g.x + dx,
+    y = dy + (g.y || 0),
+    path = g.q.g.getPath(x, y, E * g.k);
+  for (const c of path.commands)
+    for (const i of ['', 1, 2]) {
+      if (c['x' + i] === undefined) continue;
+      if (g.fx !== undefined) c['x' + i] = 2 * x + g.fx - c['x' + i];
+      if (g.fy !== undefined) c['y' + i] = 2 * y + g.fy - c['y' + i];
+    }
+  return path;
+}
+const dOf = (g, dx, dy) => (g.q.empty ? '' : outline(g, dx, dy).toPathData(2));
 const text = (r, fill, dx = 0, dy = 0) =>
   `<path fill="${fill}" d="${r.gl.map((g) => dOf(g, dx, dy)).join('')}"/>`;
 const rect = (x, y, w, h, fill, r = 0, x2 = '') =>
@@ -415,6 +456,8 @@ const halves = (c, stacked) => {
     );
   return c.rtl && !stacked ? parts.reverse() : parts;
 };
+// 两段各自的大小，次序和 halves 一样
+const sizes = (c, stacked) => (c.rtl && !stacked ? [c.z[1], c.z[0]] : c.z);
 const flip = (c, key, a, b) => (c.rtl ? { ...c, [key]: c[key] === a ? b : a } : c);
 // 长名字自动排成两行
 const wide = (t) => [...t].reduce((n, ch) => n + (CJK.test(ch) ? 1.7 : 1), 0);
@@ -440,10 +483,11 @@ function name1(c, center) {
     return r;
   }
   const [a, b] = halves({ ...c, split: c.split || lineSplit(c.L) }, 1),
-    ra = run(c.f, a, c.track),
-    rb = run(c.f, b, c.track),
+    [za, zb] = c.z,
+    ra = run(c.f, a, c.track, za),
+    rb = run(c.f, b, c.track, zb),
     H = cap(c.f),
-    dy = Math.max(0, ra.y1) + H * 0.26 - Math.min(rb.y0, -H * 0.8),
+    dy = Math.max(0, ra.y1) + H * 0.26 - Math.min(rb.y0, -H * zb * 0.8),
     W = Math.max(ra.x1 - ra.x0, rb.x1 - rb.x0),
     out = [];
   for (const [r, y] of [
@@ -520,7 +564,7 @@ function ink(r, y0, slope, xm) {
       px = x;
       py = y;
     };
-    for (const c of g.q.g.getPath(g.x, g.y || 0, E * g.k).commands) {
+    for (const c of outline(g).commands) {
       if (c.type === 'M') {
         [px, py] = [sx, sy] = T(c.x, c.y);
       } else if (c.type === 'Z') seg(sx, sy);
@@ -633,27 +677,30 @@ const STYLES = [
       ],
     ],
     draw(c) {
-      const H = cap(c.f),
-        px = H * 0.24,
-        py = H * 0.4;
-      // 每段的外框。色块上下留得一样多，有下伸笔画时再放宽
+      const H = cap(c.f);
+      // 每段的外框，跟着这一段的字号变。色块上下留得一样多，有下伸笔画时再放宽
       const v = c.lay === 'v',
-        side = v ? c.side : flip(c, 'side', 'first', 'last').side;
+        side = v ? c.side : flip(c, 'side', 'first', 'last').side,
+        z = sizes(c, v);
       const [a, b] = halves(c, v).map((t, i) => {
-        const r = run(c.f, t, c.track),
-          box = (i === 0) === (side === 'first');
+        const r = run(c.f, t, c.track, z[i]),
+          box = (i === 0) === (side === 'first'),
+          K = H * z[i],
+          px = K * 0.24,
+          py = K * 0.4;
         return {
           r,
           box,
+          K,
           w: r.x1 - r.x0 + (box ? 2 * px : 0),
-          top: box ? Math.min(-H - py, r.y0 - H * 0.15) : Math.min(-H, r.y0),
-          bot: box ? Math.max(py, r.y1 + H * 0.15) : Math.max(0, r.y1),
+          top: box ? Math.min(-K - py, r.y0 - K * 0.15) : Math.min(-K, r.y0),
+          bot: box ? Math.max(py, r.y1 + K * 0.15) : Math.max(0, r.y1),
         };
       });
       const W = Math.max(a.w, b.w);
       // 上下排时色块和整个 Logo 一样宽
       const part = (s, x, y, w) =>
-        (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, H * 0.17) : '') +
+        (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, s.K * 0.17) : '') +
         text(s.r, s.box ? c.p.on : c.p.fg, x + (w - (s.r.x1 - s.r.x0)) / 2 - s.r.x0, y);
       if (v) {
         const y = a.bot + H * 0.24 - b.top;
@@ -696,19 +743,21 @@ const STYLES = [
     draw(c) {
       c = flip(c, 'side', 'first', 'last');
       const [a, b] = halves(c),
-        ra = run(c.f, a, c.track),
-        rb = run(c.f, b, c.track),
+        [za, zb] = sizes(c),
+        ra = run(c.f, a, c.track, za),
+        rb = run(c.f, b, c.track, zb),
         H = cap(c.f),
+        K = H * (c.side === 'last' ? zb : za),
         inBox = c.side === 'last' ? rb : ra;
-      const p = H * 0.26,
-        px = H * (c.r === 'pill' ? 0.5 : 0.28),
-        top = Math.min(-H, inBox.y0) - p,
+      const p = K * 0.26,
+        px = K * (c.r === 'pill' ? 0.5 : 0.28),
+        top = Math.min(-K, inBox.y0) - p,
         bot = Math.max(0, inBox.y1) + p,
         gap = H * 0.13,
         h = bot - top;
       const wa = ra.x1 - ra.x0,
         wb = rb.x1 - rb.x0,
-        rr = c.r === 'pill' ? h / 2 : R[c.r] * H;
+        rr = c.r === 'pill' ? h / 2 : R[c.r] * K;
       const bx = c.side === 'last' ? wa + gap : 0,
         bw = (c.side === 'last' ? wb : wa) + 2 * px;
       const ax = c.side === 'last' ? -ra.x0 : px - ra.x0,
@@ -875,7 +924,7 @@ const STYLES = [
       if (c.kind === 'top') {
         const x =
             Math.max(...r.gl.filter((g) => !g.y && !g.q.empty).map((g) => g.x1)) + H * 0.08 + q,
-          y = Math.min(r.y0, -H) + q;
+          y = Math.min(r.y0, -H * (r.two ? c.z[0] : 1)) + q;
         return [text(r, c.p.fg) + circ(x, y, q, c.p.ac), [b[0], b[1], Math.max(b[2], x + q), b[3]]];
       }
       if (c.kind === 'under') {
@@ -885,10 +934,12 @@ const STYLES = [
           [b[0], b[1], b[2], y + H * 0.15],
         ];
       }
-      let i = Math.floor(r.gl.length / 2);
-      while (r.gl[i].q.empty) i++;
+      // 翻转以后换色的还是同一个字
+      const order = [...r.gl].sort((g, h) => (g.y || 0) - (h.y || 0) || g.n - h.n);
+      let i = Math.floor(order.length / 2);
+      while (order[i].q.empty) i++;
       return [
-        text({ gl: r.gl.filter((_, j) => j !== i) }, c.p.fg) + text({ gl: [r.gl[i]] }, c.p.ac),
+        text({ gl: r.gl.filter((g) => g !== order[i]) }, c.p.fg) + text({ gl: [order[i]] }, c.p.ac),
         b,
       ];
     },
@@ -945,11 +996,12 @@ const STYLES = [
           [r.x0 - p * 1.15 - o, y0 - o, r.x1 + p * 1.15 + o, y1 + o],
         ];
       }
-      const [a, b] = halves(c, c.kind === 'two');
-      let ra = run(c.f, a, c.track),
-        rb = run(c.f, b, c.track);
+      const [a, b] = halves(c, c.kind === 'two'),
+        [za, zb] = sizes(c, c.kind === 'two');
       if (c.kind === 'pill') {
-        const p = H * 0.62,
+        const ra = run(c.f, a, c.track, za),
+          rb = run(c.f, b, c.track, zb),
+          p = H * 0.62,
           y0 = Math.min(-H, ra.y0, rb.y0) - p,
           y1 = Math.max(0, ra.y1, rb.y1) + p,
           h = y1 - y0,
@@ -957,24 +1009,24 @@ const STYLES = [
           wb = rb.x1 - rb.x0,
           e = p * 1.35,
           m = e + wa + p,
-          W = m + p + wb + e;
+          W = m + p + wb + e,
+          // 小的那段在格子里上下居中
+          lift = (z) => (-H * (1 - z)) / 2;
         return [
           fr(0, y0, W, h, h / 2) +
             rect(m - o, y0, sw, h, c.p.fg) +
-            text(ra, c.p.fg, e - ra.x0) +
-            text(rb, c.p.fg, m + p - rb.x0),
+            text(ra, c.p.fg, e - ra.x0, lift(za)) +
+            text(rb, c.p.fg, m + p - rb.x0, lift(zb)),
           [-o, y0 - o, W + o, y1 + o],
         ];
       }
-      const wa = ra.x1 - ra.x0,
-        wb = rb.x1 - rb.x0,
-        q = wa / wb;
-      const W = Math.max(wa, wb);
-      if (q > 0.55 && q < 1.8) {
-        const k = Math.min(q, 1 / q);
-        if (wa > wb) (ra = run(c.f, a, c.track, 1)), (rb = run(c.f, b, c.track, wa / wb));
-        else ra = run(c.f, a, c.track, wb / wa);
-      }
+      // 两行差得不多时先拉成一样宽，再各自乘上字号
+      const fit = [a, b].map((t) => run(c.f, t, c.track)).map((r) => r.x1 - r.x0),
+        q = fit[0] / fit[1],
+        near = q > 0.55 && q < 1.8,
+        ra = run(c.f, a, c.track, za * (near && q < 1 ? 1 / q : 1)),
+        rb = run(c.f, b, c.track, zb * (near && q > 1 ? q : 1)),
+        W = Math.max(ra.x1 - ra.x0, rb.x1 - rb.x0);
       const p = H * 0.42,
         dy = Math.max(0, ra.y1) + H * 0.24 - rb.y0;
       const x0 = -p,
@@ -1010,7 +1062,7 @@ const STYLES = [
       const L = { tag: '<', bracket: '[', path: '~/', prompt: '$' }[c.kind],
         Rr = { tag: '/>', bracket: ']', path: '', prompt: '' }[c.kind],
         t = run(c.f, c.t, c.track),
-        l = run('jetbrains-mono-700', L, -0.06),
+        l = run('jetbrains-mono-700', L, -0.06, 1, 'still'),
         g = 9,
         H = cap(c.f);
       let x = l.x1 - l.x0 + (c.kind === 'prompt' ? 32 : g),
@@ -1019,7 +1071,7 @@ const STYLES = [
       let y0 = Math.min(l.y0, t.y0),
         y1 = Math.max(l.y1, t.y1);
       if (Rr) {
-        const r = run('jetbrains-mono-700', Rr, -0.06);
+        const r = run('jetbrains-mono-700', Rr, -0.06, 1, 'still');
         x += g;
         s += text(r, c.p.ac, x - r.x0);
         x += r.x1 - r.x0;
@@ -1083,9 +1135,9 @@ const STYLES = [
         } else if (g.ch === 'A')
           s += poly(
             [
-              [x, g.y0],
-              [g.x1, g.y || 0],
-              [g.x0, g.y || 0],
+              [x, upended() ? g.y1 : g.y0],
+              [g.x1, upended() ? g.y0 : g.y || 0],
+              [g.x0, upended() ? g.y0 : g.y || 0],
             ],
             c.p.ac,
           );
@@ -1124,7 +1176,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
-      const r = run(c.f, c.t.replace(/\s/g, '')),
+      const r = run(c.f, c.t.replace(/\s/g, ''), 0, 1, 'each'),
         H = cap(c.f),
         S = Math.max(
           H * 1.8,
@@ -1181,9 +1233,10 @@ const STYLES = [
     draw(c) {
       c = flip(c, 'order', 'bold', 'thin');
       const [a, b] = halves(c),
+        [za, zb] = sizes(c),
         th = c.th,
-        ra = run(c.order === 'bold' ? c.f : th, a, c.track),
-        rb = run(c.order === 'bold' ? th : c.f, b, c.track),
+        ra = run(c.order === 'bold' ? c.f : th, a, c.track, za),
+        rb = run(c.order === 'bold' ? th : c.f, b, c.track, zb),
         x = ra.x1 - ra.x0 + (spaced(c) ? 26 : 5 + c.track * 40);
       return [
         text(ra, c.p.fg, -ra.x0) + text(rb, c.p.fg, x - rb.x0),
@@ -1287,7 +1340,7 @@ const STYLES = [
         sl = (-2 * k) / (b - a),
         xm = (a + b) / 2,
         T = H * 0.1,
-        key = [c.kind, c.t, c.track].join('|'),
+        key = [c.kind, c.t, c.track, turned].join('|'),
         memo = (loaded[c.f]._cut ||= {});
       const slivers = (y) =>
         [
@@ -1357,7 +1410,9 @@ const STYLES = [
     draw(c) {
       const ends = new Set();
       let cnt = 0;
-      for (const w of c.t.split(/\s+/)) ends.add((cnt += [...w].length) - 1); // 单词之间留空，不叠
+      const words = c.t.split(/\s+/);
+      if (mirrored()) words.reverse();
+      for (const w of words) ends.add((cnt += [...w].length) - 1); // 单词之间留空，不叠
       const r = run(c.f, c.t.replace(/\s/g, '')),
         H = cap(c.f),
         col = [c.p.c1, c.p.c2, c.p.c3],
@@ -1454,7 +1509,7 @@ const STYLES = [
       ],
     ],
     draw(c) {
-      const r = run(c.f, c.L.replace(/\s/g, '')),
+      const r = run(c.f, c.L.replace(/\s/g, ''), 0, 1, 'each'),
         n = r.gl.length,
         H = cap(c.f),
         fill = c.base === 'fill';
@@ -1991,21 +2046,26 @@ const STYLES = [
         H = cap(c.f),
         W = r.x1 - r.x0,
         sf = subFont(c.sub),
-        cj = CJK.test(c.sub),
-        v0 = r.two ? r.y0 : -H * 1.12,
+        cj = CJK.test(c.sub);
+      let v0 = r.two ? r.y0 : -H * 1.12,
         v1 = r.two ? r.y1 : H * 0.12;
       if (c.kind === 'side') {
         const words = c.sub.split(/\s+/),
           i = Math.ceil(words.length / 2),
           ls = words.length > 1 ? [words.slice(0, i).join(' '), words.slice(i).join(' ')] : [c.sub],
-          k = ls.length > 1 ? 0.42 : 0.5,
-          R2 = ls.map((l) => run(sf, toVisual(l), 0.01, k)),
+          k = (ls.length > 1 ? 0.42 : 0.5) * c.zs,
+          R2 = ls.map((l) => run(sf, toVisual(l), 0.01, k, 'still')),
           sh = cap(sf) * k,
           lh = sh * 1.75,
           x = W + H * 0.42,
           w = H * 0.06,
           tx = x + w + H * 0.42,
           top = r.mid - (sh + lh * (ls.length - 1)) / 2;
+        // 副标题调大以后，竖线跟着变长
+        if (c.zs > 1) {
+          v0 = Math.min(v0, top + sh + R2[0].y0);
+          v1 = Math.max(v1, top + sh + (ls.length - 1) * lh + R2.at(-1).y1);
+        }
         return [
           text(r, c.p.fg, -r.x0) +
             rect(x, v0, w, v1 - v0, c.p.ac) +
@@ -2017,10 +2077,11 @@ const STYLES = [
       const line1 = toVisual(cj ? c.sub : up(c.sub)),
         wideTrack = cj ? 0.2 : scriptsOf(c.sub).includes('t') ? 0.06 : 0.22;
       let k = 0.3,
-        s = run(sf, line1, wideTrack, k);
+        s = run(sf, line1, wideTrack, k, 'still');
       const sw = s.x1 - s.x0,
         mx = Math.max(W, H * 2.6);
-      if (sw > mx) s = run(sf, line1, wideTrack, (k *= mx / sw));
+      if (sw > mx) k *= mx / sw;
+      s = run(sf, line1, wideTrack, k * c.zs, 'still');
       const w = s.x1 - s.x0,
         T = Math.max(W, w),
         line = c.kind === 'line',
@@ -2063,18 +2124,20 @@ const STYLES = [
       let s, b;
       if (c.kind === 'two') {
         const [a, z] = halves(c),
-          ra = run(c.f, a, c.track),
-          rb = run(c.f, z, c.track),
+          [za, zb] = sizes(c),
+          ra = run(c.f, a, c.track, za),
+          rb = run(c.f, z, c.track, zb),
           y0 = Math.min(-H, ra.y0, rb.y0) - p,
           y1 = Math.max(0, ra.y1, rb.y1) + p,
           wa = ra.x1 - ra.x0 + 2 * px,
           wb = rb.x1 - rb.x0 + 2 * px,
-          g = H * 0.1;
+          g = H * 0.1,
+          lift = (z) => (-H * (1 - z)) / 2;
         s =
           rect(0, y0, wa, y1 - y0, c.p.fg) +
           rect(wa + g, y0, wb, y1 - y0, c.p.ac) +
-          text(ra, c.p.bg, px - ra.x0) +
-          text(rb, c.p.on, wa + g + px - rb.x0);
+          text(ra, c.p.bg, px - ra.x0, lift(za)) +
+          text(rb, c.p.on, wa + g + px - rb.x0, lift(zb));
         b = [0, y0, wa + g + wb, y1];
       } else {
         const r = name1(c, 1);
@@ -2301,7 +2364,11 @@ const setup = (cfg, raw) => {
     F = info(f),
     cs = cfg.cs || s.cs || F.cs,
     L = setCase(name, cs),
-    rtl = isRtl(L);
+    rtl = isRtl(L),
+    // 两段的字号只有比例有用，大的那段算 1
+    sz = [0, 1].map((i) => Math.min(Math.max(+cfg.sz?.[i] || 1, 0.2), 5)),
+    top = Math.max(...sz),
+    hasSub = s.id === 'sub';
   return {
     name,
     s,
@@ -2317,6 +2384,8 @@ const setup = (cfg, raw) => {
       th: thinOf(s, f),
       track: cfg.track ?? F.track,
       split: cfg.split,
+      z: hasSub ? [1, 1] : sz.map((v) => v / top),
+      zs: sz[1] / sz[0],
       sub,
       p: cfg.p,
     },
@@ -2331,6 +2400,13 @@ const twoLines = (cfg, raw) => {
     ? isTwo(c)
     : null;
 }; // null：这个款式没有行数可选
+// 能分开调字号的两段：halves 名字的前后两段（或两行），sub 名字和副标题
+const sizeParts = (cfg, raw) => {
+  const { s, c } = setup(cfg, raw);
+  if (s.id === 'sub') return c.sub ? 'sub' : null;
+  return (twoLines(cfg, raw) ?? (s.split && two(c.t))) ? 'halves' : null;
+};
+const turnOf = (cfg) => (TURNS.includes(cfg.flip) ? cfg.flip : '');
 const wrap = (x, y, w, h, size, inner) => {
   const k = size ? size / Math.max(w, h) : 0;
   return {
@@ -2364,6 +2440,7 @@ async function render(
   if (needsLibrary(cfg, raw)) await library();
   const { s, need: fonts, c } = setup(cfg, raw);
   await Promise.all(fonts.map(load));
+  turned = turnOf(cfg);
   const [svg, b] = s.draw({ ...c, icon, ...(mono && { mono: 1, p: { ...INK, ...s.mono?.(c) } }) });
   let w = b[2] - b[0],
     h = b[3] - b[1],
@@ -2398,6 +2475,7 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
     id = s.id,
     n = cfg.mk || (/^(badge|combo)$/.test(id) ? c.n : '1');
   await Promise.all(fonts.map(load));
+  turned = turnOf(cfg);
   const it = STYLES.swap === s && !/o/i.test(name) ? c.t.toUpperCase() : name,
     txt = toVisual(initials(it, +n));
   const filled =
@@ -2538,6 +2616,7 @@ export {
   onGround,
   render,
   STYLES,
+  sizeParts,
   slant,
   stat,
   subFont,

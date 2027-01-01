@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { autoSplit, clean, fontOf, info, lineSplit, STYLES, twoLines } from '~/engine/engine.js';
+import {
+  autoSplit,
+  clean,
+  fontOf,
+  info,
+  lineSplit,
+  STYLES,
+  sizeParts,
+  twoLines,
+} from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
 import type { ColorKey, FullSpec, LetterCase, Palette } from '~/engine/types';
 import { fieldName, optionName, optionValueName } from '~/i18n/engine-labels';
@@ -11,6 +20,7 @@ import { DEFAULT_NAME } from '~/stores/generator';
 import { IconGlyph } from '../logo-svg';
 import { SelectBox } from '../select-box';
 import { TextInput } from '../text-input';
+import { ColorField } from './color-field';
 import { Choices, Section } from './fields';
 import { FontPicker } from './font-picker';
 import type { ChangeDraft } from './use-draft';
@@ -31,6 +41,7 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
   const length = [...name].length;
   const font = fontOf(spec, name);
   const two = twoLines(spec, name);
+  const parts = sizeParts(spec, name);
   const drawsIcon = style.icon && !(style.id === 'ring' && spec.o.mid !== 'icon');
   const badge = style.id === 'badge' || style.id === 'combo';
   // 这些风格的小图标用图案，不用字
@@ -122,6 +133,28 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
 
+      {parts && (
+        <Section label={t.size}>
+          <Sizes
+            value={spec.sz ?? [1, 1]}
+            labels={
+              parts === 'sub'
+                ? [t.name, t.subShort]
+                : [
+                    optionValueName(t, 'pornhub', 'side', ['first', '前半段']),
+                    optionValueName(t, 'pornhub', 'side', ['last', '后半段']),
+                  ]
+            }
+            onChange={(part, size) =>
+              change(`size${part}`, ({ sz = [1, 1] }) => {
+                const next: [number, number] = part ? [sz[0], size] : [size, sz[1]];
+                return { sz: next.every((value) => value === 1) ? undefined : next };
+              })
+            }
+          />
+        </Section>
+      )}
+
       {/\p{Lu}|\p{Ll}/u.test(name) && !style.noText && (
         <Section label={t.letterCase}>
           <Choices
@@ -149,6 +182,20 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
 
+      {spec.o.txt !== 'no' && (
+        <Section label={t.flip}>
+          <Choices
+            value={spec.flip ?? 'none'}
+            items={Object.entries(t.flips)}
+            onChange={(flip) =>
+              change(`flip${flip}`, () => ({
+                flip: flip === 'none' ? undefined : (flip as FullSpec['flip']),
+              }))
+            }
+          />
+        </Section>
+      )}
+
       {!pictureMark && !badge && length > 1 && (
         <Section label={t.markLetters}>
           <Choices
@@ -159,6 +206,36 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
         </Section>
       )}
     </>
+  );
+}
+
+interface SizesProps {
+  value: [number, number];
+  labels: [string, string];
+  onChange: (part: number, size: number) => void;
+}
+
+/** 前后两段各一个滑块 */
+function Sizes({ value, labels, onChange }: SizesProps) {
+  return (
+    <div className="sizes">
+      {labels.map((label, part) => (
+        <label key={label}>
+          <span>{label}</span>
+          <input
+            type="range"
+            min={0.4}
+            max={1.6}
+            step={0.05}
+            value={value[part]}
+            aria-label={label}
+            aria-valuetext={`${Math.round(value[part] * 100)}%`}
+            onChange={(event) => onChange(part, Number(event.target.value))}
+          />
+          <small>{Math.round(value[part] * 100)}%</small>
+        </label>
+      ))}
+    </div>
   );
 }
 
@@ -191,19 +268,18 @@ function Colors({ spec, change }: Pick<Props, 'spec' | 'change'>) {
       </div>
       <div className="colors">
         {keys.map((key) => (
-          <label key={key}>
-            <input
-              type="color"
-              value={spec.p[key]}
-              onChange={(event) => setColor(key, event.target.value)}
-            />
-            <span>{t.colors[key]}</span>
-          </label>
+          <ColorField
+            key={key}
+            label={t.colors[key]}
+            // 有的方案没有这种颜色，引擎也不画
+            value={spec.p[key] ?? '#000000'}
+            onChange={(value) => setColor(key, value)}
+          />
         ))}
         {keys.includes('fg') && (
           <button
             type="button"
-            className="plain"
+            className="plain swap"
             onClick={() =>
               change(`swap${Date.now()}`, ({ p }) => ({ p: { ...p, bg: p.fg, fg: p.bg } }))
             }
