@@ -253,27 +253,77 @@ async function gfile(id) {
   if (!url) throw Error('没有这个字重：' + id);
   return grab('https://fonts.gstatic.com/' + url);
 }
+// 字体留在内存里的上限。超过以后先放掉最久没用的，正在用和正在等的不放，再用到时重新读，
+// 文件通常还在浏览器缓存里。
+// 64 MB 的由来：首页一面墙要同时用的字体，英文名约 12 MB，中文名约 36 MB，繁体约 38 MB，
+// 都放得下，来回切换或改名字不用重新读；选字体列表翻上几百款会到三百多 MB，只有这时才会清。
+const memory = { limit: 64 * 2 ** 20, used: 0 };
+// 一款字体大约占多少字节，按量出来的平均数估：固定的一份，加上文件里的每个字节、每个字形，
+// 和画过的字的每一段笔画
+const PER_FONT = 130_000,
+  PER_BYTE = 1.6,
+  PER_GLYPH = 300,
+  PER_COMMAND = 240;
+const grow = (f, size) => {
+  f._size += size;
+  memory.used += size;
+};
 const load = (id) =>
   loaded[id]
     ? Promise.resolve(loaded[id])
     : (pending[id] ||= (isG(id) ? gfile(id) : grab(`${import.meta.env.BASE_URL}fonts/${id}.woff`))
         .then(async (b) => {
           const { parse } = await import('opentype.js');
-          const f = parse(withoutLigatures(b));
+          // lowMemory：用到哪个字才读哪个字。不加的话，中文字体的几千个字会全部读出来
+          const f = parse(withoutLigatures(b), { lowMemory: true });
           f._g = {};
+          f._size = 0;
+          grow(f, PER_FONT + Math.round(b.byteLength * PER_BYTE) + f.numGlyphs * PER_GLYPH);
           return (loaded[id] = f);
         })
-        .catch((e) => {
-          delete pending[id];
-          throw e;
-        }));
+        // 读完就不留这个 Promise，不然它会一直拿着字体
+        .finally(() => delete pending[id]));
+// 每款字体有几张图正在用或正在等，没有的不记
+const users = new Map();
+let clock = 0;
+function trim() {
+  if (memory.used <= memory.limit) return;
+  const idle = Object.keys(loaded)
+    .filter((id) => !users.has(id))
+    .sort((a, b) => (loaded[a]._at || 0) - (loaded[b]._at || 0));
+  for (const id of idle) {
+    memory.used -= loaded[id]._size;
+    delete loaded[id];
+    if (memory.used <= memory.limit) return;
+  }
+}
+// 等画图要用的字体都到齐。画的过程是同步的，紧接在等完以后，
+// 所以从开始等，到等完后的下一个任务为止，都算正在用
+async function ready(ids) {
+  for (const id of ids) users.set(id, (users.get(id) || 0) + 1);
+  try {
+    await Promise.all(ids.map(load));
+  } finally {
+    setTimeout(() => {
+      clock++;
+      for (const id of ids) {
+        if (loaded[id]) loaded[id]._at = clock;
+        if (users.get(id) > 1) users.set(id, users.get(id) - 1);
+        else users.delete(id);
+      }
+      trim();
+    });
+  }
+}
 
 const E = 100,
   n2 = (v) => +v.toFixed(2);
 const glyph = (f, ch) =>
   (f._g[ch] ||= (() => {
     const g = clusterGlyph(f, ch) || f.charToGlyph(ch),
-      b = g.getPath(0, 0, E).getBoundingBox();
+      path = g.getPath(0, 0, E),
+      b = path.getBoundingBox();
+    grow(f, path.commands.length * PER_COMMAND);
     return { g, b, empty: b.x1 === b.x2, aw: (g.advanceWidth * E) / f.unitsPerEm };
   })());
 const cap = (id) => {
@@ -2868,7 +2918,7 @@ async function render(
 ) {
   if (needsLibrary(cfg, raw)) await library();
   const { s, need: fonts, c } = setup(cfg, raw);
-  await Promise.all(fonts.map(load));
+  await ready(fonts);
   turned = turnOf(cfg);
   const [svg, b] = s.draw({ ...c, icon, ...(mono && { mono: 1, p: { ...INK, ...s.mono?.(c) } }) });
   let w = b[2] - b[0],
@@ -2903,7 +2953,7 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
     S = 100,
     id = s.id,
     n = cfg.mk || (/^(badge|combo)$/.test(id) ? c.n : '1');
-  await Promise.all(fonts.map(load));
+  await ready(fonts);
   turned = turnOf(cfg);
   const it = STYLES.swap === s && !/o/i.test(name) ? c.t.toUpperCase() : name,
     txt = toVisual(initials(it, +n));
@@ -3051,6 +3101,7 @@ export {
   load,
   loaded,
   mark,
+  memory,
   onGround,
   render,
   STYLES,

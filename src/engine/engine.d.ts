@@ -85,6 +85,10 @@ export const stat: {
   on: ((stat: { todo: number; bytes: number }) => void) | null;
 };
 export function load(id: FontId): Promise<unknown>;
+/** 已经读进内存的字体。超过 memory.limit 以后，最久没用的会被放掉 */
+export const loaded: Record<FontId, object>;
+/** 字体和画过的字大约占多少字节，limit 是上限 */
+export const memory: { limit: number; readonly used: number };
 /** 去掉没有字形的字符。text 是留下的文字，t 是给引擎用的同一段字（泰文一个组合算一个字符），bad 是去掉的 */
 export function clean(name: string): { t: string; text: string; bad: string[]; ext: string[] };
 /** 不适合时返回中文原因，适合时返回空串 */

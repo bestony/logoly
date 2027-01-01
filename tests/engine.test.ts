@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { clean, fits, mark, render, STYLES, sizeParts } from '~/engine/engine.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clean, fits, loaded, mark, memory, render, STYLES, sizeParts } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { OWN_PALETTES, PALETTES, PORNHUB_PALETTE, parseColor } from '~/lib/palettes';
 import { pdfBlob } from '~/lib/pdf';
@@ -292,5 +292,109 @@ describe('engine', () => {
   it('去掉没有字形的字符', () => {
     expect(clean('Hi🙂 there')).toMatchObject({ t: 'Hi there', bad: ['🙂'] });
     expect(STYLES.every(({ id }) => !fits(id, '🙂', ''))).toBe(true);
+  });
+});
+
+describe('字体占用的内存', () => {
+  const { limit } = memory;
+  const fonts = () => Object.keys(loaded);
+  /** 清字体排在画完以后的下一个任务 */
+  const settle = () => new Promise((done) => setTimeout(done));
+  const word = (fl: string, name = 'Logoly') =>
+    render({ style: 'word', fl, fc: fl, o: {}, p: { bg: '#ffffff', fg: '#111111' } }, name);
+  const serve = globalThis.fetch;
+  /** 这段时间里取了哪些字体。名字符合 slow 的，等 until 好了才给 */
+  const watch = (slow?: RegExp, until?: Promise<unknown>) => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      const id = /fonts\/([\w-]+)\.woff/.exec(url)?.[1] ?? url;
+      asked.push(id);
+      if (slow?.test(id)) await until;
+      return serve(url);
+    });
+    return asked;
+  };
+
+  beforeEach(async () => {
+    // 先把前面的测试留下的全部清掉
+    memory.limit = 0;
+    await word('inter-700');
+    await settle();
+    expect(fonts()).toEqual([]);
+    expect(memory.used).toBe(0);
+    memory.limit = limit;
+  });
+  afterEach(() => {
+    memory.limit = limit;
+    vi.stubGlobal('fetch', serve);
+  });
+
+  it('超过上限就放掉，再用到时自己回来，画得一样', async () => {
+    const asked = watch();
+    const first = await word('outfit-700');
+    await settle();
+    expect(fonts()).toEqual(['outfit-700']);
+    memory.limit = 0;
+    await word('poppins-700');
+    await settle();
+    expect(fonts()).toEqual([]);
+    expect(await word('outfit-700')).toEqual(first);
+    expect(asked).toEqual(['outfit-700', 'poppins-700', 'outfit-700']);
+  });
+
+  it('先放掉最久没用的', async () => {
+    for (const id of ['outfit-700', 'poppins-700', 'rubik-700', 'outfit-700']) {
+      await word(id);
+      await settle();
+    }
+    memory.limit = memory.used;
+    await word('lexend-600');
+    await settle();
+    expect(fonts()).not.toContain('poppins-700');
+    expect(fonts()).toEqual(expect.arrayContaining(['outfit-700', 'lexend-600']));
+    expect(memory.used).toBeLessThanOrEqual(memory.limit);
+  });
+
+  it('还有图在等的字体不放', async () => {
+    let arrive = () => {};
+    const asked = watch(
+      /-x\d$/,
+      new Promise<void>((done) => {
+        arrive = done;
+      }),
+    );
+    memory.limit = 0;
+    // 这张图的第一款字体到了，第二款还在路上；同时别的图画完，开始清
+    const waiting = word('noto-sans-sc-900', '山龍');
+    await vi.waitFor(() => expect(fonts()).toContain('noto-sans-sc-900'));
+    await word('poppins-700');
+    await settle();
+    expect(fonts()).toEqual(['noto-sans-sc-900']);
+    arrive();
+    expect((await waiting).svg).toContain('<path');
+    await settle();
+    expect(fonts()).toEqual([]);
+    expect(asked.filter((id) => id === 'noto-sans-sc-900')).toHaveLength(1);
+  });
+
+  it('下载失败以后再画一次就好', async () => {
+    const asked = watch(/outfit/, Promise.reject(new Error('offline')));
+    await expect(word('outfit-700')).rejects.toThrow('offline');
+    vi.stubGlobal('fetch', serve);
+    expect((await word('outfit-700')).svg).toContain('<path');
+    expect(asked).toHaveLength(1);
+  });
+
+  it.each([
+    ['Logoly', 'coffee and bread'],
+    ['山野咖啡', '好豆慢烘'],
+    ['龍門書店', '好豆慢烘'],
+  ])('首页一面墙用的字体放得下，再画一遍不重新取：%s', async (name, sub) => {
+    await drawAll(name, sub);
+    await settle();
+    expect(memory.used).toBeLessThan(memory.limit * 0.75);
+    const asked = watch();
+    await drawAll(name, sub);
+    expect(asked).toEqual([]);
   });
 });
