@@ -129,7 +129,7 @@ const th: Messages = {
   square: 'สี่เหลี่ยมจัตุรัส',
   downloadKit: 'ดาวน์โหลดทั้งชุด',
   singleFile: 'ไฟล์เดียว',
-  downloadIcons: 'ไอคอนเว็บไซต์ทั้งหมด',
+  downloadIcons: 'ไอคอนทั้งหมด',
   copySvg: 'คัดลอก SVG',
   working: 'กำลังดำเนินการ…',
   savedSvg: 'ดาวน์โหลด SVG แล้ว',

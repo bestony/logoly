@@ -137,7 +137,7 @@ const ptBr: Messages = {
   square: 'Quadrado',
   downloadKit: 'Baixar kit completo',
   singleFile: 'Arquivo único',
-  downloadIcons: 'Todos os ícones do site',
+  downloadIcons: 'Todos os ícones',
   copySvg: 'Copiar SVG',
   working: 'Processando…',
   savedSvg: 'SVG baixado.',

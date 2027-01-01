@@ -133,7 +133,7 @@ const ja: Messages = {
   square: '正方形',
   downloadKit: '一式をダウンロード',
   singleFile: '個別ファイル',
-  downloadIcons: 'サイト用アイコン一式',
+  downloadIcons: 'サイトアイコン一式',
   copySvg: 'SVGをコピー',
   working: '処理中…',
   savedSvg: 'SVGをダウンロードしました。',

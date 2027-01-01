@@ -137,7 +137,7 @@ const el: Messages = {
   square: 'Τετράγωνο',
   downloadKit: 'Λήψη πλήρους σετ',
   singleFile: 'Μεμονωμένο αρχείο',
-  downloadIcons: 'Όλα τα εικονίδια ιστού',
+  downloadIcons: 'Όλα τα εικονίδια',
   copySvg: 'Αντιγραφή SVG',
   working: 'Επεξεργασία…',
   savedSvg: 'Έγινε λήψη του SVG.',

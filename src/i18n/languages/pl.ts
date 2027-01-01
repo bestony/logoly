@@ -144,7 +144,7 @@ const pl: Messages = {
   square: 'Kwadrat',
   downloadKit: 'Pobierz komplet',
   singleFile: 'Jeden plik',
-  downloadIcons: 'Wszystkie ikony strony',
+  downloadIcons: 'Wszystkie ikony',
   copySvg: 'Kopiuj SVG',
   working: 'Przetwarzanie…',
   savedSvg: 'Pobrano plik SVG.',

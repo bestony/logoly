@@ -136,7 +136,7 @@ const nl: Messages = {
   square: 'Vierkant',
   downloadKit: 'Hele set downloaden',
   singleFile: 'Los bestand',
-  downloadIcons: 'Alle website-iconen',
+  downloadIcons: 'Alle site-iconen',
   copySvg: 'SVG kopiëren',
   working: 'Bezig…',
   savedSvg: 'SVG gedownload.',

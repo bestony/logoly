@@ -136,7 +136,7 @@ const no: Messages = {
   square: 'Kvadratisk',
   downloadKit: 'Last ned hele pakken',
   singleFile: 'Enkeltfil',
-  downloadIcons: 'Alle nettstedsikoner',
+  downloadIcons: 'Alle ikoner',
   copySvg: 'Kopier SVG',
   working: 'Arbeider…',
   savedSvg: 'SVG er lastet ned.',

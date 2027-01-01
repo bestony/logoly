@@ -141,7 +141,7 @@ const ptPt: Messages = {
   square: 'Quadrado',
   downloadKit: 'Transferir kit',
   singleFile: 'Um só ficheiro',
-  downloadIcons: 'Todos os ícones do site',
+  downloadIcons: 'Todos os ícones',
   copySvg: 'Copiar SVG',
   working: 'A processar…',
   savedSvg: 'SVG transferido.',

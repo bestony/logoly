@@ -141,7 +141,7 @@ const es: Messages = {
   square: 'Cuadrado',
   downloadKit: 'Descargar kit',
   singleFile: 'Un solo archivo',
-  downloadIcons: 'Todos los iconos web',
+  downloadIcons: 'Todos los iconos',
   copySvg: 'Copiar SVG',
   working: 'Procesando…',
   savedSvg: 'SVG descargado.',

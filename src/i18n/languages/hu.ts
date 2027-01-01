@@ -131,7 +131,7 @@ const hu: Messages = {
   square: 'Négyzet',
   downloadKit: 'Csomag letöltése',
   singleFile: 'Egyetlen fájl',
-  downloadIcons: 'Összes webhelyikon',
+  downloadIcons: 'Összes ikon',
   copySvg: 'SVG másolása',
   working: 'Feldolgozás…',
   savedSvg: 'Az SVG letöltve.',

@@ -143,7 +143,7 @@ const cs: Messages = {
   square: 'Čtverec',
   downloadKit: 'Stáhnout celou sadu',
   singleFile: 'Jeden soubor',
-  downloadIcons: 'Všechny ikony webu',
+  downloadIcons: 'Všechny ikony',
   copySvg: 'Kopírovat SVG',
   working: 'Zpracování…',
   savedSvg: 'SVG je stažené.',

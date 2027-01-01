@@ -142,7 +142,7 @@ const fr: Messages = {
   square: 'Carré',
   downloadKit: 'Télécharger le pack',
   singleFile: 'Fichier seul',
-  downloadIcons: 'Toutes les icônes web',
+  downloadIcons: 'Toutes les icônes',
   copySvg: 'Copier le SVG',
   working: 'En cours…',
   savedSvg: 'SVG téléchargé.',

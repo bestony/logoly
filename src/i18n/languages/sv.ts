@@ -136,7 +136,7 @@ const sv: Messages = {
   square: 'Kvadratisk',
   downloadKit: 'Ladda ner paketet',
   singleFile: 'Enskild fil',
-  downloadIcons: 'Alla webbplatsikoner',
+  downloadIcons: 'Alla webbikoner',
   copySvg: 'Kopiera SVG',
   working: 'Arbetar…',
   savedSvg: 'SVG har laddats ner.',

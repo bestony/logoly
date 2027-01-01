@@ -190,7 +190,7 @@ export function ExportBar({ spec, problem }: Props) {
           </button>
         </div>
         {/* biome-ignore lint/a11y/useSemanticElements: 一排按钮，不是表单 */}
-        <div className="row" role="group" aria-label="Favicon">
+        <div className="row site-icons" role="group" aria-label="Favicon">
           <span className="icon-sizes">
             {PREVIEW_SIZES.map((length) => (
               <Markup key={length} svg={icon} style={{ width: length, height: length }} />

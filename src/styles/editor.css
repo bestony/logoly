@@ -554,6 +554,11 @@ input[type="color"]::-webkit-color-swatch {
   height: 100%;
 }
 
+/* 收窄一点，各种语言都排得进一行 */
+.site-icons .plain {
+  padding: 0 12px;
+}
+
 .select.inline {
   display: flex;
   align-items: center;

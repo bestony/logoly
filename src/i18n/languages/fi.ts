@@ -136,7 +136,7 @@ const fi: Messages = {
   square: 'Neliö',
   downloadKit: 'Lataa koko paketti',
   singleFile: 'Yksi tiedosto',
-  downloadIcons: 'Kaikki sivustokuvakkeet',
+  downloadIcons: 'Kaikki kuvakkeet',
   copySvg: 'Kopioi SVG',
   working: 'Käsitellään…',
   savedSvg: 'SVG ladattu.',

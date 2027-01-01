@@ -143,7 +143,7 @@ const sk: Messages = {
   square: 'Štvorec',
   downloadKit: 'Stiahnuť celú sadu',
   singleFile: 'Jeden súbor',
-  downloadIcons: 'Všetky ikony webu',
+  downloadIcons: 'Všetky ikony',
   copySvg: 'Kopírovať SVG',
   working: 'Spracúva sa…',
   savedSvg: 'SVG je stiahnuté.',

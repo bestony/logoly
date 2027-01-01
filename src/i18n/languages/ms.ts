@@ -133,7 +133,7 @@ const ms: Messages = {
   square: 'Segi empat sama',
   downloadKit: 'Muat turun set penuh',
   singleFile: 'Satu fail',
-  downloadIcons: 'Semua ikon laman web',
+  downloadIcons: 'Semua ikon laman',
   copySvg: 'Salin SVG',
   working: 'Memproses…',
   savedSvg: 'SVG telah dimuat turun.',
