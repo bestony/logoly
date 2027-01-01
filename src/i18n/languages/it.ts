@@ -138,11 +138,14 @@ const it: Messages = {
   square: 'Quadrato',
   downloadKit: 'Scarica kit completo',
   singleFile: 'File singolo',
+  downloadIcons: 'Tutte le icone web',
   copySvg: 'Copia SVG',
   working: 'Elaborazione…',
   savedSvg: 'SVG scaricato.',
   savedPng: 'PNG scaricato.',
   savedPdf: 'PDF scaricato.',
+  savedIco: 'favicon.ico scaricato.',
+  savedIcons: 'Icone del sito scaricate. README.txt spiega come aggiungerle.',
   copied: 'SVG copiato. Puoi incollarlo in Figma e in strumenti simili.',
   copyFailed: 'Il browser ha bloccato la copia. Scarica il file.',
   saveFailed: 'Non salvato. Riprova oppure usa “Copia SVG”.',
@@ -167,8 +170,8 @@ const it: Messages = {
       'Cartella social: avatar (avatar-800), immagine quadrata e anteprima dei link (1200x630).',
     iconFolder:
       'Cartella icon: icone per siti web e app. app-icon-1024 ha gli angoli retti perché sono gli app store ad arrotondarli.',
-    siteIcons:
-      'Metti favicon.ico, icon.svg e apple-touch-icon.png nella cartella principale del tuo sito web e aggiungi queste righe a <head>:',
+    siteRoot: 'Metti questi file nella cartella principale del tuo sito web:',
+    siteHead: 'Aggiungi queste righe a <head>:',
     trademark:
       'Prima di usare il logo, verifica che il nome e il design non siano in conflitto con il marchio di qualcun altro.',
   },

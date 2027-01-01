@@ -136,11 +136,14 @@ const fi: Messages = {
   square: 'Neliö',
   downloadKit: 'Lataa koko paketti',
   singleFile: 'Yksi tiedosto',
+  downloadIcons: 'Kaikki sivustokuvakkeet',
   copySvg: 'Kopioi SVG',
   working: 'Käsitellään…',
   savedSvg: 'SVG ladattu.',
   savedPng: 'PNG ladattu.',
   savedPdf: 'PDF ladattu.',
+  savedIco: 'favicon.ico ladattu.',
+  savedIcons: 'Sivustokuvakkeet ladattu. README.txt kertoo, miten ne lisätään.',
   copied: 'SVG kopioitu. Voit liittää sen Figmaan ja muihin vastaaviin työkaluihin.',
   copyFailed: 'Selain esti kopioinnin. Lataa sen sijaan tiedosto.',
   saveFailed: 'Tallennus epäonnistui. Yritä uudelleen tai valitse ”Kopioi SVG”.',
@@ -166,8 +169,8 @@ const fi: Messages = {
       'Kansio social: profiilikuva (avatar-800), neliökuva ja linkin esikatselukuva (1200x630).',
     iconFolder:
       'Kansio icon: verkkosivuston ja sovelluksen kuvakkeet. app-icon-1024-kuvassa on terävät kulmat, koska sovelluskaupat pyöristävät ne itse.',
-    siteIcons:
-      'Siirrä favicon.ico, icon.svg ja apple-touch-icon.png verkkosivustosi juurikansioon ja lisää nämä rivit <head>-osioon:',
+    siteRoot: 'Siirrä nämä tiedostot verkkosivustosi juurikansioon:',
+    siteHead: 'Lisää nämä rivit <head>-osioon:',
     trademark:
       'Tarkista ennen logon käyttöä, että nimi ja ulkoasu eivät ole ristiriidassa kenenkään muun tavaramerkin kanssa.',
   },

@@ -133,11 +133,14 @@ const ko: Messages = {
   square: '정사각형',
   downloadKit: '전체 세트 다운로드',
   singleFile: '개별 파일',
+  downloadIcons: '웹사이트 아이콘 전체',
   copySvg: 'SVG 복사',
   working: '처리 중…',
   savedSvg: 'SVG를 다운로드했습니다.',
   savedPng: 'PNG를 다운로드했습니다.',
   savedPdf: 'PDF를 다운로드했습니다.',
+  savedIco: 'favicon.ico를 다운로드했습니다.',
+  savedIcons: '웹사이트 아이콘을 다운로드했습니다. 적용 방법은 README.txt에 있습니다.',
   copied: 'SVG를 복사했습니다. Figma 같은 도구에 붙여 넣을 수 있습니다.',
   copyFailed: '브라우저에서 복사를 차단했습니다. 대신 파일을 다운로드하세요.',
   saveFailed: '저장하지 못했습니다. 다시 시도하거나 ‘SVG 복사’를 이용하세요.',
@@ -161,8 +164,8 @@ const ko: Messages = {
       'social 폴더: 프로필 이미지(avatar-800), 정사각형 이미지, 링크 미리보기 이미지(1200x630).',
     iconFolder:
       'icon 폴더: 웹사이트 및 앱 아이콘. 앱 스토어에서 모서리를 둥글게 처리하므로 app-icon-1024의 모서리는 각져 있습니다.',
-    siteIcons:
-      'favicon.ico, icon.svg, apple-touch-icon.png를 웹사이트의 루트에 넣고 다음 줄을 <head>에 추가하세요:',
+    siteRoot: '다음 파일을 웹사이트의 루트에 넣으세요:',
+    siteHead: '다음 줄을 <head>에 추가하세요:',
     trademark:
       '로고를 사용하기 전에 이름과 디자인이 다른 사람의 상표와 충돌하지 않는지 확인하세요.',
   },

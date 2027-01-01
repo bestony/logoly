@@ -131,11 +131,14 @@ const en = {
   square: 'Square',
   downloadKit: 'Download full set',
   singleFile: 'Single file',
+  downloadIcons: 'All website icons',
   copySvg: 'Copy SVG',
   working: 'Working…',
   savedSvg: 'SVG downloaded.',
   savedPng: 'PNG downloaded.',
   savedPdf: 'PDF downloaded.',
+  savedIco: 'favicon.ico downloaded.',
+  savedIcons: 'Website icons downloaded. README.txt shows how to add them.',
   copied: 'SVG copied. You can paste it into Figma and similar tools.',
   copyFailed: 'The browser blocked copying. Download the file instead.',
   saveFailed: 'Download failed. Try again, or use “Copy SVG”.',
@@ -160,8 +163,8 @@ const en = {
     socialFolder: 'social folder: avatar (avatar-800), square image and link preview (1200x630).',
     iconFolder:
       'icon folder: website and app icons. app-icon-1024 has square corners because app stores round them.',
-    siteIcons:
-      'Put favicon.ico, icon.svg and apple-touch-icon.png in the root of your website and add these lines to <head>:',
+    siteRoot: 'Put these files in the root of your website:',
+    siteHead: 'Add these lines to <head>:',
     trademark:
       'Before you use the logo, check that the name and the design don’t conflict with someone else’s trademark.',
   },

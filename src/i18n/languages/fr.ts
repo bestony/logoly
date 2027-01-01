@@ -142,11 +142,14 @@ const fr: Messages = {
   square: 'Carré',
   downloadKit: 'Télécharger le pack',
   singleFile: 'Fichier seul',
+  downloadIcons: 'Toutes les icônes web',
   copySvg: 'Copier le SVG',
   working: 'En cours…',
   savedSvg: 'SVG téléchargé.',
   savedPng: 'PNG téléchargé.',
   savedPdf: 'PDF téléchargé.',
+  savedIco: 'favicon.ico téléchargé.',
+  savedIcons: 'Icônes du site téléchargées. Le fichier README.txt explique comment les ajouter.',
   copied: 'SVG copié. Vous pouvez le coller dans Figma et d’autres outils du même type.',
   copyFailed: 'Le navigateur a bloqué la copie. Téléchargez plutôt le fichier.',
   saveFailed: 'Échec du téléchargement. Réessayez ou utilisez « Copier le SVG ».',
@@ -172,8 +175,8 @@ const fr: Messages = {
       'Dossier social : avatar (avatar-800), image carrée et aperçu de lien (1200x630).',
     iconFolder:
       'Dossier icon : icônes de site web et d’application. app-icon-1024 a des angles droits, car les boutiques d’applications les arrondissent.',
-    siteIcons:
-      'Placez favicon.ico, icon.svg et apple-touch-icon.png à la racine de votre site web et ajoutez ces lignes dans <head> :',
+    siteRoot: 'Placez ces fichiers à la racine de votre site web :',
+    siteHead: 'Ajoutez ces lignes dans <head> :',
     trademark:
       'Avant d’utiliser le logo, vérifiez que le nom et le dessin n’entrent pas en conflit avec la marque de quelqu’un d’autre.',
   },

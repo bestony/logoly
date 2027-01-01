@@ -33,8 +33,8 @@ export const drawForExport = (spec: FullSpec, { size, background, square }: Expo
     pad: background || square ? 0.22 : 0.02,
   });
 
-export const fileName = (name: string, extension: string) =>
-  `${name.replace(/[\\/:*?"<>|\s]+/g, '-')}-logo.${extension}`;
+export const fileName = (name: string, extension: string, kind = 'logo') =>
+  `${name.replace(/[\\/:*?"<>|\s]+/g, '-')}-${kind}.${extension}`;
 
 export const svgBlob = (svg: string) => new Blob([svg], { type: 'image/svg+xml' });
 
@@ -71,14 +71,64 @@ export function download(name: string, blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
 
+const toBytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
+
+/** 网站图标，都用小图标那张图。full 铺满，给会自己裁圆角的地方用 */
+const drawIcon = (spec: FullSpec, size: number, full = false) =>
+  mark(spec, spec.name, iconMarkup(spec.icon), { size, full });
+
+const iconPng = async (spec: FullSpec, size: number, full?: boolean) =>
+  toBytes(await pngBlob(await drawIcon(spec, size, full), size));
+
+/** favicon.ico 里的几种尺寸 */
+export const FAVICON_SIZES = [16, 32, 48];
+
+async function faviconImages(spec: FullSpec) {
+  const images: [size: number, png: Uint8Array<ArrayBuffer>][] = [];
+  for (const size of FAVICON_SIZES) images.push([size, await iconPng(spec, size)]);
+  return images;
+}
+
+export const buildFavicon = async (spec: FullSpec) =>
+  new Blob([ico(await faviconImages(spec))], { type: 'image/x-icon' });
+
+/** 地址相对于这个文件自己。不写 display，免得网站因此变成可以安装的 App */
+const manifest = (name: string) => {
+  const icon = (src: string, size: number, purpose?: string) => ({
+    src,
+    sizes: `${size}x${size}`,
+    type: 'image/png',
+    purpose,
+  });
+  const icons = [
+    icon('icon-192.png', 192),
+    icon('icon-512.png', 512),
+    icon('icon-maskable-512.png', 512, 'maskable'),
+  ];
+  return `${JSON.stringify({ name, icons }, null, 2)}\n`;
+};
+
+/** 放进网站根目录的全部图标。图标包和整套里的是同一份 */
+async function siteIconFiles(spec: FullSpec): Promise<PackedFile[]> {
+  const favicons = await faviconImages(spec);
+  return [
+    ['favicon.ico', ico(favicons)],
+    ['icon.svg', encodeText((await drawIcon(spec, 512)).svg)],
+    ['apple-touch-icon.png', await iconPng(spec, 180, true)],
+    ['icon-192.png', await iconPng(spec, 192)],
+    ['icon-512.png', await iconPng(spec, 512)],
+    ['icon-maskable-512.png', await iconPng(spec, 512, true)],
+    ['site.webmanifest', encodeText(manifest(spec.name))],
+    ...favicons.map(([size, png]): PackedFile => [`favicon-${size}.png`, png]),
+  ];
+}
+
 interface KitItem {
   path: string;
   size: number;
   draw: () => Promise<Drawing>;
   /** 除了 PNG，再放一份 SVG 和 PDF */
   vector?: boolean;
-  /** PNG 另起名字 */
-  pngPath?: string;
 }
 
 const LARGE = 2048;
@@ -96,10 +146,10 @@ function kitItems(spec: FullSpec): KitItem[] {
     vector: true,
     draw: () => render(source, name, icon, { pad: 0.02, size: LARGE, ...options }),
   });
-  const smallIcon = (path: string, size: number, full: boolean): KitItem => ({
+  const fullIcon = (path: string, size: number): KitItem => ({
     path,
     size,
-    draw: () => mark(spec, name, icon, { full, size }),
+    draw: () => drawIcon(spec, size, true),
   });
   return [
     logo('logo-with-background', spec, { bg: true, pad: 0.22 }),
@@ -117,21 +167,45 @@ function kitItems(spec: FullSpec): KitItem[] {
       size: 1200,
       draw: () => render(spec, name, icon, { bg: true, pad: 0.5, ratio: 1200 / 630, size: 1200 }),
     },
-    smallIcon('social/avatar-800', 800, true),
-    { ...smallIcon('icon/icon', 512, false), vector: true, pngPath: 'icon/icon-512' },
-    smallIcon('icon/icon-192', 192, false),
-    smallIcon('icon/apple-touch-icon', 180, true),
-    smallIcon('icon/app-icon-1024', 1024, true),
+    fullIcon('social/avatar-800', 800),
+    fullIcon('icon/app-icon-1024', 1024),
   ];
 }
 
 /** 下标是字体清单里的许可编号 */
 const FONT_LICENSES = ['SIL OFL 1.1', 'Apache 2.0', 'Ubuntu Font Licence 1.0'];
 
+/** 网页标签里用到的，加上清单里用到的。另外几张 favicon PNG 留给要单张图片的地方 */
+const ROOT_FILES = [
+  'favicon.ico',
+  'icon.svg',
+  'apple-touch-icon.png',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'site.webmanifest',
+];
+
 const FAVICON_TAGS = [
   '<link rel="icon" href="/favicon.ico" sizes="32x32">',
   '<link rel="icon" href="/icon.svg" type="image/svg+xml">',
   '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+  '<link rel="manifest" href="/site.webmanifest">',
+];
+
+const siteIconLines = ({ kit }: Messages) => [
+  kit.siteRoot,
+  ...ROOT_FILES.map((file) => `  ${file}`),
+  '',
+  kit.siteHead,
+  '',
+  ...FAVICON_TAGS,
+];
+
+/** 开头的 BOM 让 Windows 记事本认出 UTF-8 */
+const textFile = (name: string, lines: string[]): PackedFile => [
+  name,
+  encodeText(`\ufeff${lines.join('\r\n')}\r\n`),
 ];
 
 function readme(spec: FullSpec, t: Messages): PackedFile {
@@ -160,14 +234,19 @@ function readme(spec: FullSpec, t: Messages): PackedFile {
     kit.socialFolder,
     '',
     kit.iconFolder,
-    kit.siteIcons,
     '',
-    ...FAVICON_TAGS,
+    ...siteIconLines(t),
     '',
     kit.trademark,
   ];
-  // 开头的 BOM 让 Windows 记事本认出 UTF-8
-  return [kit.fileName, encodeText(`\ufeff${lines.join('\r\n')}\r\n`)];
+  return textFile(kit.fileName, lines);
+}
+
+/** 只要网站图标时用的包：图标、清单和要贴进网页的几行 */
+export async function buildIconPack(spec: FullSpec, t: Messages): Promise<Blob> {
+  const { kit } = t;
+  const lines = [fill(kit.title, { name: spec.name }), '', ...siteIconLines(t), '', kit.trademark];
+  return zip([textFile(kit.fileName, lines), ...(await siteIconFiles(spec))]);
 }
 
 /** 一个设计的整套文件：各种底色和单色的 Logo、头像、网站和 App 图标、说明 */
@@ -176,29 +255,22 @@ export async function buildKit(
   t: Messages,
   onStep: (step: number, total: number) => void,
 ): Promise<Blob> {
-  const toBytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
   const items = kitItems(spec);
   const files: PackedFile[] = [readme(spec, t)];
   const total = items.length + 1;
 
-  for (const [index, { path, size, draw, vector, pngPath }] of items.entries()) {
+  for (const [index, { path, size, draw, vector }] of items.entries()) {
     onStep(index + 1, total);
     const drawing = await draw();
     if (vector) {
       files.push([`${path}.svg`, encodeText(drawing.svg)]);
       files.push([`${path}.pdf`, await toBytes(pdfBlob(drawing))]);
     }
-    files.push([`${pngPath ?? path}.png`, await toBytes(await pngBlob(drawing, size))]);
+    files.push([`${path}.png`, await toBytes(await pngBlob(drawing, size))]);
   }
 
   onStep(total, total);
-  const favicons: [number, Uint8Array<ArrayBuffer>][] = [];
-  for (const size of [16, 32, 48]) {
-    const drawing = await mark(spec, spec.name, iconMarkup(spec.icon), { size });
-    const png = await toBytes(await pngBlob(drawing, size));
-    favicons.push([size, png]);
-    files.push([`icon/favicon-${size}.png`, png]);
-  }
-  files.push(['icon/favicon.ico', ico(favicons)]);
+  for (const [path, bytes] of await siteIconFiles(spec)) files.push([`icon/${path}`, bytes]);
+  files.push(['icon/icon.pdf', await toBytes(pdfBlob(await drawIcon(spec, 512)))]);
   return zip(files);
 }

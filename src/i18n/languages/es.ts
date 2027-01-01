@@ -141,11 +141,14 @@ const es: Messages = {
   square: 'Cuadrado',
   downloadKit: 'Descargar kit',
   singleFile: 'Un solo archivo',
+  downloadIcons: 'Todos los iconos web',
   copySvg: 'Copiar SVG',
   working: 'Procesando…',
   savedSvg: 'SVG descargado.',
   savedPng: 'PNG descargado.',
   savedPdf: 'PDF descargado.',
+  savedIco: 'favicon.ico descargado.',
+  savedIcons: 'Iconos web descargados. README.txt explica cómo añadirlos.',
   copied: 'SVG copiado. Puedes pegarlo en Figma y herramientas similares.',
   copyFailed: 'El navegador bloqueó la copia. Descarga el archivo.',
   saveFailed: 'No se guardó. Inténtalo de nuevo o usa “Copiar SVG”.',
@@ -170,8 +173,8 @@ const es: Messages = {
       'Carpeta social: avatar (avatar-800), imagen cuadrada y vista previa de enlaces (1200x630).',
     iconFolder:
       'Carpeta icon: iconos para sitios web y apps. app-icon-1024 tiene las esquinas rectas porque las tiendas de apps las redondean.',
-    siteIcons:
-      'Pon favicon.ico, icon.svg y apple-touch-icon.png en la raíz de tu sitio web y añade estas líneas a <head>:',
+    siteRoot: 'Pon estos archivos en la raíz de tu sitio web:',
+    siteHead: 'Añade estas líneas a <head>:',
     trademark:
       'Antes de usar el logo, verifica que el nombre y el diseño no entren en conflicto con la marca de otra persona o empresa.',
   },

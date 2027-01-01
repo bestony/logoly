@@ -136,11 +136,14 @@ const no: Messages = {
   square: 'Kvadratisk',
   downloadKit: 'Last ned hele pakken',
   singleFile: 'Enkeltfil',
+  downloadIcons: 'Alle nettstedsikoner',
   copySvg: 'Kopier SVG',
   working: 'Arbeider…',
   savedSvg: 'SVG er lastet ned.',
   savedPng: 'PNG er lastet ned.',
   savedPdf: 'PDF er lastet ned.',
+  savedIco: 'favicon.ico er lastet ned.',
+  savedIcons: 'Nettstedsikonene er lastet ned. README.txt viser hvordan du legger dem til.',
   copied: 'SVG er kopiert. Du kan lime den inn i Figma og lignende verktøy.',
   copyFailed: 'Nettleseren blokkerte kopieringen. Last ned filen i stedet.',
   saveFailed: 'Filen ble ikke lagret. Prøv igjen, eller bruk «Kopier SVG».',
@@ -166,8 +169,8 @@ const no: Messages = {
       'Mappen social: profilbilde (avatar-800), kvadratisk bilde og lenkebilde (1200x630).',
     iconFolder:
       'Mappen icon: ikoner til nettsteder og apper. app-icon-1024 har skarpe hjørner fordi appbutikkene runder dem av selv.',
-    siteIcons:
-      'Legg favicon.ico, icon.svg og apple-touch-icon.png i rotmappen på nettstedet ditt, og legg til disse linjene i <head>:',
+    siteRoot: 'Legg disse filene i rotmappen på nettstedet ditt:',
+    siteHead: 'Legg til disse linjene i <head>:',
     trademark:
       'Før du bruker logoen, må du sjekke at navnet og designet ikke er i konflikt med andres varemerker.',
   },

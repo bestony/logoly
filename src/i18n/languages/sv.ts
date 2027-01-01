@@ -136,11 +136,14 @@ const sv: Messages = {
   square: 'Kvadratisk',
   downloadKit: 'Ladda ner paketet',
   singleFile: 'Enskild fil',
+  downloadIcons: 'Alla webbplatsikoner',
   copySvg: 'Kopiera SVG',
   working: 'Arbetar…',
   savedSvg: 'SVG har laddats ner.',
   savedPng: 'PNG har laddats ner.',
   savedPdf: 'PDF har laddats ner.',
+  savedIco: 'favicon.ico har laddats ner.',
+  savedIcons: 'Webbplatsikonerna har laddats ner. README.txt visar hur du lägger till dem.',
   copied: 'SVG har kopierats. Du kan klistra in den i Figma och liknande verktyg.',
   copyFailed: 'Webbläsaren blockerade kopieringen. Ladda ner filen i stället.',
   saveFailed: 'Filen sparades inte. Försök igen eller använd ”Kopiera SVG”.',
@@ -166,8 +169,8 @@ const sv: Messages = {
       'Mappen social: profilbild (avatar-800), kvadratisk bild och länkbild (1200x630).',
     iconFolder:
       'Mappen icon: ikoner för webbplatser och appar. app-icon-1024 har raka hörn eftersom appbutikerna rundar dem själva.',
-    siteIcons:
-      'Lägg favicon.ico, icon.svg och apple-touch-icon.png i rotmappen på din webbplats och lägg till de här raderna i <head>:',
+    siteRoot: 'Lägg de här filerna i rotmappen på din webbplats:',
+    siteHead: 'Lägg till de här raderna i <head>:',
     trademark:
       'Innan du använder logotypen ska du kontrollera att namnet och designen inte krockar med någon annans varumärke.',
   },

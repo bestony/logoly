@@ -133,11 +133,14 @@ const ms: Messages = {
   square: 'Segi empat sama',
   downloadKit: 'Muat turun set penuh',
   singleFile: 'Satu fail',
+  downloadIcons: 'Semua ikon laman web',
   copySvg: 'Salin SVG',
   working: 'Memproses…',
   savedSvg: 'SVG telah dimuat turun.',
   savedPng: 'PNG telah dimuat turun.',
   savedPdf: 'PDF telah dimuat turun.',
+  savedIco: 'favicon.ico telah dimuat turun.',
+  savedIcons: 'Ikon laman web telah dimuat turun. Cara memasangnya ada dalam README.txt.',
   copied: 'SVG telah disalin. Anda boleh menampalnya dalam Figma dan alat lain yang serupa.',
   copyFailed: 'Pelayar menyekat penyalinan. Muat turun fail sebagai ganti.',
   saveFailed: 'Gagal disimpan. Cuba lagi, atau gunakan “Salin SVG”.',
@@ -163,8 +166,8 @@ const ms: Messages = {
       'folder social: gambar profil (avatar-800), imej segi empat sama dan pratonton pautan (1200x630).',
     iconFolder:
       'folder icon: ikon laman web dan aplikasi. Bucu app-icon-1024 tidak dibulatkan kerana gedung aplikasi akan membulatkannya.',
-    siteIcons:
-      'Letakkan favicon.ico, icon.svg dan apple-touch-icon.png dalam folder utama laman web anda, kemudian tambahkan baris berikut pada <head>:',
+    siteRoot: 'Letakkan fail berikut dalam folder utama laman web anda:',
+    siteHead: 'Tambahkan baris berikut pada <head>:',
     trademark:
       'Sebelum menggunakan logo, pastikan nama dan reka bentuknya tidak bercanggah dengan tanda dagangan orang lain.',
   },

@@ -144,11 +144,14 @@ const pl: Messages = {
   square: 'Kwadrat',
   downloadKit: 'Pobierz komplet',
   singleFile: 'Jeden plik',
+  downloadIcons: 'Wszystkie ikony strony',
   copySvg: 'Kopiuj SVG',
   working: 'Przetwarzanie…',
   savedSvg: 'Pobrano plik SVG.',
   savedPng: 'Pobrano plik PNG.',
   savedPdf: 'Pobrano plik PDF.',
+  savedIco: 'Pobrano plik favicon.ico.',
+  savedIcons: 'Pobrano ikony strony. W README.txt jest opis, jak je dodać.',
   copied: 'Skopiowano SVG. Możesz go wkleić do Figmy i podobnych narzędzi.',
   copyFailed: 'Przeglądarka zablokowała kopiowanie. Pobierz plik.',
   saveFailed: 'Nie zapisano pliku. Spróbuj ponownie albo użyj przycisku „Kopiuj SVG”.',
@@ -174,8 +177,8 @@ const pl: Messages = {
       'Folder social: awatar (avatar-800), kwadratowa grafika i podgląd linku (1200x630).',
     iconFolder:
       'Folder icon: ikony strony i aplikacji. Plik app-icon-1024 ma proste rogi, bo sklepy z aplikacjami same je zaokrąglają.',
-    siteIcons:
-      'Umieść favicon.ico, icon.svg i apple-touch-icon.png w katalogu głównym swojej strony i dodaj te wiersze do sekcji <head>:',
+    siteRoot: 'Umieść te pliki w katalogu głównym swojej strony:',
+    siteHead: 'Dodaj te wiersze do sekcji <head>:',
     trademark:
       'Zanim użyjesz logo, sprawdź, czy nazwa i projekt graficzny nie kolidują z cudzym znakiem towarowym.',
   },

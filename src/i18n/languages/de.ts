@@ -138,11 +138,14 @@ const de: Messages = {
   square: 'Quadratisch',
   downloadKit: 'Paket herunterladen',
   singleFile: 'Einzelne Datei',
+  downloadIcons: 'Alle Website-Icons',
   copySvg: 'SVG kopieren',
   working: 'Einen Moment…',
   savedSvg: 'SVG heruntergeladen.',
   savedPng: 'PNG heruntergeladen.',
   savedPdf: 'PDF heruntergeladen.',
+  savedIco: 'favicon.ico heruntergeladen.',
+  savedIcons: 'Website-Icons heruntergeladen. In README.txt steht, wie du sie einbaust.',
   copied: 'SVG kopiert. Du kannst es in Figma und ähnliche Programme einfügen.',
   copyFailed: 'Der Browser hat das Kopieren blockiert. Lade stattdessen die Datei herunter.',
   saveFailed: 'Nicht gespeichert. Versuche es noch einmal oder nutze „SVG kopieren“.',
@@ -168,8 +171,8 @@ const de: Messages = {
       'Ordner social: Profilbild (avatar-800), quadratisches Bild und Linkvorschau (1200x630).',
     iconFolder:
       'Ordner icon: Icons für Website und App. app-icon-1024 hat keine runden Ecken, weil App-Stores sie selbst abrunden.',
-    siteIcons:
-      'Lege favicon.ico, icon.svg und apple-touch-icon.png in das Hauptverzeichnis deiner Website und füge diese Zeilen in <head> ein:',
+    siteRoot: 'Lege diese Dateien in das Hauptverzeichnis deiner Website:',
+    siteHead: 'Füge diese Zeilen in <head> ein:',
     trademark:
       'Prüfe vor der Verwendung des Logos, ob Name und Gestaltung mit einer fremden Marke kollidieren.',
   },

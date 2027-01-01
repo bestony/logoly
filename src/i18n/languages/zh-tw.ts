@@ -124,11 +124,14 @@ const zhTw: Messages = {
   square: '正方形',
   downloadKit: '下載整套',
   singleFile: '單一檔案',
+  downloadIcons: '全部網站圖示',
   copySvg: '複製 SVG',
   working: '處理中…',
   savedSvg: '已下載 SVG。',
   savedPng: '已下載 PNG。',
   savedPdf: '已下載 PDF。',
+  savedIco: '已下載 favicon.ico。',
+  savedIcons: '已下載網站圖示，用法寫在 README.txt 裡。',
   copied: '已複製 SVG，可以貼到 Figma 等工具裡。',
   copyFailed: '瀏覽器不允許複製，請改用下載。',
   saveFailed: '儲存失敗。請再試一次，或改用「複製 SVG」。',
@@ -151,8 +154,8 @@ const zhTw: Messages = {
     socialFolder: 'social 資料夾：大頭貼（avatar-800）、正方形圖片和連結預覽圖（1200x630）。',
     iconFolder:
       'icon 資料夾：網站和 App 圖示。app-icon-1024 是直角，因為應用程式商店會自動加上圓角。',
-    siteIcons:
-      '請把 favicon.ico、icon.svg 和 apple-touch-icon.png 放在網站的根目錄，再把下面幾行加到 <head> 裡：',
+    siteRoot: '請把這些檔案放在網站的根目錄：',
+    siteHead: '再把下面幾行加到 <head> 裡：',
     trademark: '使用這個 Logo 之前，請先確認名稱和圖形沒有與他人的商標衝突。',
   },
 

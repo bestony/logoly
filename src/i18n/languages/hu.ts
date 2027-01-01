@@ -131,11 +131,14 @@ const hu: Messages = {
   square: 'Négyzet',
   downloadKit: 'Csomag letöltése',
   singleFile: 'Egyetlen fájl',
+  downloadIcons: 'Összes webhelyikon',
   copySvg: 'SVG másolása',
   working: 'Feldolgozás…',
   savedSvg: 'Az SVG letöltve.',
   savedPng: 'A PNG letöltve.',
   savedPdf: 'A PDF letöltve.',
+  savedIco: 'A favicon.ico letöltve.',
+  savedIcons: 'A webhelyikonok letöltve. A README.txt leírja, hogyan add hozzá őket.',
   copied: 'Az SVG a vágólapra került. Beillesztheted a Figmába és hasonló eszközökbe.',
   copyFailed: 'A böngésző letiltotta a másolást. Töltsd le inkább a fájlt.',
   saveFailed: 'A mentés nem sikerült. Próbáld újra, vagy használd az „SVG másolása” gombot.',
@@ -160,8 +163,8 @@ const hu: Messages = {
     socialFolder: 'social mappa: profilkép (avatar-800), négyzetes kép és linkelőnézet (1200x630).',
     iconFolder:
       'icon mappa: webhely- és alkalmazásikonok. Az app-icon-1024 sarkai szögletesek, mert az alkalmazásboltok maguk kerekítik le őket.',
-    siteIcons:
-      'Tedd a favicon.ico, az icon.svg és az apple-touch-icon.png fájlt a webhelyed gyökérkönyvtárába, és add hozzá ezeket a sorokat a <head> részhez:',
+    siteRoot: 'Tedd ezeket a fájlokat a webhelyed gyökérkönyvtárába:',
+    siteHead: 'Add hozzá ezeket a sorokat a <head> részhez:',
     trademark:
       'Mielőtt használni kezded a logót, ellenőrizd, hogy a név és a grafika nem ütközik-e más védjegyével.',
   },

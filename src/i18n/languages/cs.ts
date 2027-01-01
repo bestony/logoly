@@ -143,11 +143,14 @@ const cs: Messages = {
   square: 'Čtverec',
   downloadKit: 'Stáhnout celou sadu',
   singleFile: 'Jeden soubor',
+  downloadIcons: 'Všechny ikony webu',
   copySvg: 'Kopírovat SVG',
   working: 'Zpracování…',
   savedSvg: 'SVG je stažené.',
   savedPng: 'PNG je stažené.',
   savedPdf: 'PDF je stažené.',
+  savedIco: 'Soubor favicon.ico je stažený.',
+  savedIcons: 'Ikony webu jsou stažené. Postup najdete v README.txt.',
   copied: 'SVG je zkopírované. Můžete ho vložit do Figmy a podobných nástrojů.',
   copyFailed: 'Prohlížeč kopírování zablokoval. Stáhněte si místo toho soubor.',
   saveFailed: 'Uložení se nepovedlo. Zkuste to znovu, nebo použijte „Kopírovat SVG“.',
@@ -172,8 +175,8 @@ const cs: Messages = {
       'Složka social: profilový obrázek (avatar-800), čtvercový obrázek a náhled odkazu (1200x630).',
     iconFolder:
       'Složka icon: ikony pro web a aplikace. app-icon-1024 má ostré rohy, protože obchody s aplikacemi je zaoblují samy.',
-    siteIcons:
-      'Soubory favicon.ico, icon.svg a apple-touch-icon.png nahrajte do kořenové složky webu a do <head> přidejte tyto řádky:',
+    siteRoot: 'Tyto soubory nahrajte do kořenové složky webu:',
+    siteHead: 'Do <head> přidejte tyto řádky:',
     trademark:
       'Než logo použijete, ověřte si, že název ani návrh nekolidují s cizí ochrannou známkou.',
   },

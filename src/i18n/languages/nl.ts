@@ -136,11 +136,14 @@ const nl: Messages = {
   square: 'Vierkant',
   downloadKit: 'Hele set downloaden',
   singleFile: 'Los bestand',
+  downloadIcons: 'Alle website-iconen',
   copySvg: 'SVG kopiëren',
   working: 'Bezig…',
   savedSvg: 'SVG gedownload.',
   savedPng: 'PNG gedownload.',
   savedPdf: 'PDF gedownload.',
+  savedIco: 'favicon.ico gedownload.',
+  savedIcons: 'Website-iconen gedownload. In README.txt staat hoe je ze toevoegt.',
   copied: 'SVG gekopieerd. Je kunt hem plakken in Figma en vergelijkbare programma’s.',
   copyFailed: 'De browser blokkeerde het kopiëren. Download in plaats daarvan het bestand.',
   saveFailed: 'Niet opgeslagen. Probeer het opnieuw of gebruik “SVG kopiëren”.',
@@ -166,8 +169,8 @@ const nl: Messages = {
       'map social: profielfoto (avatar-800), vierkante afbeelding en linkvoorbeeld (1200x630).',
     iconFolder:
       'map icon: iconen voor je website en app. app-icon-1024 heeft rechte hoeken, omdat appwinkels ze zelf afronden.',
-    siteIcons:
-      'Zet favicon.ico, icon.svg en apple-touch-icon.png in de hoofdmap van je website en voeg deze regels toe aan <head>:',
+    siteRoot: 'Zet deze bestanden in de hoofdmap van je website:',
+    siteHead: 'Voeg deze regels toe aan <head>:',
     trademark:
       'Controleer voordat je het logo gebruikt of de naam en het ontwerp niet botsen met het merk van iemand anders.',
   },

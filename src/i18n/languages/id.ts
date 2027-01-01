@@ -133,11 +133,14 @@ const id: Messages = {
   square: 'Persegi',
   downloadKit: 'Unduh paket lengkap',
   singleFile: 'Satu file',
+  downloadIcons: 'Semua ikon situs',
   copySvg: 'Salin SVG',
   working: 'Memproses…',
   savedSvg: 'SVG diunduh.',
   savedPng: 'PNG diunduh.',
   savedPdf: 'PDF diunduh.',
+  savedIco: 'favicon.ico diunduh.',
+  savedIcons: 'Ikon situs web diunduh. Cara memasangnya ada di README.txt.',
   copied: 'SVG disalin. Anda bisa menempelkannya di Figma dan alat serupa.',
   copyFailed: 'Browser memblokir penyalinan. Unduh filenya saja.',
   saveFailed: 'Gagal disimpan. Coba lagi, atau gunakan “Salin SVG”.',
@@ -163,8 +166,8 @@ const id: Messages = {
       'folder social: foto profil (avatar-800), gambar persegi, dan pratinjau tautan (1200x630).',
     iconFolder:
       'folder icon: ikon situs web dan aplikasi. Sudut app-icon-1024 tidak membulat karena toko aplikasi akan membulatkannya.',
-    siteIcons:
-      'Letakkan favicon.ico, icon.svg, dan apple-touch-icon.png di folder utama situs web Anda, lalu tambahkan baris berikut ke <head>:',
+    siteRoot: 'Letakkan file berikut di folder utama situs web Anda:',
+    siteHead: 'Tambahkan baris berikut ke <head>:',
     trademark:
       'Sebelum memakai logo, pastikan nama dan desainnya tidak berbenturan dengan merek dagang orang lain.',
   },

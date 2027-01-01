@@ -141,11 +141,14 @@ const hr: Messages = {
   square: 'Kvadrat',
   downloadKit: 'Preuzmi komplet',
   singleFile: 'Jedna datoteka',
+  downloadIcons: 'Sve ikone za web',
   copySvg: 'Kopiraj SVG',
   working: 'Obrada…',
   savedSvg: 'SVG je preuzet.',
   savedPng: 'PNG je preuzet.',
   savedPdf: 'PDF je preuzet.',
+  savedIco: 'Datoteka favicon.ico je preuzeta.',
+  savedIcons: 'Ikone za web su preuzete. Kako ih dodati, piše u datoteci README.txt.',
   copied: 'SVG je kopiran. Možete ga zalijepiti u Figmu i slične alate.',
   copyFailed: 'Preglednik je blokirao kopiranje. Umjesto toga preuzmite datoteku.',
   saveFailed: 'Spremanje nije uspjelo. Pokušajte ponovno ili upotrijebite „Kopiraj SVG”.',
@@ -170,8 +173,8 @@ const hr: Messages = {
       'Mapa social: profilna slika (avatar-800), kvadratna slika i pretpregled poveznice (1200x630).',
     iconFolder:
       'Mapa icon: ikone za web i aplikacije. app-icon-1024 ima oštre kutove jer ih trgovine aplikacija same zaobljuju.',
-    siteIcons:
-      'Datoteke favicon.ico, icon.svg i apple-touch-icon.png stavite u korijensku mapu web-mjesta, a u <head> dodajte ove retke:',
+    siteRoot: 'Ove datoteke stavite u korijensku mapu web-mjesta:',
+    siteHead: 'U <head> dodajte ove retke:',
     trademark: 'Prije upotrebe logotipa provjerite da naziv i dizajn nisu u sukobu s tuđim žigom.',
   },
 

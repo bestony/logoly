@@ -12,7 +12,7 @@ This is version 2, rewritten in React. Version 1, the Vue app that makes PornHub
 - Pick from the whole Google Fonts library: 1690 font families, with every weight and italic
 - Change the font, colors, icon, layout, line breaks, letter case and spacing, with undo
 - See the logo in a navigation bar, a browser tab, as an app icon and in one color
-- Download one SVG, PDF or PNG, or a zip with light, dark and one-color logos, an avatar, favicons and app icons
+- Download one SVG, PDF, PNG or `favicon.ico`, a zip with every website icon, or a zip with light, dark and one-color logos, an avatar, favicons and app icons
 - Save favorites in the browser
 - 28 languages, each with its own address: English at `/`, Chinese at `/zh`, Japanese at `/ja` and so on
 - Every style has its own page, such as `/overlap/make` and `/zh/overlap/make`

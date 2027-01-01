@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
-import { clean, contrast, STYLES } from '~/engine/engine.js';
+import { useCallback, useEffect, useState } from 'react';
+import { clean, contrast, mark, STYLES } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
 import { fill } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
 import { trackDownload } from '~/lib/analytics';
 import {
+  buildFavicon,
+  buildIconPack,
   buildKit,
   download,
   drawForExport,
@@ -15,10 +17,15 @@ import {
   svgBlob,
 } from '~/lib/export';
 import { pdfBlob } from '~/lib/pdf';
+import { iconMarkup } from '~/lib/specs';
+import { Markup, useDrawing } from '../logo-svg';
 import { SelectBox } from '../select-box';
 
 /** 低于这个对比度，字基本看不清 */
 const LOWEST_CONTRAST = 1.6;
+
+/** 按实际大小摆出来，看得清才好用：浏览器标签上是 16，高分屏和书签里是 32 */
+const PREVIEW_SIZES = [16, 32];
 
 /** 压在底色上的文字，或压在色块上的字，颜色是不是太接近 */
 export function hasLowContrast({ style: id, p, o }: FullSpec) {
@@ -95,6 +102,16 @@ export function ExportBar({ spec, problem }: Props) {
       download(fileName(spec.name, 'pdf'), pdfBlob(await draw(1024)));
       trackDownload('pdf');
     }, t.savedPdf);
+  const saveIco = () =>
+    run(async () => {
+      download('favicon.ico', await buildFavicon(spec));
+      trackDownload('ico');
+    }, t.savedIco);
+  const saveIcons = () =>
+    run(async () => {
+      download(fileName(spec.name, 'zip', 'favicon'), await buildIconPack(spec, t));
+      trackDownload('icons');
+    }, t.savedIcons);
   const copySvg = () =>
     run(async () => navigator.clipboard.writeText((await draw(1024)).svg), t.copied, t.copyFailed);
 
@@ -109,6 +126,12 @@ export function ExportBar({ spec, problem }: Props) {
         ? t.lowContrast
         : '';
   const disabled = Boolean(problem);
+  const { value: icon } = useDrawing(
+    useCallback(
+      async () => (disabled ? undefined : (await mark(spec, spec.name, iconMarkup(spec.icon))).svg),
+      [spec, disabled],
+    ),
+  );
 
   return (
     <div className="export">
@@ -164,6 +187,20 @@ export function ExportBar({ spec, problem }: Props) {
           </button>
           <button type="button" className="plain" disabled={disabled} onClick={copySvg}>
             {t.copySvg}
+          </button>
+        </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: 一排按钮，不是表单 */}
+        <div className="row" role="group" aria-label="Favicon">
+          <span className="icon-sizes">
+            {PREVIEW_SIZES.map((length) => (
+              <Markup key={length} svg={icon} style={{ width: length, height: length }} />
+            ))}
+          </span>
+          <button type="button" className="plain" disabled={disabled} onClick={saveIco}>
+            favicon.ico
+          </button>
+          <button type="button" className="plain" disabled={disabled} onClick={saveIcons}>
+            {t.downloadIcons}
           </button>
         </div>
       </div>

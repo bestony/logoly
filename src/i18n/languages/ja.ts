@@ -133,11 +133,14 @@ const ja: Messages = {
   square: '正方形',
   downloadKit: '一式をダウンロード',
   singleFile: '個別ファイル',
+  downloadIcons: 'サイト用アイコン一式',
   copySvg: 'SVGをコピー',
   working: '処理中…',
   savedSvg: 'SVGをダウンロードしました。',
   savedPng: 'PNGをダウンロードしました。',
   savedPdf: 'PDFをダウンロードしました。',
+  savedIco: 'favicon.icoをダウンロードしました。',
+  savedIcons: 'サイト用アイコンをダウンロードしました。設置方法はREADME.txtにあります。',
   copied: 'SVGをコピーしました。Figmaなどのツールに貼り付けられます。',
   copyFailed: 'ブラウザがコピーをブロックしました。代わりにファイルをダウンロードしてください。',
   saveFailed: '保存できませんでした。もう一度試すか、「SVGをコピー」を使ってください。',
@@ -161,8 +164,8 @@ const ja: Messages = {
       'socialフォルダ：プロフィール画像（avatar-800）、正方形の画像、リンクのプレビュー画像（1200x630）。',
     iconFolder:
       'iconフォルダ：ウェブサイトとアプリのアイコン。app-icon-1024の角が四角いのは、アプリストア側で角丸に加工されるためです。',
-    siteIcons:
-      'favicon.ico、icon.svg、apple-touch-icon.pngをウェブサイトのルートに置き、次の行を<head>に追加してください：',
+    siteRoot: '次のファイルをウェブサイトのルートに置いてください：',
+    siteHead: '次の行を<head>に追加してください：',
     trademark: 'ロゴを使う前に、名前とデザインが他者の商標と重ならないことをご確認ください。',
   },
 

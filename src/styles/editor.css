@@ -541,6 +541,19 @@ input[type="color"]::-webkit-color-swatch {
   margin: 0;
 }
 
+/* 网站图标的实际大小 */
+.icon-sizes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 4px;
+}
+
+.icon-sizes img {
+  width: 100%;
+  height: 100%;
+}
+
 .select.inline {
   display: flex;
   align-items: center;

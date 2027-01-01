@@ -141,11 +141,14 @@ const ptPt: Messages = {
   square: 'Quadrado',
   downloadKit: 'Transferir kit',
   singleFile: 'Um só ficheiro',
+  downloadIcons: 'Todos os ícones do site',
   copySvg: 'Copiar SVG',
   working: 'A processar…',
   savedSvg: 'SVG transferido.',
   savedPng: 'PNG transferido.',
   savedPdf: 'PDF transferido.',
+  savedIco: 'favicon.ico transferido.',
+  savedIcons: 'Ícones do site transferidos. O README.txt explica como os adicionar.',
   copied: 'SVG copiado. Pode colá-lo no Figma e em ferramentas semelhantes.',
   copyFailed: 'O navegador bloqueou a cópia. Transfira antes o ficheiro.',
   saveFailed: 'Não foi guardado. Tente novamente ou use “Copiar SVG”.',
@@ -170,8 +173,8 @@ const ptPt: Messages = {
       'Pasta social: avatar (avatar-800), imagem quadrada e pré-visualização de ligações (1200x630).',
     iconFolder:
       'Pasta icon: ícones para sites e aplicações. O app-icon-1024 tem cantos retos porque as lojas de aplicações os arredondam.',
-    siteIcons:
-      'Coloque favicon.ico, icon.svg e apple-touch-icon.png na raiz do seu site e adicione estas linhas ao <head>:',
+    siteRoot: 'Coloque estes ficheiros na raiz do seu site:',
+    siteHead: 'Adicione estas linhas ao <head>:',
     trademark:
       'Antes de usar o logótipo, verifique se o nome e o design não entram em conflito com a marca de outra pessoa ou empresa.',
   },

@@ -373,6 +373,38 @@ describe('微调', () => {
     expect(blob?.type).toBe('application/pdf');
   });
 
+  it('下载 favicon.ico 和全部网站图标', async () => {
+    const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
+    vi.spyOn(exporter, 'buildFavicon').mockResolvedValue(new Blob(['ico']));
+    vi.spyOn(exporter, 'buildIconPack').mockResolvedValue(new Blob(['zip']));
+    window.gtag = vi.fn();
+    const dialog = await openFirst('pornhub');
+    type('名字', '山野咖啡', dialog);
+    const row = within(within(dialog).getByRole('group', { name: 'Favicon' }));
+    fireEvent.click(row.getByRole('button', { name: 'favicon.ico' }));
+    await within(dialog).findByText('已导出 favicon.ico。');
+    expect(download.mock.lastCall?.[0]).toBe('favicon.ico');
+    fireEvent.click(row.getByRole('button', { name: '全部网站图标' }));
+    await within(dialog).findByText(/^网站图标已保存/);
+    expect(download.mock.lastCall?.[0]).toBe('山野咖啡-favicon.zip');
+    expect(vi.mocked(window.gtag).mock.calls).toEqual([
+      ['event', 'download', { format: 'ico' }],
+      ['event', 'download', { format: 'icons' }],
+    ]);
+    delete window.gtag;
+  });
+
+  it('网站图标按实际大小预览；名字不适合这种风格时不能下载', async () => {
+    const dialog = await openFirst('swap');
+    const row = within(dialog).getByRole('group', { name: 'Favicon' });
+    await waitFor(() => expect(row.querySelectorAll('.art img')).toHaveLength(2));
+    type('名字', '山野咖啡', dialog);
+    await waitFor(() => expect(row.querySelector('.art img')).toBeNull());
+    for (const button of within(row).getAllByRole('button')) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+
   it('下载只统计一次，不带用户输入的名字', async () => {
     vi.spyOn(exporter, 'download').mockImplementation(() => {});
     window.gtag = vi.fn();
