@@ -14,14 +14,14 @@ export const Route = createFileRoute('/{-$locale}/_wall')({
 
 function Wall() {
   const { style } = useParams({ strict: false });
-  const editing = useEditing();
+  const { editing, settling } = useEditing();
   const view = {
     style,
     showingFavorites: useShowingFavorites(),
     stackedFirst: useStackedFirst(),
   };
   const shown = useRef(view);
-  if (!editing) shown.current = view;
+  if (!editing && !settling) shown.current = view;
   return (
     <>
       <HomePage {...shown.current} editing={editing} />

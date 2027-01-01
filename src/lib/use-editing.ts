@@ -1,4 +1,5 @@
 import { useRouterState } from '@tanstack/react-router';
+import { splitPath } from '~/i18n/locales';
 
 /**
  * 正在微调哪一张，记在浏览器的历史记录里：打开是往前走一步，后退就回到墙上。
@@ -19,14 +20,20 @@ declare module '@tanstack/history' {
   }
 }
 
-/**
- * 换页还没完成时，新旧两边有一边在微调就算在微调，免得墙按换了一半的网址重排。
- * entry 是第几条历史记录，换一条就是重新打开一次。
- */
-export function useEditing(): (Editing & { entry: number }) | undefined {
-  const state = useRouterState({
-    select: ({ location, resolvedLocation }) =>
-      location.state.editing ? location.state : resolvedLocation?.state,
+const isWall = (pathname: string) => /^\/$|\/make$/.test(splitPath(pathname).path);
+
+/** entry 是第几条历史记录，换一条就是重新打开一次 */
+export function useEditing() {
+  const { location, resolvedLocation } = useRouterState({
+    select: ({ location, resolvedLocation }) => ({ location, resolvedLocation }),
+    structuralSharing: true,
   });
-  return state?.editing && { ...state.editing, entry: state.__TSR_index ?? 0 };
+  const last = resolvedLocation?.state;
+  // 去别的页面时，等那一页准备好再收起来；回到墙上就马上收起，路由要在墙露出来之后恢复滚动位置
+  const state = location.state.editing || isWall(location.pathname) ? location.state : last;
+  return {
+    editing: state?.editing && { ...state.editing, entry: state.__TSR_index ?? 0 },
+    /** 换页还没完成，网址换了一半，墙先别跟着重排 */
+    settling: Boolean(last?.editing),
+  };
 }

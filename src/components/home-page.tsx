@@ -33,7 +33,7 @@ interface Props {
   /** 上下排的放在前面 */
   stackedFirst: boolean;
   /** 正在微调时，墙藏起来 */
-  editing: ReturnType<typeof useEditing>;
+  editing: ReturnType<typeof useEditing>['editing'];
 }
 
 /** 输入停下来再重画，免得每敲一个字母都画几十个 Logo */
