@@ -6,13 +6,15 @@ const OUT = 'public/pictures';
 /** 小图的宽高，和样式里 .picture 的比例一样 */
 const [WIDTH, HEIGHT] = [56, 40];
 
-/** 字和底的颜色，深色模式里对调，见下面的 themed */
+/** 深色模式里要换的颜色：字、底、蓝色。底色和样式里的 --fill 一样 */
 const INK = '#111113';
 const GROUND = '#f1f1f3';
+const BLUE = '#2f5bff';
+const IN_DARK = { [INK]: '#f4f4f5', [GROUND]: '#212125', [BLUE]: '#5c7fff' };
 const COLORS = {
   bg: GROUND,
   fg: INK,
-  ac: '#2f5bff',
+  ac: BLUE,
   on: '#ffffff',
   c1: '#ff4a2b',
   c2: '#2f9bff',
@@ -78,11 +80,18 @@ const { ALL_ICONS } = await server.ssrLoadModule('/src/lib/specs.ts');
 const { OWN_PALETTES } = await server.ssrLoadModule('/src/lib/palettes.ts');
 
 const round = (n) => Number(n.toFixed(3));
-/** 图片里也跟着系统换深浅色 */
-const themed = (svg) =>
-  `<style>:root{--i:${INK};--g:${GROUND}}@media(prefers-color-scheme:dark){:root{--i:#f4f4f5;--g:#212125}}</style>${svg
-    .replaceAll(INK, 'var(--i)')
-    .replaceAll(GROUND, 'var(--g)')}`;
+/** 图片里也跟着系统换深浅色，只写用到的颜色 */
+const themed = (svg) => {
+  const used = Object.entries(IN_DARK).filter(([color]) => svg.includes(color));
+  if (!used.length) return svg;
+  const name = (i) => `--c${i}`;
+  const list = (pick) => used.map((pair, i) => `${name(i)}:${pick(pair)}`).join(';');
+  const style = `:root{${list(([light]) => light)}}@media(prefers-color-scheme:dark){:root{${list(([, dark]) => dark)}}}`;
+  return `<style>${style}</style>${used.reduce(
+    (text, [color], i) => text.replaceAll(color, `var(${name(i)})`),
+    svg,
+  )}`;
+};
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
