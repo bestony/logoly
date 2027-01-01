@@ -39,13 +39,16 @@ const fr: Messages = {
   more: 'Afficher plus',
   filterLabel: 'Filtrer par style',
   all: 'Tous',
-  hiddenNote: {
-    one: '{count} style est masqué pour le moment : {list}.',
-    many: '{count} de styles sont masqués pour le moment : {list}.',
-    other: '{count} styles sont masqués pour le moment : {list}.',
+  moreStyles: 'Plus de styles',
+  searchStyles: 'Rechercher un style',
+  noStyle: 'Aucun style trouvé.',
+  styleGroups: {
+    brand: 'Styles de marques',
+    text: 'Texte seul',
+    shape: 'Blocs et cadres',
+    mark: 'Icônes et motifs',
+    hidden: 'Masqués pour le moment',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Caractères retirés, car absents des polices : {chars}.',
   noFavorites: 'Aucun favori pour le moment. Appuyez sur le cœur d’un logo qui vous plaît.',
   noMatch: 'Ce style ne convient pas à ce nom. Essayez-en un autre.',
@@ -479,7 +482,7 @@ const fr: Messages = {
     travel: 'Voyage',
   },
 
-  // Why a style can’t be used with a name. Shown inside hiddenItem and notFit, so no capital and no period
+  // Why a style can’t be used with a name. Shown inside notFit and in the style window, so no capital and no period
   reasons: {
     unusable: 'le nom ne contient aucun caractère utilisable',
     latinOnly: 'lettres latines uniquement',

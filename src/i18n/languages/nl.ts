@@ -39,12 +39,16 @@ const nl: Messages = {
   more: 'Meer tonen',
   filterLabel: 'Filteren op stijl',
   all: 'Alle',
-  hiddenNote: {
-    one: '{count} stijl is nu verborgen: {list}.',
-    other: '{count} stijlen zijn nu verborgen: {list}.',
+  moreStyles: 'Meer stijlen',
+  searchStyles: 'Stijl zoeken',
+  noStyle: 'Geen stijl gevonden.',
+  styleGroups: {
+    brand: 'Merkstijlen',
+    text: 'Alleen tekst',
+    shape: 'Blokken en kaders',
+    mark: 'Iconen en patronen',
+    hidden: 'Nu verborgen',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Weggelaten omdat de lettertypen ze niet hebben: {chars}.',
   noFavorites: 'Nog niets bewaard. Tik op het hartje bij een logo dat je mooi vindt.',
   noMatch: 'Deze stijl past niet bij de naam. Probeer een andere.',
@@ -470,7 +474,7 @@ const nl: Messages = {
     travel: 'Reizen',
   },
 
-  // Waarom een stijl niet bij een naam past. Staat in hiddenItem en notFit, dus zonder hoofdletter en punt
+  // Waarom een stijl niet bij een naam past. Staat in notFit en in het stijlvenster, dus zonder hoofdletter en punt
   reasons: {
     unusable: 'de naam heeft geen bruikbare tekens',
     latinOnly: 'alleen voor Latijnse letters',

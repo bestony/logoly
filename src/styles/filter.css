@@ -1,0 +1,299 @@
+/* 按风格筛选：一行小图，和全部风格的窗口 */
+
+.style-filter {
+  display: flex;
+  gap: 6px;
+  padding-block: 14px 10px;
+}
+
+.style-row {
+  position: relative;
+  flex: 1;
+}
+
+/* 四周留出选中和焦点的框，再往外挪回来，第一张和上面的输入框对齐 */
+.style-row nav {
+  --start: 0px;
+  --end: 0px;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  margin: -5px;
+  padding: 5px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--start) calc(100% - var(--end)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--start) calc(100% - var(--end)),
+    transparent
+  );
+}
+
+.style-row nav::-webkit-scrollbar {
+  display: none;
+}
+
+.style-row[data-before] nav {
+  --start: 56px;
+}
+
+.style-row[data-after] nav {
+  --end: 56px;
+}
+
+[dir="rtl"] .style-row[data-before] nav {
+  --start: 0px;
+  --end: 56px;
+}
+
+[dir="rtl"] .style-row[data-after] nav {
+  --start: 56px;
+}
+
+[dir="rtl"] .style-row[data-after]:not([data-before]) nav {
+  --end: 0px;
+}
+
+.style {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 92px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.style > span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  aspect-ratio: 7 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.style:hover,
+.style.on {
+  color: var(--ink);
+}
+
+.style:hover .picture {
+  background: color-mix(in srgb, var(--fill), var(--ink) 8%);
+}
+
+.style.on {
+  font-weight: 600;
+}
+
+.style.on .picture {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* “全部”：四个颜色的小方块 */
+.picture.all {
+  grid-template-columns: 12px 12px;
+  gap: 4px;
+  place-content: center;
+}
+
+.all i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.all i:nth-child(2) {
+  background: #2f5bff;
+}
+
+.all i:nth-child(3) {
+  background: #ffc400;
+}
+
+.all i:nth-child(4) {
+  background: #ff4a2b;
+}
+
+.more-styles .picture {
+  border: 2px solid var(--line);
+  background: none;
+}
+
+.more-styles .picture svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* 鼠标滑这一行用的箭头。触屏直接滑 */
+.slide {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 11px;
+  display: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
+}
+
+.slide.back {
+  inset-inline: 0 auto;
+}
+
+.slide:hover {
+  border-color: var(--ink);
+}
+
+:is(.slide.back, [dir="rtl"] .slide:not(.back)) svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .slide.back svg {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .style-row[data-before] .slide.back,
+  .style-row[data-after] .slide:not(.back) {
+    display: grid;
+  }
+}
+
+/* 全部风格的窗口。最多的一组正好排满整行 */
+
+.styles {
+  max-width: 860px;
+}
+
+.styles .search-found {
+  height: 660px;
+}
+
+.styles section + section {
+  margin-top: 22px;
+}
+
+.styles h3 {
+  margin: 0 0 10px;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.style-grid .style,
+.style-grid .picture {
+  width: 100%;
+}
+
+.unfit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.style.unfit {
+  flex-direction: row;
+  width: 100%;
+  gap: 12px;
+  text-align: start;
+}
+
+.style.unfit > span:last-child {
+  display: block;
+  color: var(--ink);
+}
+
+.unfit .picture img {
+  opacity: 0.5;
+}
+
+.unfit small {
+  display: block;
+  margin-top: 2px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.unfit small::first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-width: 860px) {
+  .style-filter {
+    padding-bottom: 8px;
+  }
+
+  .style-row nav {
+    gap: 0;
+  }
+
+  .style-filter .style {
+    width: 82px;
+  }
+
+  .style-filter .picture {
+    width: 74px;
+  }
+
+  .styles .search-found {
+    height: auto;
+  }
+
+  .style-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+
+  .unfit-grid {
+    grid-template-columns: 1fr;
+  }
+}

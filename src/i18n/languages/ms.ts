@@ -39,9 +39,16 @@ const ms: Messages = {
   more: 'Tunjukkan lagi',
   filterLabel: 'Tapis mengikut gaya',
   all: 'Semua',
-  hiddenNote: { other: '{count} gaya disembunyikan buat masa ini: {list}.' },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
+  moreStyles: 'Lebih banyak gaya',
+  searchStyles: 'Cari gaya',
+  noStyle: 'Gaya tidak ditemui.',
+  styleGroups: {
+    brand: 'Gaya jenama',
+    text: 'Teks sahaja',
+    shape: 'Blok dan bingkai',
+    mark: 'Ikon dan corak',
+    hidden: 'Disembunyikan buat masa ini',
+  },
   missingNote: 'Ditinggalkan kerana tiada dalam fon: {chars}.',
   noFavorites: 'Belum ada logo yang disimpan. Tekan ikon hati pada logo yang anda suka.',
   noMatch: 'Gaya ini tidak sesuai dengan nama tersebut. Cuba gaya lain.',
@@ -474,7 +481,7 @@ const ms: Messages = {
     travel: 'Pelancongan',
   },
 
-  // Sebab gaya tidak boleh digunakan. Dipaparkan dalam hiddenItem dan notFit, jadi tanpa huruf besar dan noktah
+  // Sebab gaya tidak boleh digunakan. Dipaparkan dalam notFit dan dalam tetingkap gaya, jadi tanpa huruf besar dan noktah
   reasons: {
     unusable: 'nama tiada aksara yang boleh digunakan',
     latinOnly: 'untuk huruf Latin sahaja',

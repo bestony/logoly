@@ -5,8 +5,8 @@ import { clean, fits, STYLES, stat } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
 import type { Spec } from '~/engine/types';
 import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
-import { languageOf, localeParam } from '~/i18n/locales';
-import { fill, fillPlural } from '~/i18n/messages';
+import { localeParam } from '~/i18n/locales';
+import { fill } from '~/i18n/messages';
 import { stylePageText } from '~/i18n/style-pages';
 import { useI18n } from '~/i18n/use-i18n';
 import { resolveSpec, specKey } from '~/lib/specs';
@@ -25,6 +25,7 @@ import {
 } from '~/stores/generator';
 import { LogoCard } from './logo-card';
 import { SelectBox } from './select-box';
+import { StyleFilter } from './style-filter';
 import { TextInput } from './text-input';
 
 interface Props {
@@ -144,39 +145,17 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
     [showingFavorites],
   );
 
-  // 窄屏上风格排成一行，选中的可能在画面外，滑过去让它看得见
-  const tabs = useRef<HTMLElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 换了风格就再看一次
-  useEffect(() => {
-    const row = tabs.current;
-    const tab = row?.querySelector('.on');
-    if (!row || !tab) return;
-    const [outer, inner] = [row.getBoundingClientRect(), tab.getBoundingClientRect()];
-    if (inner.left < outer.left || inner.right > outer.right) {
-      row.scrollLeft += inner.left + inner.width / 2 - outer.left - outer.width / 2;
-    }
-  }, [style]);
-
-  const available = STYLES.filter(({ id }) => fits(id, brief.name, brief.sub));
-  const hidden = usableName ? STYLES.filter((item) => !available.includes(item)) : [];
-  const note = showingFavorites
-    ? ''
-    : [
-        bad.length > 0 && fill(t.missingNote, { chars: bad.join(' ') }),
-        hidden.length > 0 &&
-          fillPlural(languageOf(locale).lang, t.hiddenNote, hidden.length, {
-            list: hidden
-              .map(({ id }) =>
-                fill(t.hiddenItem, {
-                  name: styleName(t, id),
-                  why: styleReason(t, id, brief.name, brief.sub),
-                }),
-              )
-              .join(t.separator),
-          }),
-      ]
-        .filter(Boolean)
-        .join(' ');
+  // 名字里一个能用的字都没有时，问题不在风格上
+  const hidden = useMemo(
+    () =>
+      new Map(
+        (usableName ? STYLES : [])
+          .map(({ id }) => [id, styleReason(t, id, brief.name, brief.sub)] as const)
+          .filter(([, why]) => why),
+      ),
+    [usableName, t, brief.name, brief.sub],
+  );
+  const note = !showingFavorites && bad.length > 0 && fill(t.missingNote, { chars: bad.join(' ') });
 
   const emptyNote = () => {
     if (showingFavorites) return t.noFavorites;
@@ -247,30 +226,7 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
           </div>
         </div>
 
-        <nav className="tabs wrap" aria-label={t.filterLabel} ref={tabs}>
-          <Link
-            to="/{-$locale}"
-            params={params}
-            search={{}}
-            resetScroll={false}
-            activeOptions={{ exact: true }}
-            className={style || showingFavorites ? undefined : 'on'}
-          >
-            {t.all}
-          </Link>
-          {STYLES.filter((item) => item.id === style || available.includes(item)).map(({ id }) => (
-            <Link
-              key={id}
-              to="/{-$locale}/$style/make"
-              params={{ ...params, style: id }}
-              resetScroll={false}
-              activeOptions={{ exact: true, includeSearch: false }}
-              className={style === id ? 'on' : undefined}
-            >
-              {styleName(t, id)}
-            </Link>
-          ))}
-        </nav>
+        <StyleFilter style={style} showingFavorites={showingFavorites} hidden={hidden} />
         <FontProgress />
         <p className="note wrap" role="status" data-clarity-mask="true">
           {note}

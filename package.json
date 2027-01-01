@@ -17,7 +17,8 @@
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "fonts": "node scripts/google-fonts.mjs"
+    "fonts": "node scripts/google-fonts.mjs",
+    "pictures": "node scripts/style-pictures.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

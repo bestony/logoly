@@ -39,12 +39,16 @@ const de: Messages = {
   more: 'Mehr anzeigen',
   filterLabel: 'Nach Stil filtern',
   all: 'Alle',
-  hiddenNote: {
-    one: '{count} Stil ist gerade ausgeblendet: {list}.',
-    other: '{count} Stile sind gerade ausgeblendet: {list}.',
+  moreStyles: 'Weitere Stile',
+  searchStyles: 'Stile suchen',
+  noStyle: 'Kein Stil gefunden.',
+  styleGroups: {
+    brand: 'Markenstile',
+    text: 'Nur Text',
+    shape: 'Blöcke und Rahmen',
+    mark: 'Icons und Muster',
+    hidden: 'Gerade ausgeblendet',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Weggelassen, weil sie in den Schriften fehlen: {chars}.',
   noFavorites: 'Noch nichts gemerkt. Tippe bei einem Logo, das dir gefällt, auf das Herz.',
   noMatch: 'Dieser Stil passt nicht zum Namen. Probiere einen anderen.',
@@ -476,7 +480,7 @@ const de: Messages = {
     travel: 'Reisen',
   },
 
-  // Warum ein Stil nicht zum Namen passt. Steht in hiddenItem und notFit, also ohne Punkt
+  // Warum ein Stil nicht zum Namen passt. Steht in notFit und im Stilfenster, also ohne Punkt
   reasons: {
     unusable: 'der Name enthält keine verwendbaren Zeichen',
     latinOnly: 'nur für lateinische Buchstaben',

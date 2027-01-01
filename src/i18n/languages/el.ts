@@ -39,12 +39,16 @@ const el: Messages = {
   more: 'Περισσότερα',
   filterLabel: 'Φίλτρο ανά στυλ',
   all: 'Όλα',
-  hiddenNote: {
-    one: '{count} στυλ είναι προς το παρόν κρυφό: {list}.',
-    other: '{count} στυλ είναι προς το παρόν κρυφά: {list}.',
+  moreStyles: 'Περισσότερα στυλ',
+  searchStyles: 'Αναζήτηση στυλ',
+  noStyle: 'Δεν βρέθηκε στυλ.',
+  styleGroups: {
+    brand: 'Στυλ γνωστών εταιρειών',
+    text: 'Μόνο κείμενο',
+    shape: 'Μπλοκ και πλαίσια',
+    mark: 'Εικονίδια και μοτίβα',
+    hidden: 'Κρυφά προς το παρόν',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Παραλείφθηκαν, γιατί δεν υπάρχουν στις γραμματοσειρές: {chars}.',
   noFavorites: 'Δεν έχετε ακόμη αγαπημένα. Πατήστε την καρδιά σε ένα λογότυπο που σας αρέσει.',
   noMatch: 'Αυτό το στυλ δεν ταιριάζει με το όνομα. Δοκιμάστε κάποιο άλλο.',
@@ -490,7 +494,7 @@ const el: Messages = {
     travel: 'Ταξίδια',
   },
 
-  // Why a style can’t be used with a name. Shown inside hiddenItem and notFit, so no capital and no period
+  // Why a style can’t be used with a name. Shown inside notFit and in the style window, so no capital and no period
   reasons: {
     unusable: 'το όνομα δεν έχει χαρακτήρες που μπορούν να χρησιμοποιηθούν',
     latinOnly: 'μόνο λατινικά γράμματα',

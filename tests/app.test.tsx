@@ -1,7 +1,10 @@
+import { readdirSync } from 'node:fs';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { STYLES } from '~/engine/engine.js';
 import * as exporter from '~/lib/export';
+import { STYLE_GROUPS } from '~/lib/style-groups';
 import { getRouter } from '~/router';
 import { generatorStore, resetGenerator } from '~/stores/generator';
 import vercel from '../vercel.json';
@@ -136,7 +139,6 @@ describe('Logo 墙', () => {
     await drawn();
     // 没填副标题，少一种“主副标题”，每种三个
     expect(cards()).toHaveLength(31 * 3);
-    expect(screen.getByText(/主副标题（填上副标题才会出现）/)).toBeTruthy();
     type(/副标题/, 'coffee');
     await waitFor(() => expect(cards()).toHaveLength(32 * 3));
   });
@@ -186,7 +188,7 @@ describe('Logo 墙', () => {
     );
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pixel logo maker');
     expect(document.title).toBe('Pixel logo maker · Logoly');
-    expect(document.querySelectorAll('.tabs [aria-current], .tabs .on')).toHaveLength(1);
+    expect(document.querySelectorAll('.style-row [aria-current], .style-row .on')).toHaveLength(1);
     expect(screen.getByLabelText('Name')).toBe(input);
     act(() => router.history.back());
     await waitFor(() => expect(router.state.location.href).toBe('/'));
@@ -725,6 +727,83 @@ describe('页头的菜单', () => {
     fireEvent.click(links[1]);
     await waitFor(() => expect(document.querySelector('.small-menu')).toBeNull());
     expect(router.state.location.href).toBe('/zh/faq');
+  });
+});
+
+describe('按风格筛选', () => {
+  const row = () => screen.getByRole('navigation', { name: '按风格筛选' });
+  const names = (root: HTMLElement) =>
+    within(root)
+      .getAllByRole('link')
+      .map((a) => a.textContent);
+  const openStyles = async () => {
+    fireEvent.click(screen.getByRole('button', { name: '更多风格' }));
+    const dialog = await screen.findByRole('dialog', { name: '全部风格' });
+    const search = within(dialog).getByLabelText('搜索风格');
+    const find = (text: string) => {
+      fireEvent.change(search, { target: { value: text } });
+      return within(dialog).queryAllByRole('link');
+    };
+    return { dialog, search, find };
+  };
+
+  it('每种风格有一张小图，都分在一组里', () => {
+    const ids = STYLES.map(({ id }) => id).sort();
+    expect(Object.values(STYLE_GROUPS).flat().sort()).toEqual(ids);
+    expect(readdirSync('public/pictures').sort()).toEqual(ids.map((id) => `${id}.svg`).sort());
+  });
+
+  it('一行里只有适合这个名字的，窗口里有全部，不适合的写明原因', async () => {
+    await open('/zh');
+    expect(names(row())).toHaveLength(32);
+    expect(names(row())).not.toContain('主副标题');
+    const { dialog } = await openStyles();
+    expect(within(dialog).getAllByRole('link')).toHaveLength(32);
+    expect(
+      within(dialog)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['品牌风格', '纯文字', '色块和边框', '图标和图案', '暂时隐藏']);
+    expect(names(dialog).at(-1)).toBe('主副标题填上副标题才会出现');
+  });
+
+  it('搜得到当前语言的名字、中文名和英文编号；选中以后窗口关上，只看这一种', async () => {
+    const router = await open('/de');
+    fireEvent.click(screen.getByRole('button', { name: 'Weitere Stile' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Alle Stile' });
+    const search = within(dialog).getByLabelText('Stile suchen');
+    const find = (text: string) => {
+      fireEvent.change(search, { target: { value: text } });
+      return within(dialog)
+        .queryAllByRole('link')
+        .map((a) => a.getAttribute('href'));
+    };
+    for (const text of ['gestreift', '条纹', 'STRIPE'])
+      expect(find(text)).toEqual(['/de/stripe/make']);
+    expect(find('qqq')).toEqual([]);
+    expect(within(dialog).getByText('Kein Stil gefunden.')).toBeTruthy();
+    find('stripe');
+    fireEvent.submit(search);
+    await waitFor(() => expect(router.state.location.href).toBe('/de/stripe/make'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.querySelector('.style-row .on')?.textContent).toBe('Gestreift');
+  });
+
+  it('点窗口里的一种，正在输入的名字还在', async () => {
+    const router = await open('/zh');
+    type('名字', 'Pebble');
+    const { find } = await openStyles();
+    fireEvent.click(find('像素')[0]);
+    await waitFor(() => expect(router.state.location.href).toBe('/zh/pixel/make'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect((wallName() as HTMLInputElement).value).toBe('Pebble');
+  });
+
+  it('名字里没有可用的字时，不说是风格的问题', async () => {
+    await open('/zh', { v: 2, name: '🎉' });
+    await screen.findByText(/这个名字里没有可用的字/);
+    const { dialog } = await openStyles();
+    expect(within(dialog).queryByText('暂时隐藏')).toBeNull();
   });
 });
 

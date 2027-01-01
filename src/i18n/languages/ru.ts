@@ -39,14 +39,16 @@ const ru: Messages = {
   more: 'Показать ещё',
   filterLabel: 'Фильтр по стилю',
   all: 'Все',
-  hiddenNote: {
-    one: 'Пока скрыт {count} стиль: {list}.',
-    few: 'Пока скрыты {count} стиля: {list}.',
-    many: 'Пока скрыто {count} стилей: {list}.',
-    other: 'Пока скрыто {count} стиля: {list}.',
+  moreStyles: 'Другие стили',
+  searchStyles: 'Поиск стиля',
+  noStyle: 'Стиль не найден.',
+  styleGroups: {
+    brand: 'Стили брендов',
+    text: 'Только текст',
+    shape: 'Блоки и рамки',
+    mark: 'Значки и узоры',
+    hidden: 'Пока скрыты',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Пропущены символы, которых нет в шрифтах: {chars}.',
   noFavorites: 'Здесь пока пусто. Нажмите на сердечко у логотипа, который вам понравился.',
   noMatch: 'Этот стиль не подходит для вашего названия. Попробуйте другой.',
@@ -477,7 +479,7 @@ const ru: Messages = {
     travel: 'Путешествия',
   },
 
-  // Why a style can’t be used with a name. Shown inside hiddenItem and notFit, so no capital and no period
+  // Why a style can’t be used with a name. Shown inside notFit and in the style window, so no capital and no period
   reasons: {
     unusable: 'в названии нет подходящих символов',
     latinOnly: 'только латинские буквы',

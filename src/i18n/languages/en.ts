@@ -40,12 +40,16 @@ const en = {
   more: 'Show more',
   filterLabel: 'Filter by style',
   all: 'All',
-  hiddenNote: {
-    one: '{count} style is hidden for now: {list}.',
-    other: '{count} styles are hidden for now: {list}.',
+  moreStyles: 'More styles',
+  searchStyles: 'Search styles',
+  noStyle: 'No style found.',
+  styleGroups: {
+    brand: 'Brand styles',
+    text: 'Text only',
+    shape: 'Blocks and frames',
+    mark: 'Icons and patterns',
+    hidden: 'Hidden for now',
   },
-  hiddenItem: '{name} ({why})',
-  separator: ', ',
   missingNote: 'Left out, because the fonts don’t have them: {chars}.',
   noFavorites: 'Nothing saved yet. Press the heart on a logo you like.',
   noMatch: 'This style doesn’t suit the name. Try another one.',
@@ -454,7 +458,7 @@ const en = {
     travel: 'Travel',
   },
 
-  // Why a style can’t be used with a name. Shown inside hiddenItem and notFit, so no capital and no period
+  // Why a style can’t be used with a name. Shown inside notFit and in the style window, so no capital and no period
   reasons: {
     unusable: 'the name has no usable characters',
     latinOnly: 'Latin letters only',
