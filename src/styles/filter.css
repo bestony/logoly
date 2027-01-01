@@ -236,6 +236,11 @@
   width: 100%;
 }
 
+/* 窗口里位置够，名字写全 */
+.style-grid .style > span:last-child {
+  display: block;
+}
+
 .unfit-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
