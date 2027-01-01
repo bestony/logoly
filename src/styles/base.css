@@ -199,10 +199,15 @@ input[type="range"] {
   gap: 4px;
 }
 
+/* 放不下时只缩语言 */
+.site-tools > .plain {
+  flex: none;
+}
+
 /* 页头的菜单 */
 
 .menu {
-  flex: 1;
+  flex: 1 0 auto;
 }
 
 .menu-list {
@@ -291,7 +296,7 @@ input[type="range"] {
   padding: 0;
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 1100px) {
   .menu {
     display: none;
   }
@@ -307,11 +312,6 @@ input[type="range"] {
   .site-tools {
     flex: 1;
     justify-content: flex-end;
-  }
-
-  /* 放不下时先缩语言 */
-  .site-tools > .plain {
-    flex: none;
   }
 
   .language .select-trigger {
