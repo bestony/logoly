@@ -954,6 +954,7 @@ const STYLES = [
     keys: 'fg,ac,on',
     cs: 'upper',
     noTrack: 1,
+    sq: 1,
     opts: [
       [
         'kind',
