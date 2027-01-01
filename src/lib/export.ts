@@ -1,13 +1,5 @@
-import {
-  type Drawing,
-  fontOf,
-  info,
-  isDark,
-  mark,
-  onGround,
-  render,
-  STYLES,
-} from '~/engine/engine.js';
+import { mark, render } from '~/engine/background';
+import { type Drawing, fontOf, info, isDark, onGround, STYLES } from '~/engine/engine.js';
 import type { ColorKey, FullSpec } from '~/engine/types';
 import { fontName, styleName } from '~/i18n/engine-labels';
 import { fill, type Messages } from '~/i18n/messages';

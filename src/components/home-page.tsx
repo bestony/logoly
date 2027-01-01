@@ -1,7 +1,8 @@
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useSelector } from '@tanstack/react-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { clean, fits, STYLES, stat } from '~/engine/engine.js';
+import { watchFonts } from '~/engine/background';
+import { clean, fits, STYLES } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
 import type { FullSpec, Spec } from '~/engine/types';
 import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
@@ -337,7 +338,7 @@ function FontProgress() {
   const [megabytes, setMegabytes] = useState('');
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    stat.on = ({ todo, bytes }) => {
+    const stop = watchFonts(({ todo, bytes }) => {
       if (!todo) {
         clearTimeout(timer);
         timer = undefined;
@@ -346,10 +347,10 @@ function FontProgress() {
       }
       timer ??= setTimeout(() => setVisible(true), SHOW_PROGRESS_AFTER);
       setMegabytes(bytes > 1e5 ? (bytes / MEGABYTE).toFixed(1) : '');
-    };
+    });
     return () => {
       clearTimeout(timer);
-      stat.on = null;
+      stop();
     };
   }, []);
   if (!visible) return null;

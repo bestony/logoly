@@ -8,9 +8,14 @@ import { type Design, type DrawOptions, draw } from '~/lib/draw';
 
 vi.mock('~/engine/engine.js', async (original) => {
   const real = await original<typeof engine>();
-  return { ...real, load: vi.fn(real.load), render: vi.fn(real.render), mark: vi.fn(real.mark) };
+  return {
+    ...real,
+    prepare: vi.fn(real.prepare),
+    render: vi.fn(real.render),
+    mark: vi.fn(real.mark),
+  };
 });
-const { load, render, mark } = vi.mocked(engine);
+const { prepare, render, mark } = vi.mocked(engine);
 
 // Node 的 MessageChannel 会一口气处理完排着的消息，浏览器是一条算一个任务。这里照浏览器的来
 vi.stubGlobal(
@@ -54,7 +59,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   for (const [mock, original] of [
-    [load, real.load],
+    [prepare, real.prepare],
     [render, real.render],
     [mark, real.mark],
   ] as const) {
@@ -108,19 +113,19 @@ describe('排队画图', () => {
 
   it('字体下载回来时已经不要了，就不画', async () => {
     let arrive = () => {};
-    load.mockImplementation(
+    prepare.mockImplementation(
       () =>
         new Promise((resolve) => {
-          arrive = () => resolve(undefined);
+          arrive = resolve;
         }),
     );
     const control = new AbortController();
     const dropped = draw(design(), { signal: control.signal });
-    await vi.waitFor(() => expect(load).toHaveBeenCalled());
+    await vi.waitFor(() => expect(prepare).toHaveBeenCalled());
     control.abort();
     await expect(dropped).rejects.toBeTruthy();
     arrive();
-    load.mockImplementation(real.load);
+    prepare.mockImplementation(real.prepare);
     const wanted = design();
     await draw(wanted);
     expect(names()).toEqual([wanted.name]);
@@ -206,26 +211,25 @@ describe('排队画图', () => {
     await expect(broken).rejects.toThrow('画坏了');
     expect((await fine).svg).toContain('<svg');
     expect((await draw(spec)).svg).toContain('<svg');
-    load.mockRejectedValueOnce(new Error('没下载成'));
+    prepare.mockRejectedValueOnce(new Error('没下载成'));
     await expect(draw(design())).rejects.toThrow('没下载成');
   });
 
-  it('还差别的字体文件时，不挡住别的字体，同款字体的先等着', async () => {
+  it('字体还没到的不挡住别的', async () => {
     let arrive = () => {};
-    const [a, b, c] = [design(), design(), design({ fl: 'outfit-700' })];
-    render.mockImplementationOnce(
-      (...args) =>
+    const [a, b] = [design(), design()];
+    prepare.mockImplementationOnce(
+      () =>
         new Promise((resolve) => {
-          arrive = () => resolve(real.render(...args));
+          arrive = resolve;
         }),
     );
     const waiting = draw(a);
-    const same = draw(b);
-    await draw(c);
-    expect(names()).toEqual([a.name, c.name]);
+    await draw(b);
+    expect(names()).toEqual([b.name]);
     arrive();
-    await Promise.all([waiting, same]);
-    expect(names()).toEqual([a.name, c.name, b.name]);
+    await waiting;
+    expect(names()).toEqual([b.name, a.name]);
   });
 });
 
@@ -245,7 +249,7 @@ function Follow({ name }: { name: string }) {
         arrive.set(name, () => (name === 'bad' ? reject(new Error(name)) : resolve(name)));
       });
     },
-    [name, arrive],
+    [name],
   );
   const { value, failed } = useDrawing(run, { follow: true });
   const now = failed ? 'failed' : value;

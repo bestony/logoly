@@ -2909,6 +2909,11 @@ const needsLibrary = (cfg, raw) =>
   isG(cfg.fl) ||
   isG(cfg.fc) ||
   /[^\0-\u017f\u2000-\u9fff]|[\u0100-\u017f]/.test(raw + (cfg.sub || ''));
+// 画这张图要的字体都先下载、读好，不画
+async function prepare(cfg, raw) {
+  if (needsLibrary(cfg, raw)) await library();
+  await ready(setup(cfg, raw).need);
+}
 // 完整渲染：pad 留白比例，bg 是否画底色，square 补成正方形，ratio 补成指定宽高比，mono 单色
 async function render(
   cfg,
@@ -3102,7 +3107,9 @@ export {
   loaded,
   mark,
   memory,
+  needsLibrary,
   onGround,
+  prepare,
   render,
   STYLES,
   sizeParts,

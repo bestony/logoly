@@ -94,6 +94,10 @@ export function clean(name: string): { t: string; text: string; bad: string[]; e
 /** 不适合时返回中文原因，适合时返回空串 */
 export function why(style: string, name: string, sub?: string): string;
 export function fits(style: string, name: string, sub?: string): boolean;
+/** 名字或字体要先有 library() 的清单，才知道实际用哪款字体 */
+export function needsLibrary(spec: Drawable, name: string): boolean;
+/** 画这张图要的字体都先下载、读好，之后画就不用等 */
+export function prepare(spec: Drawable, name: string): Promise<void>;
 export function render(
   spec: Drawable,
   name: string,

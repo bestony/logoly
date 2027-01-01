@@ -21,7 +21,8 @@ How the site is built and what to change where. To set it up, see [Get Started](
 
 ```
 src/
-  engine/      the logo engine: name and options in, SVG paths out. No React, no page code
+  engine/      the logo engine: name and options in, SVG paths out. No React, no page code.
+               The site calls it through background.ts, which draws in a Web Worker
   i18n/        languages. languages/ holds one file of interface text per language
   content/     texts in Markdown: pages/ (about, privacy, terms…) and styles/ (about one style)
   lib/         generating designs, palettes, the queue that draws logos (draw.ts), exporting files

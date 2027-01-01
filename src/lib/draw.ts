@@ -1,18 +1,19 @@
+import { inBackground, mark, prepare, render } from '~/engine/background';
 import type { Drawing, RenderOptions } from '~/engine/engine.js';
-import { fontOf, library, load, mark, render } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { iconMarkup } from './specs';
 
 /**
  * 页面上的 Logo 都在这里排队画，用 draw(spec, { signal, visible, ...怎么画 })。
  *
- * - 一张图画起来要几毫秒，几十张连着画会卡住页面。这里画满 SLICE 毫秒或 BATCH 张，就让浏览器先做别的。
+ * - 图在后台线程里画，见 engine/background.ts。一次只交过去 AHEAD 张，后面的才来得及调整先后、扔掉。
+ * - 没有后台线程时在页面里画。一张要几毫秒，几十张连着画会卡住页面，所以画满 SLICE 毫秒或 BATCH 张，
+ *   就让浏览器先做别的。
  * - 看得见的先画，其余按先来后到。
  * - 不要了就 abort：还没轮到的直接扔掉，字体到了也不画。已经在画的停不下来，画完留着备用。
  * - 画过的留着，内容一样就不再画。同一张图同时有几处要，也只画一次。
  *
- * 下载不走这里，直接调引擎，不用等墙画完（见 export.ts）。
- * 以后要搬进 Web Worker，换掉 paint 就行，外面不用改。
+ * 下载不在这里排队，不用等墙画完（见 export.ts）。
  */
 export function draw(spec: Design, { signal, visible, ...how }: DrawOptions = {}) {
   return new Promise<Drawing>((resolve, reject) => {
@@ -67,8 +68,6 @@ interface Job {
   key: string;
   spec: Design;
   how: DrawStyle;
-  /** 名字用的那款字体。已经画过的不用管字体，是空的 */
-  font: string;
   /** 在等这张图的地方，空了就不用画 */
   waiting: Set<Waiter>;
 }
@@ -77,6 +76,8 @@ interface Job {
 const SLICE = 8;
 /** 一次最多交出这么多张。图换到页面上也要时间，一张大约半毫秒，不算在 SLICE 里 */
 const BATCH = 12;
+/** 后台线程里最多同时有这么多张：一张在画，其余接着画，不用等页面再交 */
+const AHEAD = 3;
 /** 留着的图一共这么多字符，够几百张 */
 const KEEP = 6_000_000;
 
@@ -86,9 +87,9 @@ let kept = 0;
 const jobs = new Map<string, Job>();
 /** 字体到了，等着画的 */
 const ready = new Set<Job>();
-/** 还差别的字体文件的那几款字体，见 run */
-const held = new Set<string>();
 let running = false;
+/** 交给后台线程、还没画好的 */
+const away = new Set<Promise<void>>();
 
 /** 整个方案都算进去，引擎以后多认一个字段也不会拿错图。副标题只有“主副标题”用得到 */
 function keyOf(spec: Design, how: DrawStyle) {
@@ -103,13 +104,10 @@ function paint({ spec, how: { mark: small, full, ...options } }: Job) {
     : render(spec, spec.name, icon, options);
 }
 
-/** 有这些文字时，先有 Google 字体的清单才知道用哪款字体，和引擎里的 needsLibrary 一致 */
-const NEEDS_LIBRARY = /[^\0-\xff\u2000-\u9fff]/;
-
 function enqueue(key: string, spec: Design, how: DrawStyle) {
-  const job: Job = { key, spec, how, font: '', waiting: new Set() };
+  const job: Job = { key, spec, how, waiting: new Set() };
   jobs.set(key, job);
-  prepare(job);
+  prepareFonts(job);
   return job;
 }
 
@@ -119,13 +117,9 @@ function forget(job: Job) {
 }
 
 /** 先把字体拿到再排队，免得同一款字体一到，等它的图一口气全画了 */
-async function prepare(job: Job) {
+async function prepareFonts(job: Job) {
   try {
-    if (!drawings.has(job.key)) {
-      if (NEEDS_LIBRARY.test(job.spec.name)) await library();
-      job.font = fontOf(job.spec, job.spec.name);
-      await load(job.font);
-    }
+    if (!drawings.has(job.key)) await prepare(job.spec, job.spec.name);
   } catch (error) {
     settle(job, ({ reject }) => reject(error));
     return;
@@ -146,17 +140,14 @@ async function run() {
   let pauseAt = performance.now() + SLICE;
   let count = 0;
   for (let job = next(); job; job = next()) {
-    const { font } = job;
+    const sent = inBackground() && !drawings.has(job.key);
     const painted = finish(job);
-    // 字体都在的话马上就画好了。不然是还差细体、生僻字之类的文件：
-    // 让它自己等，同一款字体的别的图也先不画，免得文件一到又一起画
-    if (!(await Promise.race([painted, nextTask().then(() => false)]))) {
-      held.add(font);
-      painted.then(() => {
-        held.delete(font);
-        run();
-      });
-    }
+    if (sent) {
+      away.add(painted);
+      painted.then(() => away.delete(painted));
+      if (away.size < AHEAD) continue;
+      await Promise.race(away);
+    } else await painted;
     if (++count >= BATCH || performance.now() >= pauseAt) {
       await nextTask();
       pauseAt = performance.now() + SLICE;
@@ -175,14 +166,13 @@ async function finish(job: Job) {
   } catch (error) {
     settle(job, ({ reject }) => reject(error));
   }
-  return true;
 }
 
 function next() {
   let first: Job | undefined;
   for (const job of ready) {
     if (!job.waiting.size) ready.delete(job);
-    else if (!held.has(job.font)) {
+    else {
       first ??= job;
       if ([...job.waiting].some(({ visible }) => !visible || visible())) {
         first = job;
