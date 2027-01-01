@@ -198,6 +198,17 @@ describe('engine', () => {
     }
   });
 
+  it('拼字爱心：18 格放不下的名字换成 27 格，每个字都在', async () => {
+    const spec = { style: 'heart', fl: 'inter-700', fc: 'noto-sans-sc-900' };
+    const o = { kind: 'tile', n: '5', txt: 'no' };
+    const p = { bg: '#ffffff', fg: '#111111', ac: '#ff0000', on: '#ffffff' };
+    const cells = async (name: string) =>
+      (await render({ ...spec, o, p }, name)).svg.match(/<rect[^>]*#ff0000/g)?.length;
+    expect(await cells('Edit Me Right Now Plea')).toBe(18);
+    expect(await cells('Edit Me Right Now Please')).toBe(27);
+    expect(await cells('abcdefghijklmnopqrstuvwx')).toBe(27);
+  });
+
   it('拼字爱心：翻转只动格子里的字，次序和大小不变', async () => {
     const spec = { style: 'heart', fl: 'inter-700', fc: 'noto-sans-sc-900' };
     const o = { kind: 'tile', n: '5', txt: 'no' };

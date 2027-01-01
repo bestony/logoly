@@ -991,7 +991,8 @@ const STYLES = [
         // 每块一样大，放得下最宽和最高的字
         S = Math.max(H * 1.15, r.y1 - r.y0, ...g.map((x) => x.x1 - x.x0)) * (bare ? 1.14 : 1.3),
         u = S * (bare ? 1 : 1.07),
-        rows = HEARTS[c.n],
+        // 18 格放不下的名字自动换成 27 格，不然末尾几个字会丢
+        rows = HEARTS[!c.plain && g.length > 18 ? 7 : c.n],
         N = rows[0].length;
       let s = '',
         i = 0;
