@@ -170,6 +170,10 @@ const zhTw: Messages = {
   crashText: '重新整理頁面通常就能解決。如果一直發生，請到 GitHub 告訴我們。',
 
   language: '語言',
+  chooseLanguage: '選擇語言',
+  searchLanguages: '搜尋語言',
+  noLanguage: '找不到這種語言。',
+  close: '關閉',
 
   stats: {
     title: '造訪統計',

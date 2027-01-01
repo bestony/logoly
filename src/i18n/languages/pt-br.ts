@@ -187,6 +187,10 @@ const ptBr: Messages = {
     'Atualizar a página costuma resolver. Se continuar acontecendo, conte para nós no GitHub.',
 
   language: 'Idioma',
+  chooseLanguage: 'Escolher idioma',
+  searchLanguages: 'Pesquisar idioma',
+  noLanguage: 'Nenhum idioma encontrado.',
+  close: 'Fechar',
 
   stats: {
     title: 'Estatísticas de visitas',

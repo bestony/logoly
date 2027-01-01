@@ -180,6 +180,10 @@ const en = {
   crashText: 'Refreshing usually helps. If it keeps happening, please tell us on GitHub.',
 
   language: 'Language',
+  chooseLanguage: 'Choose language',
+  searchLanguages: 'Search languages',
+  noLanguage: 'No language found.',
+  close: 'Close',
 
   // The notice that asks before counting visits, and the footer link that opens it again
   stats: {

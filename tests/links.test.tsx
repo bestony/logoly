@@ -22,6 +22,7 @@ const generated = new Set(
   LOCALES.flatMap((locale) =>
     [
       '/',
+      '/faq',
       ...PAGES.map((page) => `/${page}`),
       ...STYLES.flatMap(({ id }) => [`/${id}`, `/${id}/make`]),
     ].map((path) => localePath(locale, path)),
@@ -56,8 +57,19 @@ describe('站内链接都打得开', () => {
     expect(licenses().sort()).toEqual(files.sort());
   });
 
+  it('风格和页面、语言的网址不重名', () => {
+    const taken = [...PAGES, ...LOCALES, 'faq', 'make', 'region', 'fonts', 'geo', 'onlyfans'];
+    expect(STYLES.map(({ id }) => id).filter((id) => taken.includes(id))).toEqual([]);
+  });
+
   it.each(LOCALES)('%s：每一类页面', async (locale) => {
-    for (const path of ['/', ...PAGES.map((page) => `/${page}`), '/overlap', '/overlap/make']) {
+    for (const path of [
+      '/',
+      '/faq',
+      ...PAGES.map((page) => `/${page}`),
+      '/overlap',
+      '/overlap/make',
+    ]) {
       await open(localePath(locale, path));
       expect(internal().length).toBeGreaterThan(5);
       expect(broken(), path).toEqual([]);
@@ -78,6 +90,8 @@ describe('站内链接都打得开', () => {
     cleanup();
 
     await open('/zh/no-such-page');
+    fireEvent.click(screen.getByRole('button', { name: '简体中文, 语言' }));
+    await screen.findByRole('link', { name: 'Deutsch' });
     expect(broken()).toEqual([]);
   });
 });

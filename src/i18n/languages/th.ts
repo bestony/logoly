@@ -175,6 +175,10 @@ const th: Messages = {
   crashText: 'รีเฟรชหน้าแล้วมักจะหาย หากยังเกิดขึ้นอีก โปรดแจ้งเราบน GitHub',
 
   language: 'ภาษา',
+  chooseLanguage: 'เลือกภาษา',
+  searchLanguages: 'ค้นหาภาษา',
+  noLanguage: 'ไม่พบภาษา',
+  close: 'ปิด',
 
   stats: {
     title: 'สถิติการเข้าชม',

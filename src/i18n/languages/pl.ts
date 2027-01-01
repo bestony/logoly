@@ -195,6 +195,10 @@ const pl: Messages = {
     'Zwykle pomaga odświeżenie strony. Jeśli problem się powtarza, daj nam znać na GitHubie.',
 
   language: 'Język',
+  chooseLanguage: 'Wybierz język',
+  searchLanguages: 'Szukaj języka',
+  noLanguage: 'Nie znaleziono języka.',
+  close: 'Zamknij',
 
   stats: {
     title: 'Statystyki odwiedzin',

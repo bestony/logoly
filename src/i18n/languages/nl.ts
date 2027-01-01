@@ -187,6 +187,10 @@ const nl: Messages = {
     'De pagina vernieuwen helpt meestal. Blijft het gebeuren, laat het ons dan weten op GitHub.',
 
   language: 'Taal',
+  chooseLanguage: 'Taal kiezen',
+  searchLanguages: 'Taal zoeken',
+  noLanguage: 'Geen taal gevonden.',
+  close: 'Sluiten',
 
   stats: {
     title: 'Bezoekersstatistieken',

@@ -13,6 +13,7 @@ import { Route as R404RouteImport } from './routes/404'
 import { Route as Char123LocaleChar125RouteRouteImport } from './routes/{-$locale}/route'
 import { Route as Char123LocaleChar125PageRouteImport } from './routes/{-$locale}/$page'
 import { Route as Char123LocaleChar125WallRouteImport } from './routes/{-$locale}/_wall'
+import { Route as Char123LocaleChar125FaqRouteImport } from './routes/{-$locale}/faq'
 import { Route as Char123LocaleChar125StyleIndexRouteImport } from './routes/{-$locale}/$style.index'
 import { Route as Char123LocaleChar125WallIndexRouteImport } from './routes/{-$locale}/_wall.index'
 import { Route as Char123LocaleChar125WallStyleMakeRouteImport } from './routes/{-$locale}/_wall.$style.make'
@@ -39,6 +40,11 @@ const Char123LocaleChar125WallRoute =
     id: '/_wall',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125FaqRoute = Char123LocaleChar125FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => Char123LocaleChar125RouteRoute,
+} as any)
 const Char123LocaleChar125StyleIndexRoute =
   Char123LocaleChar125StyleIndexRouteImport.update({
     id: '/$style/',
@@ -62,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
   '/404': typeof R404Route
   '/{-$locale}/$page': typeof Char123LocaleChar125PageRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125FaqRoute
   '/{-$locale}/$style/': typeof Char123LocaleChar125StyleIndexRoute
   '/{-$locale}/': typeof Char123LocaleChar125WallIndexRoute
   '/{-$locale}/$style/make': typeof Char123LocaleChar125WallStyleMakeRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/{-$locale}': typeof Char123LocaleChar125WallIndexRoute
   '/404': typeof R404Route
   '/{-$locale}/$page': typeof Char123LocaleChar125PageRoute
+  '/{-$locale}/faq': typeof Char123LocaleChar125FaqRoute
   '/{-$locale}/$style': typeof Char123LocaleChar125StyleIndexRoute
   '/{-$locale}/$style/make': typeof Char123LocaleChar125WallStyleMakeRoute
 }
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/{-$locale}/$page': typeof Char123LocaleChar125PageRoute
   '/{-$locale}/_wall': typeof Char123LocaleChar125WallRouteWithChildren
+  '/{-$locale}/faq': typeof Char123LocaleChar125FaqRoute
   '/{-$locale}/$style/': typeof Char123LocaleChar125StyleIndexRoute
   '/{-$locale}/_wall/': typeof Char123LocaleChar125WallIndexRoute
   '/{-$locale}/_wall/$style/make': typeof Char123LocaleChar125WallStyleMakeRoute
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/404'
     | '/{-$locale}/$page'
+    | '/{-$locale}/faq'
     | '/{-$locale}/$style/'
     | '/{-$locale}/'
     | '/{-$locale}/$style/make'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/404'
     | '/{-$locale}/$page'
+    | '/{-$locale}/faq'
     | '/{-$locale}/$style'
     | '/{-$locale}/$style/make'
   id:
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/{-$locale}/$page'
     | '/{-$locale}/_wall'
+    | '/{-$locale}/faq'
     | '/{-$locale}/$style/'
     | '/{-$locale}/_wall/'
     | '/{-$locale}/_wall/$style/make'
@@ -143,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/{-$locale}'
       preLoaderRoute: typeof Char123LocaleChar125WallRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/faq': {
+      id: '/{-$locale}/faq'
+      path: '/faq'
+      fullPath: '/{-$locale}/faq'
+      preLoaderRoute: typeof Char123LocaleChar125FaqRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/$style/': {
@@ -189,6 +208,7 @@ const Char123LocaleChar125WallRouteWithChildren =
 interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125PageRoute: typeof Char123LocaleChar125PageRoute
   Char123LocaleChar125WallRoute: typeof Char123LocaleChar125WallRouteWithChildren
+  Char123LocaleChar125FaqRoute: typeof Char123LocaleChar125FaqRoute
   Char123LocaleChar125StyleIndexRoute: typeof Char123LocaleChar125StyleIndexRoute
 }
 
@@ -196,6 +216,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
   {
     Char123LocaleChar125PageRoute: Char123LocaleChar125PageRoute,
     Char123LocaleChar125WallRoute: Char123LocaleChar125WallRouteWithChildren,
+    Char123LocaleChar125FaqRoute: Char123LocaleChar125FaqRoute,
     Char123LocaleChar125StyleIndexRoute: Char123LocaleChar125StyleIndexRoute,
   }
 

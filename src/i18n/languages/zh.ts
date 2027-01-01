@@ -179,6 +179,10 @@ const zh: Messages = {
   crashText: '刷新一下通常就好。一直这样的话，请到 GitHub 告诉我们。',
 
   language: '语言',
+  chooseLanguage: '选择语言',
+  searchLanguages: '搜索语言',
+  noLanguage: '没有找到这种语言。',
+  close: '关闭',
 
   stats: {
     title: '访问统计',

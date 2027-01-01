@@ -187,6 +187,10 @@ const el: Messages = {
   crashText: 'Συνήθως αρκεί μια ανανέωση της σελίδας. Αν συνεχίζεται, ενημερώστε μας στο GitHub.',
 
   language: 'Γλώσσα',
+  chooseLanguage: 'Επιλογή γλώσσας',
+  searchLanguages: 'Αναζήτηση γλώσσας',
+  noLanguage: 'Δεν βρέθηκε γλώσσα.',
+  close: 'Κλείσιμο',
 
   stats: {
     title: 'Στατιστικά επισκέψεων',

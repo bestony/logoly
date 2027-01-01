@@ -187,6 +187,10 @@ const no: Messages = {
     'Det hjelper som regel å laste inn siden på nytt. Hvis det fortsetter, si gjerne fra på GitHub.',
 
   language: 'Språk',
+  chooseLanguage: 'Velg språk',
+  searchLanguages: 'Søk etter språk',
+  noLanguage: 'Fant ikke språket.',
+  close: 'Lukk',
 
   stats: {
     title: 'Besøksstatistikk',

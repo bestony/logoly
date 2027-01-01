@@ -187,6 +187,10 @@ const da: Messages = {
     'Det hjælper som regel at genindlæse siden. Hvis det bliver ved, så skriv til os på GitHub.',
 
   language: 'Sprog',
+  chooseLanguage: 'Vælg sprog',
+  searchLanguages: 'Søg efter sprog',
+  noLanguage: 'Sproget blev ikke fundet.',
+  close: 'Luk',
 
   stats: {
     title: 'Besøgsstatistik',

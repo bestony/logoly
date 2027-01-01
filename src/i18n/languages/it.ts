@@ -188,6 +188,10 @@ const it: Messages = {
     'Di solito basta ricaricare la pagina. Se continua a succedere, segnalacelo su GitHub.',
 
   language: 'Lingua',
+  chooseLanguage: 'Scegli la lingua',
+  searchLanguages: 'Cerca una lingua',
+  noLanguage: 'Nessuna lingua trovata.',
+  close: 'Chiudi',
 
   stats: {
     title: 'Statistiche di visita',

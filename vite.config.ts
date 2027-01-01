@@ -26,6 +26,7 @@ const written = (style: string) =>
 
 const pages = [
   ...page('/'),
+  ...page('/faq'),
   ...PAGES.flatMap((id) => page(`/${id}`)),
   ...STYLES.flatMap(({ id }) => [...page(`/${id}/make`), ...page(`/${id}`, written(id))]),
 ];

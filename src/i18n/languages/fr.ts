@@ -193,6 +193,10 @@ const fr: Messages = {
     'Actualiser la page suffit en général. Si le problème persiste, dites-le-nous sur GitHub.',
 
   language: 'Langue',
+  chooseLanguage: 'Choisir la langue',
+  searchLanguages: 'Rechercher une langue',
+  noLanguage: 'Aucune langue trouvée.',
+  close: 'Fermer',
 
   stats: {
     title: 'Statistiques de visite',

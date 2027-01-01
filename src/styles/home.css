@@ -1,51 +1,10 @@
-/* 首页最下面的常见问题 */
-
-.questions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 32px;
-  padding-block: 40px;
-}
-
-.questions h2 {
-  margin: 0;
-  font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.2;
-}
-
-.questions dl {
-  display: grid;
-  gap: 28px;
-  margin: 0;
-}
-
-.questions dt {
-  margin: 0 0 4px;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.questions dd {
-  margin: 0;
-  max-width: 44em;
-  color: var(--soft);
-}
-
-@media (max-width: 860px) {
-  .questions {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-block: 28px;
-  }
-}
-
-/* 介绍、条款和风格说明这类文字页 */
+/* 介绍、条款、常见问题和风格说明这类文字页 */
 
 .article {
   padding-block: 12px 48px;
 }
 
-.article > :is(h1, h2, h3, p, ul, ol) {
+.article :is(h1, h2, h3, p, ul, ol) {
   max-width: 44em;
 }
 

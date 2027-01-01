@@ -185,6 +185,10 @@ const he: Messages = {
   crashText: 'בדרך כלל רענון של הדף עוזר. אם זה ממשיך לקרות, ספרו לנו ב-GitHub.',
 
   language: 'שפה',
+  chooseLanguage: 'בחירת שפה',
+  searchLanguages: 'חיפוש שפה',
+  noLanguage: 'לא נמצאה שפה.',
+  close: 'סגירה',
 
   stats: {
     title: 'סטטיסטיקת ביקורים',

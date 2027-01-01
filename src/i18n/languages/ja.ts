@@ -181,6 +181,10 @@ const ja: Messages = {
     'ページを再読み込みすると、たいていは直ります。何度も起きる場合は、GitHubでお知らせください。',
 
   language: '言語',
+  chooseLanguage: '言語を選択',
+  searchLanguages: '言語を検索',
+  noLanguage: '言語が見つかりません。',
+  close: '閉じる',
 
   stats: {
     title: 'アクセス統計',

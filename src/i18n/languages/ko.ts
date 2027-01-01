@@ -181,6 +181,10 @@ const ko: Messages = {
   crashText: '대부분 새로고침하면 해결됩니다. 문제가 계속되면 GitHub에서 알려 주세요.',
 
   language: '언어',
+  chooseLanguage: '언어 선택',
+  searchLanguages: '언어 검색',
+  noLanguage: '언어를 찾을 수 없습니다.',
+  close: '닫기',
 
   stats: {
     title: '방문 통계',

@@ -187,6 +187,10 @@ const sv: Messages = {
     'Det brukar hjälpa att ladda om sidan. Om felet återkommer får du gärna berätta det för oss på GitHub.',
 
   language: 'Språk',
+  chooseLanguage: 'Välj språk',
+  searchLanguages: 'Sök språk',
+  noLanguage: 'Inget språk hittades.',
+  close: 'Stäng',
 
   stats: {
     title: 'Besöksstatistik',

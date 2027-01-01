@@ -294,18 +294,6 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
             </button>
           </div>
         )}
-
-        <section className="questions wrap" id="questions">
-          <h2>{t.faqTitle}</h2>
-          <dl>
-            {t.faq.map(([question, answer]) => (
-              <div key={question}>
-                <dt>{question}</dt>
-                <dd>{answer}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
       </main>
     </>
   );

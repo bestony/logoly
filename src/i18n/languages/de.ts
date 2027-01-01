@@ -190,6 +190,10 @@ const de: Messages = {
     'Meistens hilft es, die Seite neu zu laden. Wenn es immer wieder passiert, sag uns bitte auf GitHub Bescheid.',
 
   language: 'Sprache',
+  chooseLanguage: 'Sprache wählen',
+  searchLanguages: 'Sprache suchen',
+  noLanguage: 'Keine Sprache gefunden.',
+  close: 'Schließen',
 
   stats: {
     title: 'Besucherstatistik',

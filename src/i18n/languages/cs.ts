@@ -193,6 +193,10 @@ const cs: Messages = {
     'Obvykle pomůže stránku obnovit. Pokud se to opakuje, dejte nám prosím vědět na GitHubu.',
 
   language: 'Jazyk',
+  chooseLanguage: 'Vyberte jazyk',
+  searchLanguages: 'Hledat jazyk',
+  noLanguage: 'Jazyk nebyl nalezen.',
+  close: 'Zavřít',
 
   stats: {
     title: 'Statistika návštěv',

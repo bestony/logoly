@@ -21,12 +21,7 @@ export function SiteMenu() {
     </Link>
   );
   const questions = (
-    <Link
-      to="/{-$locale}"
-      params={params}
-      hash="questions"
-      activeOptions={{ exact: true, includeHash: true }}
-    >
+    <Link to="/{-$locale}/faq" params={params}>
       {t.faqTitle}
     </Link>
   );
@@ -52,7 +47,7 @@ export function SiteMenu() {
             </NavigationMenu.Trigger>
             {/* 没打开时也在 HTML 里，搜索引擎顺着它找到每种风格 */}
             <NavigationMenu.Content keepMounted>
-              <ul className="menu-styles">
+              <ul className="menu-links">
                 {STYLES.map(({ id }) => (
                   <li key={id}>
                     <NavigationMenu.Link closeOnClick className="menu-item" render={makePage(id)} />
@@ -69,7 +64,12 @@ export function SiteMenu() {
           </NavigationMenu.Item>
         </NavigationMenu.List>
         <NavigationMenu.Portal>
-          <NavigationMenu.Positioner className="popup-layer" sideOffset={6} align="start">
+          <NavigationMenu.Positioner
+            className="popup-layer"
+            sideOffset={6}
+            align="start"
+            collisionPadding={12}
+          >
             <NavigationMenu.Popup className="popup menu-popup">
               <NavigationMenu.Viewport />
             </NavigationMenu.Popup>
@@ -81,7 +81,7 @@ export function SiteMenu() {
         {questions}
         {about}
         <h2 className="label">{t.allStyles}</h2>
-        <ul className="menu-styles">
+        <ul className="menu-links">
           {STYLES.map(({ id }) => (
             <li key={id}>{makePage(id)}</li>
           ))}

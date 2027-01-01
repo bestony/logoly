@@ -47,6 +47,11 @@
   gap: 4px;
 }
 
+/* 下面没有“再来一些”时，别贴着页脚 */
+.wall:last-child {
+  padding-bottom: 28px;
+}
+
 /* 卡片：--b 是底色，--f 是压在上面看得清的字色 */
 
 .card {

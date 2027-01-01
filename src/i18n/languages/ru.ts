@@ -194,6 +194,10 @@ const ru: Messages = {
     'Обычно помогает обновление страницы. Если ошибка повторяется, сообщите нам на GitHub.',
 
   language: 'Язык',
+  chooseLanguage: 'Выберите язык',
+  searchLanguages: 'Поиск языка',
+  noLanguage: 'Язык не найден.',
+  close: 'Закрыть',
 
   stats: {
     title: 'Статистика посещений',

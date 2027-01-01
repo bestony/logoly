@@ -184,6 +184,10 @@ const id: Messages = {
     'Biasanya cukup dengan memuat ulang halaman. Kalau terus terjadi, beri tahu kami di GitHub.',
 
   language: 'Bahasa',
+  chooseLanguage: 'Pilih bahasa',
+  searchLanguages: 'Cari bahasa',
+  noLanguage: 'Bahasa tidak ditemukan.',
+  close: 'Tutup',
 
   stats: {
     title: 'Statistik kunjungan',

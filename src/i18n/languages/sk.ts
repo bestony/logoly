@@ -193,6 +193,10 @@ const sk: Messages = {
     'Zvyčajne pomôže obnoviť stránku. Ak sa to opakuje, dajte nám, prosím, vedieť na GitHube.',
 
   language: 'Jazyk',
+  chooseLanguage: 'Vyberte jazyk',
+  searchLanguages: 'Hľadať jazyk',
+  noLanguage: 'Jazyk sa nenašiel.',
+  close: 'Zavrieť',
 
   stats: {
     title: 'Štatistika návštev',

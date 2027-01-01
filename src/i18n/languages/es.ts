@@ -190,6 +190,10 @@ const es: Messages = {
   crashText: 'Suele bastar con actualizar la página. Si sigue ocurriendo, avísanos en GitHub.',
 
   language: 'Idioma',
+  chooseLanguage: 'Elegir idioma',
+  searchLanguages: 'Buscar idioma',
+  noLanguage: 'No se encontró ningún idioma.',
+  close: 'Cerrar',
 
   stats: {
     title: 'Estadísticas de visitas',

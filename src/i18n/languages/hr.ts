@@ -189,6 +189,10 @@ const hr: Messages = {
   crashText: 'Obično pomaže osvježiti stranicu. Ako se problem ponavlja, javite nam se na GitHubu.',
 
   language: 'Jezik',
+  chooseLanguage: 'Odaberite jezik',
+  searchLanguages: 'Pretraži jezike',
+  noLanguage: 'Jezik nije pronađen.',
+  close: 'Zatvori',
 
   stats: {
     title: 'Statistika posjeta',

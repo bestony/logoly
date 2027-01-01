@@ -190,6 +190,10 @@ const ptPt: Messages = {
   crashText: 'Atualizar a página costuma resolver. Se continuar a acontecer, avise-nos no GitHub.',
 
   language: 'Idioma',
+  chooseLanguage: 'Escolher idioma',
+  searchLanguages: 'Pesquisar idioma',
+  noLanguage: 'Nenhum idioma encontrado.',
+  close: 'Fechar',
 
   stats: {
     title: 'Estatísticas de visitas',

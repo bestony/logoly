@@ -193,6 +193,10 @@ const sl: Messages = {
     'Običajno pomaga, če stran osvežite. Če se težava ponavlja, nam to sporočite na GitHubu.',
 
   language: 'Jezik',
+  chooseLanguage: 'Izberite jezik',
+  searchLanguages: 'Iskanje jezikov',
+  noLanguage: 'Jezika ni bilo mogoče najti.',
+  close: 'Zapri',
 
   stats: {
     title: 'Statistika obiskov',

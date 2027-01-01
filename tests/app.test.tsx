@@ -105,6 +105,19 @@ describe('首页', () => {
   });
 });
 
+describe('常见问题', () => {
+  it('在自己的页面上，首页只剩 Logo 墙；首页上的旧位置转过去', async () => {
+    await open('/zh');
+    expect(screen.queryByText('名字会上传到服务器吗？')).toBeNull();
+    expect(document.querySelector('main:not([hidden])')?.querySelectorAll('h2')).toHaveLength(0);
+    cleanup();
+    const router = await open('/zh#questions');
+    await waitFor(() => expect(router.state.location.href).toBe('/zh/faq'));
+    expect(await screen.findByRole('heading', { level: 1, name: '常见问题' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3);
+  });
+});
+
 describe('Logo 墙', () => {
   it('铺出每种风格，隐藏不适合的并说明原因', async () => {
     await open('/zh');
@@ -459,7 +472,8 @@ describe('微调是普通页面', () => {
     const router = await open('/zh');
     const page = await openCard(0);
     type('名字', 'Pebble', page);
-    await choose('语言', 'English');
+    fireEvent.click(screen.getByRole('button', { name: '简体中文, 语言' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'English' }));
     const translated = await screen.findByRole('main', { name: 'Adjust logo' });
     expect(href(router)).toBe('/pornhub/make');
     expect((within(translated).getByLabelText('Name') as HTMLInputElement).value).toBe('Pebble');
@@ -502,8 +516,8 @@ describe('页头的菜单', () => {
       '关于',
     ]);
     expect(top[0].getAttribute('href')).toBe('/zh/pornhub/make');
-    expect(top[2].getAttribute('href')).toBe('/zh#questions');
-    const styles = [...document.querySelectorAll('.menu-styles a')];
+    expect(top[2].getAttribute('href')).toBe('/zh/faq');
+    const styles = [...menu.querySelectorAll('.menu-links a')];
     expect(styles).toHaveLength(26);
     for (const link of styles) expect(link.getAttribute('href')).toMatch(/^\/zh\/\w+\/make$/);
   });
@@ -531,6 +545,69 @@ describe('页头的菜单', () => {
     expect(links[0].textContent).toBe('PornHub 风格');
     fireEvent.click(links[1]);
     await waitFor(() => expect(document.querySelector('.small-menu')).toBeNull());
-    expect(router.state.location.href).toBe('/zh#questions');
+    expect(router.state.location.href).toBe('/zh/faq');
+  });
+});
+
+describe('换语言的窗口', () => {
+  const openLanguages = async () => {
+    fireEvent.click(screen.getByRole('button', { name: '简体中文, 语言' }));
+    const dialog = await screen.findByRole('dialog', { name: '选择语言' });
+    const found = () => within(dialog).queryAllByRole('link') as HTMLAnchorElement[];
+    return { dialog, found, search: within(dialog).getByLabelText('搜索语言') };
+  };
+
+  it('列出 28 种，都是真链接，标出现在的语言；选一种留在同一页，参数也带着', async () => {
+    const router = await open('/zh/pornhub/make?layout=stacked');
+    const { dialog, found, search } = await openLanguages();
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    expect(found()).toHaveLength(28);
+    expect(
+      found()
+        .filter((a) => a.ariaCurrent)
+        .map((a) => a.textContent),
+    ).toEqual(['简体中文']);
+    const german = within(dialog).getByRole('link', { name: 'Deutsch' }) as HTMLAnchorElement;
+    expect([german.getAttribute('href'), german.hreflang]).toEqual(['/de/pornhub/make', 'de']);
+    fireEvent.click(german);
+    await waitFor(() => expect(router.state.location.href).toBe('/de/pornhub/make?layout=stacked'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await screen.findByRole('button', { name: 'Deutsch, Sprache' })).toBeTruthy();
+  });
+
+  it('能搜自己的名字、英文名和中文名；只剩一种时回车就过去；没有就说明', async () => {
+    const router = await open('/zh/about');
+    const { dialog, found, search } = await openLanguages();
+    const find = (text: string) => {
+      fireEvent.change(search, { target: { value: text } });
+      return found().map((a) => a.textContent);
+    };
+    for (const text of ['deutsch', 'German', '德语', '德文'])
+      expect(find(text)).toEqual(['Deutsch']);
+    expect(find('cestina')).toEqual(['Čeština']);
+    expect(find('中文')).toEqual(['简体中文', '繁體中文']);
+    expect(find('葡萄牙')).toHaveLength(2);
+    expect(find('qqq')).toEqual([]);
+    expect(within(dialog).getByText('没有找到这种语言。')).toBeTruthy();
+    find('日语');
+    fireEvent.submit(search);
+    await waitFor(() => expect(router.state.location.href).toBe('/ja/about'));
+  });
+
+  it('方向键从搜索框走进格子，再走回来；Esc 关闭，焦点回到按钮', async () => {
+    await open('/zh');
+    const { found, search } = await openLanguages();
+    await waitFor(() => expect(document.activeElement).toBe(search));
+    const press = (key: string) => fireEvent.keyDown(document.activeElement as Element, { key });
+    press('ArrowDown');
+    expect(document.activeElement).toBe(found()[0]);
+    press('ArrowRight');
+    expect(document.activeElement).toBe(found()[1]);
+    press('ArrowLeft');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(search);
+    press('Escape');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: '简体中文, 语言' }));
   });
 });

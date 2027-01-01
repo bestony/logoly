@@ -26,7 +26,7 @@ beforeEach(resetGenerator);
 afterEach(() => vi.restoreAllMocks());
 
 describe('介绍和条款页', () => {
-  it.each(PAGES)('/%s 有标题、简介，页脚能点到', async (page) => {
+  it.each(['faq', ...PAGES])('/%s 有标题、简介，页脚能点到', async (page) => {
     await open(`/${page}`);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBeTruthy();
     expect(meta('description')?.length).toBeGreaterThan(40);
@@ -34,7 +34,7 @@ describe('介绍和条款页', () => {
     expect(document.body.textContent).not.toMatch(/\{\w+\}/);
     const footer = within(screen.getByRole('contentinfo'));
     const links = footer.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(links.slice(0, 5)).toEqual(PAGES.map((id) => `/${id}`));
+    expect(links.slice(0, 6)).toEqual(['/faq', ...PAGES.map((id) => `/${id}`)]);
   });
 
   it('译文说明以英文版为准，站内链接留在当前语言', async () => {
@@ -88,10 +88,8 @@ describe('语言', () => {
   it('换语言还停在同一页，名字也还在', async () => {
     const router = await open('/overlap/make?layout=stacked');
     act(() => setBrief({ name: 'Pebble' }));
-    fireEvent.click(screen.getByRole('combobox', { name: 'Language' }));
-    const item = await screen.findByRole('option', { name: 'Deutsch' });
-    fireEvent.pointerDown(item);
-    fireEvent.click(item);
+    fireEvent.click(screen.getByRole('button', { name: 'English, Language' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Deutsch' }));
     await waitFor(() => expect(router.state.location.href).toBe('/de/overlap/make?layout=stacked'));
     await waitFor(() => expect(document.documentElement.lang).toBe('de'));
   });

@@ -52,6 +52,9 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         {children}
         <footer className="site-footer wrap">
           <nav aria-label="Logoly">
+            <Link to="/{-$locale}/faq" params={params}>
+              {t.faqTitle}
+            </Link>
             {PAGES.map((page) => (
               <Link key={page} to="/{-$locale}/$page" params={{ ...params, page }}>
                 {t.pages[page]}

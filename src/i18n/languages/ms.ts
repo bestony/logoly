@@ -184,6 +184,10 @@ const ms: Messages = {
     'Biasanya masalah ini selesai selepas halaman dimuat semula. Jika masih berlaku, beritahu kami di GitHub.',
 
   language: 'Bahasa',
+  chooseLanguage: 'Pilih bahasa',
+  searchLanguages: 'Cari bahasa',
+  noLanguage: 'Bahasa tidak ditemui.',
+  close: 'Tutup',
 
   stats: {
     title: 'Statistik lawatan',

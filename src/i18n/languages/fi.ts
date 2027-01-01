@@ -187,6 +187,10 @@ const fi: Messages = {
     'Sivun päivittäminen auttaa yleensä. Jos ongelma toistuu, kerro siitä meille GitHubissa.',
 
   language: 'Kieli',
+  chooseLanguage: 'Valitse kieli',
+  searchLanguages: 'Hae kieltä',
+  noLanguage: 'Kieltä ei löytynyt.',
+  close: 'Sulje',
 
   stats: {
     title: 'Kävijätilastot',

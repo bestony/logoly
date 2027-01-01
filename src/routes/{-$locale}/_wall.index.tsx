@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { isStyle } from '~/lib/content';
 import { pageHead, siteData } from '~/lib/seo';
@@ -20,14 +20,17 @@ export const Route = createFileRoute('/{-$locale}/_wall/')({
   component: OldAddress,
 });
 
-/** ?view=pixel 转到 /pixel/make。静态托管看不到参数，所以在页面里转 */
+/** ?view=pixel 转到 /pixel/make，#questions 转到 /faq。静态托管看不到参数，所以在页面里转 */
 function OldAddress() {
   const { view } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const hash = useLocation({ select: (location) => location.hash });
   useEffect(() => {
     if (isStyle(view)) {
       navigate({ to: '/{-$locale}/$style/make', params: { style: view }, replace: true });
+    } else if (hash === 'questions') {
+      navigate({ to: '/{-$locale}/faq', replace: true });
     }
-  }, [view, navigate]);
+  }, [view, hash, navigate]);
   return null;
 }

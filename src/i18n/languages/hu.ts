@@ -180,6 +180,10 @@ const hu: Messages = {
   crashText: 'Az oldal frissítése általában segít. Ha a hiba ismétlődik, jelezd nekünk a GitHubon.',
 
   language: 'Nyelv',
+  chooseLanguage: 'Nyelv kiválasztása',
+  searchLanguages: 'Nyelv keresése',
+  noLanguage: 'Nincs ilyen nyelv.',
+  close: 'Bezárás',
 
   stats: {
     title: 'Látogatási statisztika',
