@@ -123,10 +123,10 @@ describe('Logo 墙', () => {
     await open('/zh');
     await drawn();
     // 没填副标题，少一种“主副标题”，每种三个
-    expect(cards()).toHaveLength(25 * 3);
+    expect(cards()).toHaveLength(31 * 3);
     expect(screen.getByText(/主副标题（填上副标题才会出现）/)).toBeTruthy();
     type(/副标题/, 'coffee');
-    await waitFor(() => expect(cards()).toHaveLength(26 * 3));
+    await waitFor(() => expect(cards()).toHaveLength(32 * 3));
   });
 
   it('PornHub 风格排第一，第一张是经典配色，换一批之后也是', async () => {
@@ -141,7 +141,9 @@ describe('Logo 墙', () => {
     expect(first()).toEqual({ style: 'PornHub 风格', background: '#000000' });
     fireEvent.click(screen.getByRole('button', { name: '换一批' }));
     expect(first()).toEqual({ style: 'PornHub 风格', background: '#000000' });
-    expect(screen.getByText('Logoly 和 Pornhub 没有任何关系。')).toBeTruthy();
+    expect(
+      screen.getByText('Logoly 和 Pornhub、YouTube、爱奇艺、优酷、Picas 没有任何关系。'),
+    ).toBeTruthy();
   });
 
   it('/vertical-ph 跳过来时，上下排的在前面', async () => {
@@ -567,13 +569,13 @@ describe('微调是普通页面', () => {
     expect(document.activeElement).toBe(page);
     // 墙还在，只是藏起来，也没有跟着网址重排
     expect(document.querySelector<HTMLElement>('main:has(.wall)')?.hidden).toBe(true);
-    expect(cards()).toHaveLength(25 * 3);
+    expect(cards()).toHaveLength(31 * 3);
 
     type('名字', '山野', page);
     fireEvent.click(within(page).getByRole('button', { name: '返回' }));
     await waitFor(() => expect(editor()).toBeNull());
     expect(href(router)).toBe('/zh');
-    expect(cards()).toHaveLength(25 * 3);
+    expect(cards()).toHaveLength(31 * 3);
     expect(document.activeElement).toBe(cards()[0].querySelector('.open'));
     expect(generatorStore.state.specs[0].name).toBe('山野');
 
@@ -670,7 +672,7 @@ describe('微调是普通页面', () => {
 });
 
 describe('页头的菜单', () => {
-  it('每一页都有：PornHub 风格第一个，全部风格有 26 个真链接，常见问题和关于', async () => {
+  it('每一页都有：PornHub 风格第一个，全部风格有 32 个真链接，常见问题和关于', async () => {
     await open('/zh/terms');
     const menu = screen.getByRole('navigation', { name: '菜单' });
     const top = [...menu.querySelectorAll('.menu-list > li > *:not([hidden])')];
@@ -683,7 +685,7 @@ describe('页头的菜单', () => {
     expect(top[0].getAttribute('href')).toBe('/zh/pornhub/make');
     expect(top[2].getAttribute('href')).toBe('/zh/faq');
     const styles = [...menu.querySelectorAll('.menu-links a')];
-    expect(styles).toHaveLength(26);
+    expect(styles).toHaveLength(32);
     for (const link of styles) expect(link.getAttribute('href')).toMatch(/^\/zh\/\w+\/make$/);
   });
 
@@ -706,7 +708,7 @@ describe('页头的菜单', () => {
       return found as HTMLElement;
     });
     const links = within(popup).getAllByRole('link');
-    expect(links).toHaveLength(3 + 26);
+    expect(links).toHaveLength(3 + 32);
     expect(links[0].textContent).toBe('PornHub 风格');
     fireEvent.click(links[1]);
     await waitFor(() => expect(document.querySelector('.small-menu')).toBeNull());

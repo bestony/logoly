@@ -14,9 +14,9 @@ Logoly ne provjerava jesu li naziv ili dizajn već u upotrebi. Isti ili sličan 
 
 Prije upotrebe logotipa provjerite da ne krši tuđi žig ni druga prava. Za nazive koje upišete i za način na koji koristite logotipe odgovorni ste vi.
 
-## Stil PornHub
+## Stilovi nazvani po markama
 
-Jedan stil oponaša poznati raspored s riječju u bloku u boji. Logoly nije povezan s Pornhubom, a Pornhub ga ne sponzorira niti podupire. Naziv i žigovi Pornhuba pripadaju njihovu vlasniku. Ovaj stil koristite s vlastitim riječima i nikad na način koji upućuje na povezanost s Pornhubom.
+Neki stilovi oponašaju poznati izgled logotipa određene marke i nose njezin naziv: PornHub, YouTube, iQIYI, Youku i Picas. Logoly nije povezan ni s jednom od njih, a one ga ne sponzoriraju niti podupiru. Nazivi i žigovi pripadaju njihovim vlasnicima. Ove stilove koristite s vlastitim riječima i nikad na način koji upućuje na povezanost s tim markama.
 
 ## Što nije dopušteno
 

@@ -1,7 +1,7 @@
 import { STYLES, twoLines } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
 import type { FullSpec, Spec, StyleDef } from '~/engine/types';
-import { PALETTES, PORNHUB_PALETTE, TRI_PALETTES } from './palettes';
+import { OWN_PALETTES, PALETTES, TRI_PALETTES } from './palettes';
 import { createRandom, shuffle } from './random';
 
 export const ALL_ICONS = Object.values(ICONS).flat();
@@ -14,19 +14,35 @@ export interface Brief {
   field: string;
 }
 
-/** 排在墙上第一个的风格，和它开头几张的样子：先经典横排，再上下排 */
+/** 排在墙上第一个的风格 */
 const LEAD_STYLE = 'pornhub';
-const LEAD_LAYOUTS = ['h', 'v'];
-
 const leadFirst = ({ id }: StyleDef) => (id === LEAD_STYLE ? 0 : 1);
 
-function leadSpec(index: number): Pick<Spec, 'fl' | 'fc' | 'p' | 'o'> {
-  const { fl, fc } = STYLES[LEAD_STYLE];
+/** 仿某种排版的风格，开头几张用它常见的颜色和字体，一眼认得出来。这里是这几张的选项 */
+const OPENERS: Record<string, Record<string, string>[]> = {
+  pornhub: [
+    { lay: 'h', side: 'last' },
+    { lay: 'v', side: 'last' },
+  ],
+  youtube: [
+    { lay: 'h', side: 'last' },
+    { lay: 'v', side: 'last' },
+  ],
+  iqiyi: [{ gap: 'side' }, { gap: 'corner' }],
+  youku: [{ lay: 'h' }, { lay: 'v' }],
+  picas: [{ slant: 'it' }],
+  heart: [{ kind: 'tile', n: '5', txt: 'no' }],
+};
+
+function opener(style: string, index: number): Partial<Spec> | undefined {
+  const options = OPENERS[style]?.[index];
+  if (!options) return undefined;
+  const { fl, fc } = STYLES[style];
   return {
     fl: fl[0],
     fc: fc[0],
-    p: { ...PORNHUB_PALETTE },
-    o: { lay: LEAD_LAYOUTS[index], side: 'last' },
+    p: { ...OWN_PALETTES[style] },
+    o: { ...options },
   };
 }
 
@@ -64,7 +80,7 @@ export function createSpecs(seed: number, perStyle: number, page = 0): Spec[] {
           }),
         ),
         ik: Math.floor(random() * 1e6),
-        ...(style.id === LEAD_STYLE && page === 0 && i < LEAD_LAYOUTS.length && leadSpec(i)),
+        ...(page === 0 && opener(style.id, i)),
       });
     }
   }

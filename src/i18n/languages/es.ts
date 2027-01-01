@@ -195,7 +195,7 @@ const es: Messages = {
     changesKept: 'Tus cambios siguen en el mural. Toca el corazón para guardarlos.',
   },
 
-  notAffiliated: 'Logoly no está afiliado a Pornhub.',
+  notAffiliated: 'Logoly no está afiliado a Pornhub, YouTube, iQIYI, Youku ni Picas.',
   source: 'Código fuente',
   notFoundTitle: 'Página no encontrada',
   backHome: 'Ir a la página de inicio',
@@ -240,6 +240,50 @@ const es: Messages = {
       opts: {
         lay: ['Disposición', { h: 'Lado a lado', v: 'Apilada' }],
         side: ['Posición del bloque', { last: 'Segunda mitad', first: 'Primera mitad' }],
+      },
+    },
+    youtube: {
+      name: 'Estilo YouTube',
+      opts: {
+        lay: ['Disposición', { h: 'Lado a lado', v: 'Apilada' }],
+        side: ['Posición del bloque', { last: 'Segunda mitad', first: 'Primera mitad' }],
+      },
+    },
+    iqiyi: {
+      name: 'Estilo iQIYI',
+      opts: {
+        gap: [
+          'Abertura del marco',
+          { side: 'Izquierda y derecha', corner: 'Dos esquinas', none: 'Cerrado' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Estilo Youku',
+      opts: {
+        lay: ['Disposición', { h: 'Lado a lado', v: 'Apilada' }],
+      },
+    },
+    picas: {
+      name: 'Estilo Picas',
+      opts: {
+        slant: ['Normal o cursiva', { it: 'Cursiva', up: 'Normal' }],
+      },
+    },
+    play: {
+      name: 'Botón de reproducir tricolor',
+      opts: {
+        cut: ['Forma', { v: 'Cortes verticales', h: 'Cortes horizontales', step: 'Tres flechas' }],
+        lay: ['Disposición', { h: 'Lado a lado', v: 'Apilada' }],
+        txt: ['Nombre', { yes: 'Mostrar', no: 'Solo el botón' }],
+      },
+    },
+    heart: {
+      name: 'Corazón de letras',
+      opts: {
+        kind: ['Letras', { tile: 'Sobre fichas', bare: 'Sin fichas' }],
+        n: ['Cantidad', { 5: 'Menos', 7: 'Más' }],
+        txt: ['Nombre', { no: 'Solo el corazón', yes: 'Mostrar' }],
       },
     },
     block: {

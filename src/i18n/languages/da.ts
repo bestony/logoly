@@ -191,7 +191,7 @@ const da: Messages = {
     changesKept: 'Dine ændringer bliver på væggen. Tryk på hjertet for at gemme dem.',
   },
 
-  notAffiliated: 'Logoly har ingen tilknytning til Pornhub.',
+  notAffiliated: 'Logoly har ingen tilknytning til Pornhub, YouTube, iQIYI, Youku eller Picas.',
   source: 'Kildekode',
   notFoundTitle: 'Siden blev ikke fundet',
   backHome: 'Gå til forsiden',
@@ -239,6 +239,50 @@ const da: Messages = {
       opts: {
         lay: ['Layout', { h: 'Ved siden af hinanden', v: 'Under hinanden' }],
         side: ['Blokkens placering', { last: 'Sidste halvdel', first: 'Første halvdel' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube-stil',
+      opts: {
+        lay: ['Layout', { h: 'Ved siden af hinanden', v: 'Under hinanden' }],
+        side: ['Blokkens placering', { last: 'Sidste halvdel', first: 'Første halvdel' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI-stil',
+      opts: {
+        gap: [
+          'Åbning i rammen',
+          { side: 'Venstre og højre', corner: 'To hjørner', none: 'Lukket' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Youku-stil',
+      opts: {
+        lay: ['Layout', { h: 'Ved siden af hinanden', v: 'Under hinanden' }],
+      },
+    },
+    picas: {
+      name: 'Picas-stil',
+      opts: {
+        slant: ['Opretstående eller kursiv', { it: 'Kursiv', up: 'Opretstående' }],
+      },
+    },
+    play: {
+      name: 'Trefarvet afspilningsknap',
+      opts: {
+        cut: ['Form', { v: 'Lodrette snit', h: 'Vandrette snit', step: 'Tre pile' }],
+        lay: ['Layout', { h: 'Ved siden af hinanden', v: 'Under hinanden' }],
+        txt: ['Navn', { yes: 'Vis', no: 'Kun afspilningsknap' }],
+      },
+    },
+    heart: {
+      name: 'Bogstavhjerte',
+      opts: {
+        kind: ['Bogstaver', { tile: 'På fliser', bare: 'Uden fliser' }],
+        n: ['Antal', { 5: 'Færre', 7: 'Flere' }],
+        txt: ['Navn', { no: 'Kun hjerte', yes: 'Vis' }],
       },
     },
     block: {

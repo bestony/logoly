@@ -14,9 +14,9 @@ Logoly tidak menyemak sama ada sesuatu nama atau reka bentuk sudah digunakan. Or
 
 Sebelum menggunakan logo, pastikan logo itu tidak melanggar tanda dagangan atau hak lain milik orang lain. Anda bertanggungjawab atas nama yang anda masukkan dan cara anda menggunakan logo tersebut.
 
-## Gaya PornHub
+## Gaya dengan nama jenama
 
-Satu gaya meniru susun atur terkenal yang meletakkan perkataan dalam blok berwarna. Logoly tiada kaitan dengan Pornhub, dan tidak ditaja atau disokong olehnya. Nama dan tanda dagangan Pornhub ialah milik pemiliknya. Gunakan gaya ini dengan perkataan anda sendiri, dan jangan sekali-kali menggunakannya dengan cara yang membayangkan hubungan dengan Pornhub.
+Beberapa gaya meniru rupa logo jenama yang terkenal dan menggunakan namanya: PornHub, YouTube, iQIYI, Youku dan Picas. Logoly tiada kaitan dengan mana-mana jenama ini, dan tidak ditaja atau disokong olehnya. Nama dan tanda dagangannya ialah milik pemilik masing-masing. Gunakan gaya ini dengan perkataan anda sendiri, dan jangan sekali-kali menggunakannya dengan cara yang membayangkan hubungan dengan jenama-jenama ini.
 
 ## Perkara yang tidak dibenarkan
 

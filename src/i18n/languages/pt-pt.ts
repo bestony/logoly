@@ -195,7 +195,7 @@ const ptPt: Messages = {
     changesKept: 'As suas alterações continuam no mural. Toque no coração para as guardar.',
   },
 
-  notAffiliated: 'O Logoly não está afiliado ao Pornhub.',
+  notAffiliated: 'O Logoly não está afiliado ao Pornhub, YouTube, iQIYI, Youku ou Picas.',
   source: 'Código-fonte',
   notFoundTitle: 'Página não encontrada',
   backHome: 'Ir para a página inicial',
@@ -240,6 +240,50 @@ const ptPt: Messages = {
       opts: {
         lay: ['Disposição', { h: 'Lado a lado', v: 'Empilhada' }],
         side: ['Posição do bloco', { last: 'Segunda metade', first: 'Primeira metade' }],
+      },
+    },
+    youtube: {
+      name: 'Estilo YouTube',
+      opts: {
+        lay: ['Disposição', { h: 'Lado a lado', v: 'Empilhada' }],
+        side: ['Posição do bloco', { last: 'Segunda metade', first: 'Primeira metade' }],
+      },
+    },
+    iqiyi: {
+      name: 'Estilo iQIYI',
+      opts: {
+        gap: [
+          'Abertura da moldura',
+          { side: 'Esquerda e direita', corner: 'Dois cantos', none: 'Fechada' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Estilo Youku',
+      opts: {
+        lay: ['Disposição', { h: 'Lado a lado', v: 'Empilhada' }],
+      },
+    },
+    picas: {
+      name: 'Estilo Picas',
+      opts: {
+        slant: ['Normal ou itálico', { it: 'Itálico', up: 'Normal' }],
+      },
+    },
+    play: {
+      name: 'Botão de reprodução a três cores',
+      opts: {
+        cut: ['Forma', { v: 'Cortes verticais', h: 'Cortes horizontais', step: 'Três setas' }],
+        lay: ['Disposição', { h: 'Lado a lado', v: 'Empilhada' }],
+        txt: ['Nome', { yes: 'Mostrar', no: 'Só o botão' }],
+      },
+    },
+    heart: {
+      name: 'Coração de letras',
+      opts: {
+        kind: ['Letras', { tile: 'Em blocos', bare: 'Sem blocos' }],
+        n: ['Quantidade', { 5: 'Menos', 7: 'Mais' }],
+        txt: ['Nome', { no: 'Só o coração', yes: 'Mostrar' }],
       },
     },
     block: {

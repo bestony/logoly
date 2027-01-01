@@ -37,10 +37,12 @@ export function hasLowContrast({ style: id, p, o }: FullSpec) {
   const textOnBackground =
     keys.includes('fg') &&
     (!keys.includes('on') ||
-      ['pornhub', 'block', 'combo', 'stack', 'icon', 'tiles', 'split'].includes(id));
+      (id === 'heart' && o.txt === 'yes') ||
+      ['pornhub', 'youtube', 'block', 'combo', 'stack', 'icon', 'tiles', 'split'].includes(id));
   const textOnAccent =
     keys.includes('on') &&
     !(id === 'stack' && o.base === 'none') &&
+    !(id === 'heart' && o.kind === 'bare') &&
     !(id === 'icon' && o.base !== 'fill');
   return (
     (textOnBackground && contrast(p.fg, p.bg) < LOWEST_CONTRAST) ||

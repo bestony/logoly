@@ -46,7 +46,8 @@ export function Controls({ spec, revision, fallbackName, change }: Props) {
   const badge = style.id === 'badge' || style.id === 'combo';
   // 这些风格的小图标用图案，不用字
   const pictureMark =
-    ['icon', 'pattern', 'overlap'].includes(style.id) || (style.id === 'ring' && drawsIcon);
+    ['icon', 'pattern', 'overlap', 'play', 'heart'].includes(style.id) ||
+    (style.id === 'ring' && drawsIcon);
 
   const setOption = (key: string, value: string) =>
     change(`o.${key}${value}`, ({ o }) => ({

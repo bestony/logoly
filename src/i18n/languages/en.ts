@@ -185,7 +185,7 @@ const en = {
     changesKept: 'Your changes stay on the wall. Press the heart to keep them.',
   },
 
-  notAffiliated: 'Logoly is not affiliated with Pornhub.',
+  notAffiliated: 'Logoly is not affiliated with Pornhub, YouTube, iQIYI, Youku or Picas.',
   source: 'Source code',
   notFoundTitle: 'Page not found',
   backHome: 'Go to the home page',
@@ -236,6 +236,47 @@ const en = {
       opts: {
         lay: ['Layout', { h: 'Side by side', v: 'Stacked' }],
         side: ['Block position', { last: 'Second half', first: 'First half' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube style',
+      opts: {
+        lay: ['Layout', { h: 'Side by side', v: 'Stacked' }],
+        side: ['Block position', { last: 'Second half', first: 'First half' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI style',
+      opts: {
+        gap: ['Frame opening', { side: 'Left and right', corner: 'Two corners', none: 'Closed' }],
+      },
+    },
+    youku: {
+      name: 'Youku style',
+      opts: {
+        lay: ['Layout', { h: 'Side by side', v: 'Stacked' }],
+      },
+    },
+    picas: {
+      name: 'Picas style',
+      opts: {
+        slant: ['Upright or italic', { it: 'Italic', up: 'Upright' }],
+      },
+    },
+    play: {
+      name: 'Three-color play button',
+      opts: {
+        cut: ['Shape', { v: 'Vertical cuts', h: 'Horizontal cuts', step: 'Three arrows' }],
+        lay: ['Layout', { h: 'Side by side', v: 'Stacked' }],
+        txt: ['Name', { yes: 'Show', no: 'Play button only' }],
+      },
+    },
+    heart: {
+      name: 'Letter heart',
+      opts: {
+        kind: ['Letters', { tile: 'On tiles', bare: 'Without tiles' }],
+        n: ['How many', { 5: 'Fewer', 7: 'More' }],
+        txt: ['Name', { no: 'Heart only', yes: 'Show' }],
       },
     },
     block: {

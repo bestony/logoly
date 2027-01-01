@@ -190,7 +190,7 @@ const he: Messages = {
     changesKept: 'השינויים נשארים כאן בדף. לחצו על הלב כדי לשמור אותם.',
   },
 
-  notAffiliated: 'אין קשר בין Logoly לבין Pornhub.',
+  notAffiliated: 'אין קשר בין Logoly לבין Pornhub,‏ YouTube,‏ iQIYI,‏ Youku או Picas.',
   source: 'קוד המקור',
   notFoundTitle: 'הדף לא נמצא',
   backHome: 'לדף הבית',
@@ -239,6 +239,47 @@ const he: Messages = {
       opts: {
         lay: ['פריסה', { h: 'זה לצד זה', v: 'זה מעל זה' }],
         side: ['מיקום הבלוק', { last: 'החצי השני', first: 'החצי הראשון' }],
+      },
+    },
+    youtube: {
+      name: 'סגנון YouTube',
+      opts: {
+        lay: ['פריסה', { h: 'זה לצד זה', v: 'זה מעל זה' }],
+        side: ['מיקום הבלוק', { last: 'החצי השני', first: 'החצי הראשון' }],
+      },
+    },
+    iqiyi: {
+      name: 'סגנון iQIYI',
+      opts: {
+        gap: ['פתח במסגרת', { side: 'משמאל ומימין', corner: 'שתי פינות', none: 'סגורה' }],
+      },
+    },
+    youku: {
+      name: 'סגנון Youku',
+      opts: {
+        lay: ['פריסה', { h: 'זה לצד זה', v: 'זה מעל זה' }],
+      },
+    },
+    picas: {
+      name: 'סגנון Picas',
+      opts: {
+        slant: ['ישר או נטוי', { it: 'נטוי', up: 'ישר' }],
+      },
+    },
+    play: {
+      name: 'כפתור הפעלה בשלושה צבעים',
+      opts: {
+        cut: ['צורה', { v: 'חיתוך אנכי', h: 'חיתוך אופקי', step: 'שלושה חצים' }],
+        lay: ['פריסה', { h: 'זה לצד זה', v: 'זה מעל זה' }],
+        txt: ['שם', { yes: 'מוצג', no: 'רק הכפתור' }],
+      },
+    },
+    heart: {
+      name: 'לב מאותיות',
+      opts: {
+        kind: ['אותיות', { tile: 'על אריחים', bare: 'בלי אריחים' }],
+        n: ['כמות', { 5: 'פחות', 7: 'יותר' }],
+        txt: ['שם', { no: 'רק הלב', yes: 'מוצג' }],
       },
     },
     block: {

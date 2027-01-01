@@ -14,9 +14,9 @@ Logoly ei tarkista, onko nimi tai ulkoasu jo käytössä. Muut voivat tehdä sam
 
 Tarkista ennen logon käyttöä, ettei se loukkaa kenenkään muun tavaramerkkiä tai muita oikeuksia. Olet vastuussa antamistasi nimistä ja siitä, miten käytät logoja.
 
-## PornHub-tyyli
+## Brändien mukaan nimetyt tyylit
 
-Yksi tyyleistä jäljittelee tunnettua asettelua, jossa sana on värillisessä lohkossa. Logoly ei liity Pornhubiin, eikä Pornhub sponsoroi tai suosittele sitä. Pornhubin nimi ja tavaramerkit kuuluvat omistajalleen. Käytä tyyliä omilla sanoillasi, äläkä koskaan tavalla, joka antaa ymmärtää yhteyden Pornhubiin.
+Jotkin tyylit jäljittelevät tietyn brändin logon tunnettua ulkoasua ja on nimetty sen mukaan: PornHub, YouTube, iQIYI, Youku ja Picas. Logoly ei liity mihinkään niistä, eivätkä ne sponsoroi tai suosittele sitä. Nimet ja tavaramerkit kuuluvat omistajilleen. Käytä näitä tyylejä omilla sanoillasi, äläkä koskaan tavalla, joka antaa ymmärtää yhteyden näihin brändeihin.
 
 ## Mikä on kiellettyä
 

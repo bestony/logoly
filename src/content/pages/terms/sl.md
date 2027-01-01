@@ -14,9 +14,9 @@ Logoly ne preverja, ali je ime ali podoba že v uporabi. Enak ali podoben logoti
 
 Preden logotip uporabite, preverite, da ne krši tuje blagovne znamke ali drugih pravic. Za imena, ki jih vnesete, in za to, kako logotipe uporabljate, odgovarjate sami.
 
-## Slog PornHub
+## Slogi, poimenovani po znamkah
 
-Eden od slogov posnema znano postavitev z besedo v barvnem bloku. Logoly ni povezan s Pornhubom, ta pa ga tudi ne sponzorira ali podpira. Ime in blagovne znamke Pornhub pripadajo njihovemu lastniku. Ta slog uporabljajte z lastnimi besedami in nikoli tako, da bi nakazovali povezavo s Pornhubom.
+Nekateri slogi posnemajo znani videz logotipa določene znamke in nosijo njeno ime: PornHub, YouTube, iQIYI, Youku in Picas. Logoly ni povezan z nobeno od njih, te pa ga tudi ne sponzorirajo ali podpirajo. Imena in blagovne znamke pripadajo njihovim lastnikom. Te sloge uporabljajte z lastnimi besedami in nikoli tako, da bi nakazovali povezavo s temi znamkami.
 
 ## Kaj ni dovoljeno
 

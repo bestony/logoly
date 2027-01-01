@@ -14,9 +14,9 @@ Logoly prüft nicht, ob ein Name oder eine Gestaltung bereits verwendet wird. An
 
 Prüfe vor der Verwendung eines Logos, dass es keine Marken oder sonstigen Rechte anderer verletzt. Du bist für die Namen, die du eingibst, und für die Verwendung der Logos verantwortlich.
 
-## PornHub-Stil
+## Nach Marken benannte Stile
 
-Einer der Stile ahmt die bekannte Gestaltung mit einem Wort in einem farbigen Block nach. Logoly steht in keiner Verbindung zu Pornhub und wird von Pornhub weder gesponsert noch unterstützt. Der Name und die Marken von Pornhub gehören ihrem Inhaber. Verwende diesen Stil mit deinen eigenen Wörtern und nie so, dass der Eindruck einer Verbindung zu Pornhub entsteht.
+Einige Stile ahmen das bekannte Aussehen eines Markenlogos nach und sind nach der Marke benannt: PornHub, YouTube, iQIYI, Youku und Picas. Logoly steht in keiner Verbindung zu ihnen und wird von ihnen weder gesponsert noch unterstützt. Ihre Namen und Marken gehören ihren Inhabern. Verwende diese Stile mit deinen eigenen Wörtern und nie so, dass der Eindruck einer Verbindung zu diesen Marken entsteht.
 
 ## Was nicht erlaubt ist
 

@@ -197,7 +197,7 @@ const fr: Messages = {
     changesKept: 'Vos modifications restent affichées ici. Appuyez sur le cœur pour les conserver.',
   },
 
-  notAffiliated: 'Logoly n’est pas affilié à Pornhub.',
+  notAffiliated: 'Logoly n’est pas affilié à Pornhub, YouTube, iQIYI, Youku ou Picas.',
   source: 'Code source',
   notFoundTitle: 'Page introuvable',
   backHome: 'Aller à l’accueil',
@@ -247,6 +247,50 @@ const fr: Messages = {
       opts: {
         lay: ['Disposition', { h: 'Côte à côte', v: 'Empilée' }],
         side: ['Position du bloc', { last: 'Seconde moitié', first: 'Première moitié' }],
+      },
+    },
+    youtube: {
+      name: 'Style YouTube',
+      opts: {
+        lay: ['Disposition', { h: 'Côte à côte', v: 'Empilée' }],
+        side: ['Position du bloc', { last: 'Seconde moitié', first: 'Première moitié' }],
+      },
+    },
+    iqiyi: {
+      name: 'Style iQIYI',
+      opts: {
+        gap: [
+          'Ouverture du cadre',
+          { side: 'À gauche et à droite', corner: 'Deux coins', none: 'Fermé' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Style Youku',
+      opts: {
+        lay: ['Disposition', { h: 'Côte à côte', v: 'Empilée' }],
+      },
+    },
+    picas: {
+      name: 'Style Picas',
+      opts: {
+        slant: ['Romain ou italique', { it: 'Italique', up: 'Romain' }],
+      },
+    },
+    play: {
+      name: 'Bouton lecture tricolore',
+      opts: {
+        cut: ['Forme', { v: 'Coupes verticales', h: 'Coupes horizontales', step: 'Trois flèches' }],
+        lay: ['Disposition', { h: 'Côte à côte', v: 'Empilée' }],
+        txt: ['Nom', { yes: 'Affiché', no: 'Bouton seul' }],
+      },
+    },
+    heart: {
+      name: 'Cœur de lettres',
+      opts: {
+        kind: ['Lettres', { tile: 'Sur des carreaux', bare: 'Sans carreaux' }],
+        n: ['Nombre', { 5: 'Moins', 7: 'Plus' }],
+        txt: ['Nom', { no: 'Cœur seul', yes: 'Affiché' }],
       },
     },
     block: {

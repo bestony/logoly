@@ -184,7 +184,7 @@ const zh: Messages = {
   },
 
   // 页脚和找不到页面
-  notAffiliated: 'Logoly 和 Pornhub 没有任何关系。',
+  notAffiliated: 'Logoly 和 Pornhub、YouTube、爱奇艺、优酷、Picas 没有任何关系。',
   source: '源代码',
   notFoundTitle: '没有这个页面',
   backHome: '回首页',
@@ -208,7 +208,7 @@ const zh: Messages = {
   // 每种风格自己的页面
   makeTitle: '{style} Logo 生成器',
   makeDescription:
-    '输入名字，直接看到“{style}”风格的 Logo。换字体、配色和排列，再下载 SVG、PDF 或 PNG。免费，可商用。',
+    '输入名字，直接看到“{style}”的 Logo。换字体、配色和排列，再下载 SVG、PDF 或 PNG。免费，可商用。',
   pornhubDescription:
     '用你自己的文字做一个 PornHub 风格的 Logo，左右排或上下排都行。换颜色和字体，再下载 PNG、SVG 或 PDF，放进表情包、直播画面或幻灯片。免费，和 Pornhub 没有任何关系。',
   makeOne: '做一个',

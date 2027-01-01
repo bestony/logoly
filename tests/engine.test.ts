@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { clean, fits, mark, render, STYLES, sizeParts } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
-import { PORNHUB_PALETTE, parseColor } from '~/lib/palettes';
+import { OWN_PALETTES, PALETTES, PORNHUB_PALETTE, parseColor } from '~/lib/palettes';
+import { pdfBlob } from '~/lib/pdf';
 import { createSpecs, iconMarkup, resolveSpec } from '~/lib/specs';
 
 const drawAll = async (name: string, sub: string) => {
@@ -165,6 +166,68 @@ describe('engine', () => {
       const spec = { ...word, ...broken } as unknown as typeof word;
       expect((await render(spec, 'Logoly')).svg).toBe(plain);
     }
+  });
+
+  /** 一种风格的所有选项搭配 */
+  const allOptions = (style: string) =>
+    STYLES[style].opts.reduce<Record<string, string>[]>(
+      (sofar, [key, , values]) =>
+        sofar.flatMap((o) => values.map(([value]) => ({ ...o, [key]: value }))),
+      [{}],
+    );
+
+  it.each(['youtube', 'iqiyi', 'youku', 'picas', 'play', 'heart'])(
+    '%s 的每种选项都能画，小图标、单色和 PDF 也行',
+    async (style) => {
+      const { fl, fc } = STYLES[style];
+      const p = { ...PALETTES[0], c1: '#ff0000', c2: '#00ff00', c3: '#0000ff' };
+      for (const name of ['Hi', 'Logoly', 'International Coffee', '山野咖啡', '龍門Cafe']) {
+        for (const [i, o] of allOptions(style).entries()) {
+          const spec = { style, fl: fl[i % fl.length], fc: fc[i % fc.length], p, o };
+          const where = `${style} ${name} ${JSON.stringify(o)}`;
+          for (const drawing of [
+            await render(spec, name, '', { bg: true }),
+            await render(spec, name, '', { mono: '#123456' }),
+            await mark(spec, name),
+          ]) {
+            expect(drawing.svg, where).not.toMatch(/NaN|undefined|Infinity/);
+            expect(drawing.w, where).toBeGreaterThan(0);
+            expect(pdfBlob(drawing).size, where).toBeGreaterThan(0);
+          }
+        }
+      }
+    },
+  );
+
+  it('仿某种排版的风格，第一张用它常见的颜色', () => {
+    const specs = createSpecs(7, 3);
+    for (const [style, palette] of Object.entries(OWN_PALETTES)) {
+      expect(specs.find((spec) => spec.style === style)?.p, style).toEqual(palette);
+    }
+  });
+
+  it('优酷风格前后两段颜色不同；从右往左读的名字，前半段在右边', async () => {
+    const spec = { style: 'youku', fl: 'outfit-700', fc: 'zcool-kuaile', o: { lay: 'h' } };
+    const p = { bg: '#ffffff', fg: '#ff0000', ac: '#0000ff' };
+    const colors = async (name: string) =>
+      [...(await render({ ...spec, p }, name)).svg.matchAll(/fill="(#\w+)"/g)].map((m) => m[1]);
+    expect(await colors('Logoly')).toEqual(['#ff0000', '#0000ff']);
+    expect(await colors('שלום')).toEqual(['#0000ff', '#ff0000']);
+  });
+
+  it('爱心每一块都有一个字，按名字的顺序一直排下去', async () => {
+    const spec = { style: 'heart', fl: 'archivo-800', fc: 'zcool-qingke', p: OWN_PALETTES.heart };
+    for (const [n, count] of [
+      ['5', 18],
+      ['7', 27],
+    ] as const) {
+      const { svg } = await render({ ...spec, o: { kind: 'tile', n, txt: 'no' } }, 'Logoly');
+      expect(svg.match(/<rect /g)).toHaveLength(count);
+      expect(svg.match(/<path /g)).toHaveLength(count);
+    }
+    // 名字比格子多也不会出错
+    const long = await render({ ...spec, o: { kind: 'tile', n: '5', txt: 'yes' } }, 'A'.repeat(24));
+    expect(long.svg).not.toMatch(/NaN/);
   });
 
   it('画出来的 SVG 只有路径，不带输入的文字', async () => {

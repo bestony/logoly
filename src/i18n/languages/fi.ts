@@ -191,7 +191,7 @@ const fi: Messages = {
     changesKept: 'Muutoksesi pysyvät seinällä. Tallenna ne painamalla sydäntä.',
   },
 
-  notAffiliated: 'Logoly ei liity Pornhubiin.',
+  notAffiliated: 'Logoly ei liity seuraaviin: Pornhub, YouTube, iQIYI, Youku ja Picas.',
   source: 'Lähdekoodi',
   notFoundTitle: 'Sivua ei löytynyt',
   backHome: 'Siirry etusivulle',
@@ -239,6 +239,50 @@ const fi: Messages = {
       opts: {
         lay: ['Asettelu', { h: 'Vierekkäin', v: 'Allekkain' }],
         side: ['Lohkon paikka', { last: 'Loppuosa', first: 'Alkuosa' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube-tyyli',
+      opts: {
+        lay: ['Asettelu', { h: 'Vierekkäin', v: 'Allekkain' }],
+        side: ['Lohkon paikka', { last: 'Loppuosa', first: 'Alkuosa' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI-tyyli',
+      opts: {
+        gap: [
+          'Kehyksen aukko',
+          { side: 'Vasen ja oikea', corner: 'Kaksi kulmaa', none: 'Suljettu' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Youku-tyyli',
+      opts: {
+        lay: ['Asettelu', { h: 'Vierekkäin', v: 'Allekkain' }],
+      },
+    },
+    picas: {
+      name: 'Picas-tyyli',
+      opts: {
+        slant: ['Pysty tai kursiivi', { it: 'Kursiivi', up: 'Pysty' }],
+      },
+    },
+    play: {
+      name: 'Kolmivärinen toistopainike',
+      opts: {
+        cut: ['Muoto', { v: 'Pystyleikkaukset', h: 'Vaakaleikkaukset', step: 'Kolme nuolta' }],
+        lay: ['Asettelu', { h: 'Vierekkäin', v: 'Allekkain' }],
+        txt: ['Nimi', { yes: 'Näytä', no: 'Vain toistopainike' }],
+      },
+    },
+    heart: {
+      name: 'Kirjainsydän',
+      opts: {
+        kind: ['Kirjaimet', { tile: 'Laatoilla', bare: 'Ilman laattoja' }],
+        n: ['Määrä', { 5: 'Vähemmän', 7: 'Enemmän' }],
+        txt: ['Nimi', { no: 'Vain sydän', yes: 'Näytä' }],
       },
     },
     block: {

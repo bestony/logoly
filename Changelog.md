@@ -4,7 +4,8 @@
 
 - Rewrote the site in React with TanStack Start, Router and Store. The Vue app is not carried over. The PornHub generator is back as the first style, side by side or stacked, and the OnlyFans generator is gone.
 - Redirected the old addresses `/onlyfans` to the home page and `/vertical-ph` to the stacked PornHub style.
-- Added a logo engine with 26 styles for names in Latin, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew and Thai.
+- Added styles that people asked for on GitHub: YouTube, iQIYI, Youku and Picas style, a three-color play button and a heart built from the letters of the name. They use the visitor’s own words and draw no company’s icon. Eight more OFL fonts come with them.
+- Added a logo engine with 32 styles for names in Latin, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew and Thai.
 - Added an editor with undo, and downloads as SVG, PDF, PNG or a full set of files. PDFs are vector, with the text as paths.
 - The two halves of a name, its two lines, or the name and the tagline can have their own font size. Text can be flipped or turned upside down, and colors can be typed as a code such as `#FF9900`.
 - Website icons can be downloaded on their own: a `favicon.ico` with 16, 32 and 48 pixel images, or a zip with the `.ico`, SVG, PNG and home screen icons, a web manifest and the lines for `<head>`. The full set holds the same files.

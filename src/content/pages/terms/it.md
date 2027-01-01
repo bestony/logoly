@@ -14,9 +14,9 @@ Logoly non verifica se un nome o un design è già in uso. Altre persone possono
 
 Prima di usare un logo, verifica che non violi il marchio o altri diritti di terzi. La responsabilità dei nomi che inserisci e di come usi i loghi è tua.
 
-## Stile PornHub
+## Stili con il nome di un marchio
 
-Uno degli stili imita la nota composizione di una parola in un blocco colorato. Logoly non è affiliato a Pornhub, né è sponsorizzato o approvato da Pornhub. Il nome e i marchi di Pornhub appartengono al loro proprietario. Usa questo stile con parole tue e mai in un modo che suggerisca un legame con Pornhub.
+Alcuni stili imitano l’aspetto noto del logo di un marchio e ne portano il nome: PornHub, YouTube, iQIYI, Youku e Picas. Logoly non è affiliato a nessuno di essi, né è sponsorizzato o approvato da loro. I nomi e i marchi appartengono ai rispettivi proprietari. Usa questi stili con parole tue e mai in un modo che suggerisca un legame con questi marchi.
 
 ## Cosa non è consentito
 

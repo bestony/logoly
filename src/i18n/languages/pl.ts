@@ -199,7 +199,7 @@ const pl: Messages = {
     changesKept: 'Zmiany są widoczne na karcie. Naciśnij serduszko, aby je zachować.',
   },
 
-  notAffiliated: 'Logoly nie jest powiązane z Pornhub.',
+  notAffiliated: 'Logoly nie jest powiązane z markami Pornhub, YouTube, iQIYI, Youku i Picas.',
   source: 'Kod źródłowy',
   notFoundTitle: 'Nie znaleziono strony',
   backHome: 'Przejdź na stronę główną',
@@ -249,6 +249,50 @@ const pl: Messages = {
       opts: {
         lay: ['Układ', { h: 'Obok siebie', v: 'Jedno pod drugim' }],
         side: ['Położenie bloku', { last: 'Druga połowa', first: 'Pierwsza połowa' }],
+      },
+    },
+    youtube: {
+      name: 'Styl YouTube',
+      opts: {
+        lay: ['Układ', { h: 'Obok siebie', v: 'Jedno pod drugim' }],
+        side: ['Położenie bloku', { last: 'Druga połowa', first: 'Pierwsza połowa' }],
+      },
+    },
+    iqiyi: {
+      name: 'Styl iQIYI',
+      opts: {
+        gap: [
+          'Otwarcie ramki',
+          { side: 'Z lewej i prawej', corner: 'Dwa rogi', none: 'Zamknięta' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Styl Youku',
+      opts: {
+        lay: ['Układ', { h: 'Obok siebie', v: 'Jedno pod drugim' }],
+      },
+    },
+    picas: {
+      name: 'Styl Picas',
+      opts: {
+        slant: ['Prosta lub kursywa', { it: 'Kursywa', up: 'Prosta' }],
+      },
+    },
+    play: {
+      name: 'Trójkolorowy przycisk odtwarzania',
+      opts: {
+        cut: ['Kształt', { v: 'Cięcia pionowe', h: 'Cięcia poziome', step: 'Trzy strzałki' }],
+        lay: ['Układ', { h: 'Obok siebie', v: 'Jedno pod drugim' }],
+        txt: ['Nazwa', { yes: 'Widoczna', no: 'Tylko przycisk' }],
+      },
+    },
+    heart: {
+      name: 'Serce z liter',
+      opts: {
+        kind: ['Litery', { tile: 'Na kafelkach', bare: 'Bez kafelków' }],
+        n: ['Liczba liter', { 5: 'Mniej', 7: 'Więcej' }],
+        txt: ['Nazwa', { no: 'Tylko serce', yes: 'Widoczna' }],
       },
     },
     block: {

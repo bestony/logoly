@@ -191,7 +191,7 @@ const nl: Messages = {
     changesKept: 'Je wijzigingen blijven op de logowand staan. Tik op het hartje om ze te bewaren.',
   },
 
-  notAffiliated: 'Logoly is niet verbonden aan Pornhub.',
+  notAffiliated: 'Logoly is niet verbonden aan Pornhub, YouTube, iQIYI, Youku of Picas.',
   source: 'Broncode',
   notFoundTitle: 'Pagina niet gevonden',
   backHome: 'Naar de homepage',
@@ -241,6 +241,50 @@ const nl: Messages = {
       opts: {
         lay: ['Indeling', { h: 'Naast elkaar', v: 'Onder elkaar' }],
         side: ['Plaats van het blok', { last: 'Tweede helft', first: 'Eerste helft' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube-stijl',
+      opts: {
+        lay: ['Indeling', { h: 'Naast elkaar', v: 'Onder elkaar' }],
+        side: ['Plaats van het blok', { last: 'Tweede helft', first: 'Eerste helft' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI-stijl',
+      opts: {
+        gap: [
+          'Opening in het kader',
+          { side: 'Links en rechts', corner: 'Twee hoeken', none: 'Gesloten' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Youku-stijl',
+      opts: {
+        lay: ['Indeling', { h: 'Naast elkaar', v: 'Onder elkaar' }],
+      },
+    },
+    picas: {
+      name: 'Picas-stijl',
+      opts: {
+        slant: ['Rechtop of cursief', { it: 'Cursief', up: 'Rechtop' }],
+      },
+    },
+    play: {
+      name: 'Driekleurige afspeelknop',
+      opts: {
+        cut: ['Vorm', { v: 'Verticale sneden', h: 'Horizontale sneden', step: 'Drie pijlen' }],
+        lay: ['Indeling', { h: 'Naast elkaar', v: 'Onder elkaar' }],
+        txt: ['Naam', { yes: 'Tonen', no: 'Alleen afspeelknop' }],
+      },
+    },
+    heart: {
+      name: 'Letterhart',
+      opts: {
+        kind: ['Letters', { tile: 'Op tegels', bare: 'Zonder tegels' }],
+        n: ['Aantal', { 5: 'Minder', 7: 'Meer' }],
+        txt: ['Naam', { no: 'Alleen hart', yes: 'Tonen' }],
       },
     },
     block: {

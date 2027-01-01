@@ -188,7 +188,7 @@ const id: Messages = {
     changesKept: 'Perubahan Anda tetap ada di dinding logo. Tekan ikon hati untuk menyimpannya.',
   },
 
-  notAffiliated: 'Logoly tidak berafiliasi dengan Pornhub.',
+  notAffiliated: 'Logoly tidak berafiliasi dengan Pornhub, YouTube, iQIYI, Youku, atau Picas.',
   source: 'Kode sumber',
   notFoundTitle: 'Halaman tidak ditemukan',
   backHome: 'Ke beranda',
@@ -238,6 +238,47 @@ const id: Messages = {
       opts: {
         lay: ['Tata letak', { h: 'Berdampingan', v: 'Bertumpuk' }],
         side: ['Posisi blok', { last: 'Paruh kedua', first: 'Paruh pertama' }],
+      },
+    },
+    youtube: {
+      name: 'Gaya YouTube',
+      opts: {
+        lay: ['Tata letak', { h: 'Berdampingan', v: 'Bertumpuk' }],
+        side: ['Posisi blok', { last: 'Paruh kedua', first: 'Paruh pertama' }],
+      },
+    },
+    iqiyi: {
+      name: 'Gaya iQIYI',
+      opts: {
+        gap: ['Celah bingkai', { side: 'Kiri dan kanan', corner: 'Dua sudut', none: 'Tertutup' }],
+      },
+    },
+    youku: {
+      name: 'Gaya Youku',
+      opts: {
+        lay: ['Tata letak', { h: 'Berdampingan', v: 'Bertumpuk' }],
+      },
+    },
+    picas: {
+      name: 'Gaya Picas',
+      opts: {
+        slant: ['Tegak atau miring', { it: 'Miring', up: 'Tegak' }],
+      },
+    },
+    play: {
+      name: 'Tombol putar tiga warna',
+      opts: {
+        cut: ['Bentuk', { v: 'Potongan vertikal', h: 'Potongan horizontal', step: 'Tiga panah' }],
+        lay: ['Tata letak', { h: 'Berdampingan', v: 'Bertumpuk' }],
+        txt: ['Nama', { yes: 'Tampilkan', no: 'Tombol putar saja' }],
+      },
+    },
+    heart: {
+      name: 'Hati dari huruf',
+      opts: {
+        kind: ['Huruf', { tile: 'Di atas ubin', bare: 'Tanpa ubin' }],
+        n: ['Jumlah huruf', { 5: 'Lebih sedikit', 7: 'Lebih banyak' }],
+        txt: ['Nama', { no: 'Hati saja', yes: 'Tampilkan' }],
       },
     },
     block: {

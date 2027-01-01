@@ -185,7 +185,8 @@ const hu: Messages = {
     changesKept: 'A módosítások a kártyán maradtak. Koppints a szívre a mentésükhöz.',
   },
 
-  notAffiliated: 'A Logoly nem áll kapcsolatban a Pornhubbal.',
+  notAffiliated:
+    'A Logoly nem áll kapcsolatban a következőkkel: Pornhub, YouTube, iQIYI, Youku, Picas.',
   source: 'Forráskód',
   notFoundTitle: 'Az oldal nem található',
   backHome: 'Vissza a főoldalra',
@@ -234,6 +235,50 @@ const hu: Messages = {
       opts: {
         lay: ['Elrendezés', { h: 'Egymás mellett', v: 'Egymás alatt' }],
         side: ['Blokk helye', { last: 'Második fél', first: 'Első fél' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube-stílus',
+      opts: {
+        lay: ['Elrendezés', { h: 'Egymás mellett', v: 'Egymás alatt' }],
+        side: ['Blokk helye', { last: 'Második fél', first: 'Első fél' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI-stílus',
+      opts: {
+        gap: [
+          'Keret nyílása',
+          { side: 'Bal és jobb oldalt', corner: 'Két sarokban', none: 'Zárt' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Youku-stílus',
+      opts: {
+        lay: ['Elrendezés', { h: 'Egymás mellett', v: 'Egymás alatt' }],
+      },
+    },
+    picas: {
+      name: 'Picas-stílus',
+      opts: {
+        slant: ['Álló vagy dőlt', { it: 'Dőlt', up: 'Álló' }],
+      },
+    },
+    play: {
+      name: 'Háromszínű lejátszás gomb',
+      opts: {
+        cut: ['Forma', { v: 'Függőleges vágás', h: 'Vízszintes vágás', step: 'Három nyíl' }],
+        lay: ['Elrendezés', { h: 'Egymás mellett', v: 'Egymás alatt' }],
+        txt: ['Név', { yes: 'Látható', no: 'Csak a gomb' }],
+      },
+    },
+    heart: {
+      name: 'Betűkből álló szív',
+      opts: {
+        kind: ['Betűk', { tile: 'Csempéken', bare: 'Csempe nélkül' }],
+        n: ['Betűk száma', { 5: 'Kevesebb', 7: 'Több' }],
+        txt: ['Név', { no: 'Csak a szív', yes: 'Látható' }],
       },
     },
     block: {

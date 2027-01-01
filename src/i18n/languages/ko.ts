@@ -186,7 +186,7 @@ const ko: Messages = {
     changesKept: '변경한 로고가 목록에 남아 있습니다. 계속 보관하려면 하트를 누르세요.',
   },
 
-  notAffiliated: 'Logoly는 Pornhub와 아무런 관련이 없습니다.',
+  notAffiliated: 'Logoly는 Pornhub, YouTube, iQIYI, Youku, Picas와 아무런 관련이 없습니다.',
   source: '소스 코드',
   notFoundTitle: '페이지를 찾을 수 없습니다',
   backHome: '홈으로 이동',
@@ -231,6 +231,47 @@ const ko: Messages = {
       opts: {
         lay: ['레이아웃', { h: '가로', v: '세로' }],
         side: ['블록 위치', { last: '뒷부분', first: '앞부분' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube 스타일',
+      opts: {
+        lay: ['레이아웃', { h: '가로', v: '세로' }],
+        side: ['블록 위치', { last: '뒷부분', first: '앞부분' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI 스타일',
+      opts: {
+        gap: ['테두리 열림', { side: '좌우', corner: '대각선 모서리', none: '없음' }],
+      },
+    },
+    youku: {
+      name: 'Youku 스타일',
+      opts: {
+        lay: ['레이아웃', { h: '가로', v: '세로' }],
+      },
+    },
+    picas: {
+      name: 'Picas 스타일',
+      opts: {
+        slant: ['정체 또는 이탤릭', { it: '이탤릭', up: '정체' }],
+      },
+    },
+    play: {
+      name: '3색 재생 버튼',
+      opts: {
+        cut: ['모양', { v: '세로로 나누기', h: '가로로 나누기', step: '화살표 세 개' }],
+        lay: ['레이아웃', { h: '가로', v: '세로' }],
+        txt: ['이름', { yes: '표시', no: '재생 버튼만' }],
+      },
+    },
+    heart: {
+      name: '글자 하트',
+      opts: {
+        kind: ['글자', { tile: '타일 위', bare: '글자만' }],
+        n: ['글자 수', { 5: '적게', 7: '많게' }],
+        txt: ['이름', { no: '하트만', yes: '표시' }],
       },
     },
     block: {

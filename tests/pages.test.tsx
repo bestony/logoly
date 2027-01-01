@@ -50,7 +50,7 @@ describe('介绍和条款页', () => {
 
   it('许可页列出放在本站的每款字体', async () => {
     await open('/licenses');
-    expect(document.querySelectorAll('a[href^="/fonts/licenses/"]')).toHaveLength(34);
+    expect(document.querySelectorAll('a[href^="/fonts/licenses/"]')).toHaveLength(42);
   });
 });
 

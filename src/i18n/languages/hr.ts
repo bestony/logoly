@@ -194,7 +194,7 @@ const hr: Messages = {
     changesKept: 'Izmjene ostaju u pregledu. Za trajno spremanje pritisnite srce.',
   },
 
-  notAffiliated: 'Logoly nije povezan s Pornhubom.',
+  notAffiliated: 'Logoly nije povezan s markama Pornhub, YouTube, iQIYI, Youku i Picas.',
   source: 'Izvorni kod',
   notFoundTitle: 'Stranica nije pronađena',
   backHome: 'Na početnu stranicu',
@@ -239,6 +239,47 @@ const hr: Messages = {
       opts: {
         lay: ['Raspored', { h: 'Vodoravno', v: 'Okomito' }],
         side: ['Položaj bloka', { last: 'Druga polovica', first: 'Prva polovica' }],
+      },
+    },
+    youtube: {
+      name: 'Stil YouTube',
+      opts: {
+        lay: ['Raspored', { h: 'Vodoravno', v: 'Okomito' }],
+        side: ['Položaj bloka', { last: 'Druga polovica', first: 'Prva polovica' }],
+      },
+    },
+    iqiyi: {
+      name: 'Stil iQIYI',
+      opts: {
+        gap: ['Otvor okvira', { side: 'Lijevo i desno', corner: 'Dva kuta', none: 'Zatvoren' }],
+      },
+    },
+    youku: {
+      name: 'Stil Youku',
+      opts: {
+        lay: ['Raspored', { h: 'Vodoravno', v: 'Okomito' }],
+      },
+    },
+    picas: {
+      name: 'Stil Picas',
+      opts: {
+        slant: ['Uspravno ili kurziv', { it: 'Kurziv', up: 'Uspravno' }],
+      },
+    },
+    play: {
+      name: 'Trobojni gumb za reprodukciju',
+      opts: {
+        cut: ['Oblik', { v: 'Okomiti rezovi', h: 'Vodoravni rezovi', step: 'Tri strelice' }],
+        lay: ['Raspored', { h: 'Vodoravno', v: 'Okomito' }],
+        txt: ['Naziv', { yes: 'Prikaži', no: 'Samo gumb' }],
+      },
+    },
+    heart: {
+      name: 'Srce od slova',
+      opts: {
+        kind: ['Slova', { tile: 'Na pločicama', bare: 'Bez pločica' }],
+        n: ['Broj slova', { 5: 'Manje', 7: 'Više' }],
+        txt: ['Naziv', { no: 'Samo srce', yes: 'Prikaži' }],
       },
     },
     block: {

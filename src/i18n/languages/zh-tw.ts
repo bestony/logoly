@@ -175,7 +175,7 @@ const zhTw: Messages = {
     changesKept: '修改後的 Logo 會留在頁面上，按一下愛心就能收藏。',
   },
 
-  notAffiliated: 'Logoly 與 Pornhub 沒有任何關係。',
+  notAffiliated: 'Logoly 與 Pornhub、YouTube、愛奇藝、優酷和 Picas 沒有任何關係。',
   source: '原始碼',
   notFoundTitle: '找不到這個頁面',
   backHome: '回到首頁',
@@ -219,6 +219,47 @@ const zhTw: Messages = {
       opts: {
         lay: ['排列', { h: '左右', v: '上下' }],
         side: ['色塊位置', { last: '後半段', first: '前半段' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube 風格',
+      opts: {
+        lay: ['排列', { h: '左右', v: '上下' }],
+        side: ['色塊位置', { last: '後半段', first: '前半段' }],
+      },
+    },
+    iqiyi: {
+      name: '愛奇藝風格',
+      opts: {
+        gap: ['邊框開口', { side: '左右兩側', corner: '對角', none: '不開口' }],
+      },
+    },
+    youku: {
+      name: '優酷風格',
+      opts: {
+        lay: ['排列', { h: '左右', v: '上下' }],
+      },
+    },
+    picas: {
+      name: 'Picas 風格',
+      opts: {
+        slant: ['正體或斜體', { it: '斜體', up: '正體' }],
+      },
+    },
+    play: {
+      name: '三色播放鍵',
+      opts: {
+        cut: ['切法', { v: '直切', h: '橫切', step: '三個箭頭' }],
+        lay: ['排列', { h: '左右', v: '上下' }],
+        txt: ['名稱', { yes: '顯示', no: '只要播放鍵' }],
+      },
+    },
+    heart: {
+      name: '拼字愛心',
+      opts: {
+        kind: ['拼塊', { tile: '方塊', bare: '只有字' }],
+        n: ['字數', { 5: '少一點', 7: '多一點' }],
+        txt: ['名稱', { no: '只要愛心', yes: '顯示' }],
       },
     },
     block: {

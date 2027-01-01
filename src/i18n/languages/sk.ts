@@ -197,7 +197,7 @@ const sk: Messages = {
     changesKept: 'Úpravy zostávajú v prehľade. Natrvalo ich uložíte srdiečkom.',
   },
 
-  notAffiliated: 'Logoly nie je nijako spojené so službou Pornhub.',
+  notAffiliated: 'Logoly nie je nijako spojené so značkami Pornhub, YouTube, iQIYI, Youku a Picas.',
   source: 'Zdrojový kód',
   notFoundTitle: 'Stránka sa nenašla',
   backHome: 'Prejsť na úvodnú stránku',
@@ -243,6 +243,47 @@ const sk: Messages = {
       opts: {
         lay: ['Rozloženie', { h: 'Vedľa seba', v: 'Pod sebou' }],
         side: ['Poloha bloku', { last: 'Druhá polovica', first: 'Prvá polovica' }],
+      },
+    },
+    youtube: {
+      name: 'Štýl YouTube',
+      opts: {
+        lay: ['Rozloženie', { h: 'Vedľa seba', v: 'Pod sebou' }],
+        side: ['Poloha bloku', { last: 'Druhá polovica', first: 'Prvá polovica' }],
+      },
+    },
+    iqiyi: {
+      name: 'Štýl iQIYI',
+      opts: {
+        gap: ['Otvorenie rámika', { side: 'Vľavo a vpravo', corner: 'Dva rohy', none: 'Uzavretý' }],
+      },
+    },
+    youku: {
+      name: 'Štýl Youku',
+      opts: {
+        lay: ['Rozloženie', { h: 'Vedľa seba', v: 'Pod sebou' }],
+      },
+    },
+    picas: {
+      name: 'Štýl Picas',
+      opts: {
+        slant: ['Stojaté písmo alebo kurzíva', { it: 'Kurzíva', up: 'Stojaté' }],
+      },
+    },
+    play: {
+      name: 'Trojfarebné tlačidlo prehrávania',
+      opts: {
+        cut: ['Tvar', { v: 'Zvislé rezy', h: 'Vodorovné rezy', step: 'Tri šípky' }],
+        lay: ['Rozloženie', { h: 'Vedľa seba', v: 'Pod sebou' }],
+        txt: ['Názov', { yes: 'Zobraziť', no: 'Len tlačidlo' }],
+      },
+    },
+    heart: {
+      name: 'Srdce z písmen',
+      opts: {
+        kind: ['Písmená', { tile: 'Na dlaždiciach', bare: 'Bez dlaždíc' }],
+        n: ['Počet písmen', { 5: 'Menej', 7: 'Viac' }],
+        txt: ['Názov', { no: 'Len srdce', yes: 'Zobraziť' }],
       },
     },
     block: {

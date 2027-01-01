@@ -34,6 +34,16 @@ export const PORNHUB_PALETTE: Palette = {
   on: '#000000',
 };
 
+/** 仿某种排版的风格，第一套配色用它常见的颜色 */
+export const OWN_PALETTES: Record<string, Palette> = {
+  pornhub: PORNHUB_PALETTE,
+  youtube: { bg: '#ffffff', fg: '#16161a', ac: '#e9141d', on: '#ffffff' },
+  iqiyi: { bg: '#ffffff', fg: '#0fa82c', ac: '#0fa82c', on: '#ffffff' },
+  youku: { bg: '#ffffff', fg: '#f0402f', ac: '#2b9ff5', on: '#ffffff' },
+  picas: { bg: '#ffffff', fg: '#c62828', ac: '#111113', on: '#ffffff' },
+  heart: { bg: '#e5303e', fg: '#ffffff', ac: '#ffffff', on: '#e5303e' },
+};
+
 /** 叠色风格用的配色：底色和三个颜色 */
 export const TRI_PALETTES: Palette[] = [
   'ffffff ff4a2b 2f9bff ffc400',
@@ -51,7 +61,8 @@ export const TRI_PALETTES: Palette[] = [
 
 export function palettesFor(style: StyleDef) {
   if (style.tri) return TRI_PALETTES;
-  return style.id === 'pornhub' ? [PORNHUB_PALETTE, ...PALETTES] : PALETTES;
+  const own = OWN_PALETTES[style.id];
+  return own ? [own, ...PALETTES] : PALETTES;
 }
 
 /** 这种风格能改的颜色，底色总是可以改 */

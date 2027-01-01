@@ -188,7 +188,7 @@ const ms: Messages = {
     changesKept: 'Perubahan anda kekal di dinding logo. Tekan ikon hati untuk menyimpannya.',
   },
 
-  notAffiliated: 'Logoly tiada kaitan dengan Pornhub.',
+  notAffiliated: 'Logoly tiada kaitan dengan Pornhub, YouTube, iQIYI, Youku atau Picas.',
   source: 'Kod sumber',
   notFoundTitle: 'Halaman tidak ditemui',
   backHome: 'Ke laman utama',
@@ -238,6 +238,50 @@ const ms: Messages = {
       opts: {
         lay: ['Susun atur', { h: 'Sebelah-menyebelah', v: 'Bertindan' }],
         side: ['Kedudukan blok', { last: 'Separuh kedua', first: 'Separuh pertama' }],
+      },
+    },
+    youtube: {
+      name: 'Gaya YouTube',
+      opts: {
+        lay: ['Susun atur', { h: 'Sebelah-menyebelah', v: 'Bertindan' }],
+        side: ['Kedudukan blok', { last: 'Separuh kedua', first: 'Separuh pertama' }],
+      },
+    },
+    iqiyi: {
+      name: 'Gaya iQIYI',
+      opts: {
+        gap: [
+          'Bukaan bingkai',
+          { side: 'Kiri dan kanan', corner: 'Dua penjuru', none: 'Tertutup' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Gaya Youku',
+      opts: {
+        lay: ['Susun atur', { h: 'Sebelah-menyebelah', v: 'Bertindan' }],
+      },
+    },
+    picas: {
+      name: 'Gaya Picas',
+      opts: {
+        slant: ['Tegak atau italik', { it: 'Italik', up: 'Tegak' }],
+      },
+    },
+    play: {
+      name: 'Butang main tiga warna',
+      opts: {
+        cut: ['Bentuk', { v: 'Potongan menegak', h: 'Potongan mendatar', step: 'Tiga anak panah' }],
+        lay: ['Susun atur', { h: 'Sebelah-menyebelah', v: 'Bertindan' }],
+        txt: ['Nama', { yes: 'Tunjukkan', no: 'Butang main sahaja' }],
+      },
+    },
+    heart: {
+      name: 'Hati daripada huruf',
+      opts: {
+        kind: ['Huruf', { tile: 'Atas jubin', bare: 'Tanpa jubin' }],
+        n: ['Bilangan huruf', { 5: 'Kurang', 7: 'Lebih banyak' }],
+        txt: ['Nama', { no: 'Hati sahaja', yes: 'Tunjukkan' }],
       },
     },
     block: {

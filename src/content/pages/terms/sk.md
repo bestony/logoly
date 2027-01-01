@@ -14,9 +14,9 @@ Logoly nekontroluje, či už názov alebo návrh niekto používa. Rovnaké aleb
 
 Skôr než logo použijete, overte si, že neporušuje cudziu ochrannú známku ani iné práva. Za názvy, ktoré zadáte, a za to, ako logá používate, zodpovedáte vy.
 
-## Štýl PornHub
+## Štýly pomenované po značkách
 
-Jeden zo štýlov napodobňuje známe usporiadanie so slovom vo farebnom bloku. Logoly nie je nijako spojené so službou Pornhub, ktorá ho ani nesponzoruje, ani nepodporuje. Názov a ochranné známky Pornhub patria ich vlastníkovi. Tento štýl používajte s vlastnými slovami a nikdy nie spôsobom, ktorý by naznačoval spojenie so službou Pornhub.
+Niektoré štýly napodobňujú známy vzhľad loga určitej značky a nesú jej názov: PornHub, YouTube, iQIYI, Youku a Picas. Logoly nie je so žiadnou z nich nijako spojené a žiadna z nich ho nesponzoruje ani nepodporuje. Názvy a ochranné známky patria ich vlastníkom. Tieto štýly používajte s vlastnými slovami a nikdy nie spôsobom, ktorý by naznačoval spojenie s týmito značkami.
 
 ## Čo nie je dovolené
 

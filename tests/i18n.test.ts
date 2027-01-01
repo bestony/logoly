@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FONTS, STYLES } from '~/engine/engine.js';
 import { ICONS } from '~/engine/icons.js';
-import { FIELDS, FONTS_EN, REASONS } from '~/i18n/engine-labels';
+import { FIELDS, FONTS_EN, REASONS, styleName } from '~/i18n/engine-labels';
 import en from '~/i18n/languages/en';
 import { LOCALES, languageOf, splitPath } from '~/i18n/locales';
 import { fill, fillPlural, loadMessages } from '~/i18n/messages';
@@ -89,6 +89,19 @@ describe.each(LOCALES)('%s 的文字', (locale) => {
     }
     expect(same).toEqual([]);
     expect(own / all).toBeGreaterThan(0.9);
+  });
+
+  it('风格名里提到的品牌，页脚和条款里都说明没有关系', async () => {
+    const brands = /pornhub|youtube|iqiyi|爱奇艺|愛奇藝|youku|优酷|優酷|picas/gi;
+    const t = await loadMessages(locale);
+    const names = STYLES.map(({ id }) => styleName(t, id)).join(' ');
+    const mentioned = [...names.matchAll(brands)].map(([brand]) => brand.toLowerCase());
+    expect(new Set(mentioned).size).toBe(5);
+    const terms = readFileSync(`src/content/pages/terms/${locale}.md`, 'utf8').toLowerCase();
+    for (const brand of mentioned) {
+      expect(t.notAffiliated.toLowerCase()).toContain(brand);
+      expect(terms).toContain(brand);
+    }
   });
 
   it.each(PAGES)('%s 页的结构和链接与英文一样', (page) => {

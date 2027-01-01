@@ -197,7 +197,7 @@ const sl: Messages = {
     changesKept: 'Spremembe ostanejo v pregledu. Za trajno shranjevanje pritisnite srček.',
   },
 
-  notAffiliated: 'Logoly ni povezan s Pornhubom.',
+  notAffiliated: 'Logoly ni povezan z znamkami Pornhub, YouTube, iQIYI, Youku in Picas.',
   source: 'Izvorna koda',
   notFoundTitle: 'Strani ni mogoče najti',
   backHome: 'Na domačo stran',
@@ -243,6 +243,47 @@ const sl: Messages = {
       opts: {
         lay: ['Postavitev', { h: 'Vodoravno', v: 'Navpično' }],
         side: ['Položaj bloka', { last: 'Druga polovica', first: 'Prva polovica' }],
+      },
+    },
+    youtube: {
+      name: 'Slog YouTube',
+      opts: {
+        lay: ['Postavitev', { h: 'Vodoravno', v: 'Navpično' }],
+        side: ['Položaj bloka', { last: 'Druga polovica', first: 'Prva polovica' }],
+      },
+    },
+    iqiyi: {
+      name: 'Slog iQIYI',
+      opts: {
+        gap: ['Odprtina okvirja', { side: 'Levo in desno', corner: 'Dva vogala', none: 'Zaprt' }],
+      },
+    },
+    youku: {
+      name: 'Slog Youku',
+      opts: {
+        lay: ['Postavitev', { h: 'Vodoravno', v: 'Navpično' }],
+      },
+    },
+    picas: {
+      name: 'Slog Picas',
+      opts: {
+        slant: ['Pokončno ali ležeče', { it: 'Ležeče', up: 'Pokončno' }],
+      },
+    },
+    play: {
+      name: 'Tribarvni gumb za predvajanje',
+      opts: {
+        cut: ['Oblika', { v: 'Navpični rezi', h: 'Vodoravni rezi', step: 'Tri puščice' }],
+        lay: ['Postavitev', { h: 'Vodoravno', v: 'Navpično' }],
+        txt: ['Ime', { yes: 'Pokaži', no: 'Samo gumb' }],
+      },
+    },
+    heart: {
+      name: 'Srce iz črk',
+      opts: {
+        kind: ['Črke', { tile: 'Na ploščicah', bare: 'Brez ploščic' }],
+        n: ['Število črk', { 5: 'Manj', 7: 'Več' }],
+        txt: ['Ime', { no: 'Samo srce', yes: 'Pokaži' }],
       },
     },
     block: {

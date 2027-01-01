@@ -6,7 +6,7 @@
 
 **A Simple Online Logo Generator for People Who Want to Design Logos Easily.**
 
-Type a name and see it as finished logos: in the PornHub style, and in 25 more.
+Type a name and see it as finished logos: in the PornHub style, and in 31 more.
 
 ## Screenshot
 
@@ -16,7 +16,7 @@ Type a name and see it as finished logos: in the PornHub style, and in 25 more.
 
 ## Features
 
-- generate logos like **PornHub**, side by side or stacked, and in 25 other styles
+- generate logos like **PornHub**, side by side or stacked, in the style of YouTube, iQIYI, Youku or Picas, and in 27 other styles
 - download your own logo in PNG/GIF/SVG/PDF format, at a preset size or your own width and height, as website icons with a `favicon.ico`, or as a full set of files
 - customize the font: 1690 families from Google Fonts, in every weight and italic
 - customize the colors, icon, layout, letter case and spacing, with undo
@@ -65,4 +65,4 @@ Before you open a pull request, I suggest you read the [Contributing Guide](Cont
 
 [WTFPL 2](LICENSE) for the code. The fonts in this repository keep their own [SIL Open Font License 1.1](public/fonts/licenses). Fonts loaded from Google are under the OFL, Apache 2.0 or Ubuntu Font Licence. The icons come from Lucide, under the [ISC license](src/engine/lucide-LICENSE.txt).
 
-Logoly is not affiliated with Pornhub.
+Logoly is not affiliated with Pornhub, YouTube, iQIYI, Youku or Picas.

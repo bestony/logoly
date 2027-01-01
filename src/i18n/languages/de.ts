@@ -194,7 +194,7 @@ const de: Messages = {
       'Deine Änderungen bleiben auf der Logowand. Tippe auf das Herz, um sie dauerhaft zu behalten.',
   },
 
-  notAffiliated: 'Logoly steht in keiner Verbindung zu Pornhub.',
+  notAffiliated: 'Logoly steht in keiner Verbindung zu Pornhub, YouTube, iQIYI, Youku oder Picas.',
   source: 'Quellcode',
   notFoundTitle: 'Seite nicht gefunden',
   backHome: 'Zur Startseite',
@@ -244,6 +244,50 @@ const de: Messages = {
       opts: {
         lay: ['Anordnung', { h: 'Nebeneinander', v: 'Übereinander' }],
         side: ['Position des Blocks', { last: 'Zweite Hälfte', first: 'Erste Hälfte' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube-Stil',
+      opts: {
+        lay: ['Anordnung', { h: 'Nebeneinander', v: 'Übereinander' }],
+        side: ['Position des Blocks', { last: 'Zweite Hälfte', first: 'Erste Hälfte' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI-Stil',
+      opts: {
+        gap: [
+          'Öffnung im Rahmen',
+          { side: 'Links und rechts', corner: 'Zwei Ecken', none: 'Geschlossen' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Youku-Stil',
+      opts: {
+        lay: ['Anordnung', { h: 'Nebeneinander', v: 'Übereinander' }],
+      },
+    },
+    picas: {
+      name: 'Picas-Stil',
+      opts: {
+        slant: ['Aufrecht oder kursiv', { it: 'Kursiv', up: 'Aufrecht' }],
+      },
+    },
+    play: {
+      name: 'Dreifarbige Play-Taste',
+      opts: {
+        cut: ['Form', { v: 'Senkrechte Schnitte', h: 'Waagerechte Schnitte', step: 'Drei Pfeile' }],
+        lay: ['Anordnung', { h: 'Nebeneinander', v: 'Übereinander' }],
+        txt: ['Name', { yes: 'Anzeigen', no: 'Nur Play-Taste' }],
+      },
+    },
+    heart: {
+      name: 'Buchstabenherz',
+      opts: {
+        kind: ['Buchstaben', { tile: 'Auf Kacheln', bare: 'Ohne Kacheln' }],
+        n: ['Anzahl', { 5: 'Weniger', 7: 'Mehr' }],
+        txt: ['Name', { no: 'Nur Herz', yes: 'Anzeigen' }],
       },
     },
     block: {

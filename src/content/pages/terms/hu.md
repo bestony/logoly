@@ -14,9 +14,9 @@ A Logoly nem ellenőrzi, hogy egy név vagy grafika használatban van-e már. M�
 
 Mielőtt használni kezdesz egy logót, ellenőrizd, hogy nem sérti-e más védjegyét vagy egyéb jogait. Te felelsz a beírt nevekért és azért, hogy hogyan használod a logókat.
 
-## PornHub-stílus
+## Márkákról elnevezett stílusok
 
-Az egyik stílus azt a jól ismert elrendezést utánozza, amelyben egy szó színes blokkban áll. A Logoly nem áll kapcsolatban a Pornhubbal, és a Pornhub nem szponzorálja és nem is támogatja. A Pornhub neve és védjegyei a tulajdonosukat illetik. Ezt a stílust a saját szavaiddal használd, és soha ne úgy, hogy az a Pornhubbal való kapcsolatra utaljon.
+Néhány stílus egy-egy márka logójának jól ismert megjelenését utánozza, és a márka nevét viseli: PornHub, YouTube, iQIYI, Youku és Picas. A Logoly egyikükkel sem áll kapcsolatban, és egyikük sem szponzorálja vagy támogatja. A nevek és védjegyek a tulajdonosaikat illetik. Ezeket a stílusokat a saját szavaiddal használd, és soha ne úgy, hogy az ezekkel a márkákkal való kapcsolatra utaljon.
 
 ## Ami nem megengedett
 

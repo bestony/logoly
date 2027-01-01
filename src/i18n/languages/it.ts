@@ -192,7 +192,7 @@ const it: Messages = {
     changesKept: 'Le modifiche restano nella bacheca. Tocca il cuore per salvarle.',
   },
 
-  notAffiliated: 'Logoly non è affiliato a Pornhub.',
+  notAffiliated: 'Logoly non è affiliato a Pornhub, YouTube, iQIYI, Youku o Picas.',
   source: 'Codice sorgente',
   notFoundTitle: 'Pagina non trovata',
   backHome: 'Vai alla pagina iniziale',
@@ -238,6 +238,50 @@ const it: Messages = {
       opts: {
         lay: ['Disposizione', { h: 'Affiancata', v: 'Impilata' }],
         side: ['Posizione del blocco', { last: 'Seconda metà', first: 'Prima metà' }],
+      },
+    },
+    youtube: {
+      name: 'Stile YouTube',
+      opts: {
+        lay: ['Disposizione', { h: 'Affiancata', v: 'Impilata' }],
+        side: ['Posizione del blocco', { last: 'Seconda metà', first: 'Prima metà' }],
+      },
+    },
+    iqiyi: {
+      name: 'Stile iQIYI',
+      opts: {
+        gap: [
+          'Apertura della cornice',
+          { side: 'A sinistra e a destra', corner: 'Due angoli', none: 'Chiusa' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Stile Youku',
+      opts: {
+        lay: ['Disposizione', { h: 'Affiancata', v: 'Impilata' }],
+      },
+    },
+    picas: {
+      name: 'Stile Picas',
+      opts: {
+        slant: ['Tondo o corsivo', { it: 'Corsivo', up: 'Tondo' }],
+      },
+    },
+    play: {
+      name: 'Tasto play a tre colori',
+      opts: {
+        cut: ['Forma', { v: 'Tagli verticali', h: 'Tagli orizzontali', step: 'Tre frecce' }],
+        lay: ['Disposizione', { h: 'Affiancata', v: 'Impilata' }],
+        txt: ['Nome', { yes: 'Mostra', no: 'Solo il tasto' }],
+      },
+    },
+    heart: {
+      name: 'Cuore di lettere',
+      opts: {
+        kind: ['Lettere', { tile: 'Su tessere', bare: 'Senza tessere' }],
+        n: ['Quantità', { 5: 'Meno', 7: 'Di più' }],
+        txt: ['Nome', { no: 'Solo il cuore', yes: 'Mostra' }],
       },
     },
     block: {

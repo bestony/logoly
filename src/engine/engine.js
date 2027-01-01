@@ -34,6 +34,11 @@ addF(
   'serif',
 );
 addF('pacifico-400|Pacifico|0', 'script');
+addF('league-gothic-400|League Gothic|0, oswald-700|Oswald|-.02, anton-400|Anton|0', 'narrow');
+addF(
+  'playball-400|Playball|0, shrikhand-400|Shrikhand|0, chonburi-400|Chonburi|0, bungee-400|Bungee|-.01, rampart-one-400|Rampart One|0',
+  'display',
+);
 addF(
   'jetbrains-mono-700|JetBrains Mono|-.04|lower, space-mono-700|Space Mono|-.05|lower, ibm-plex-mono-600|IBM Plex Mono|-.04|lower',
   'mono',
@@ -710,6 +715,315 @@ const STYLES = [
       return [
         part(a, 0, 0, a.w) + part(b, x, 0, b.w),
         [0, Math.min(a.top, b.top), x + b.w, Math.max(a.bot, b.bot)],
+      ];
+    },
+  },
+  {
+    // 老式视频网站的排法：窄长的粗体字，后半段放进大圆角的色块
+    id: 'youtube',
+    name: 'YouTube 风格',
+    fl: ['league-gothic-400', 'oswald-700', 'anton-400', 'bebas-neue-400'],
+    fc: ['noto-sans-sc-900', 'zcool-qingke', 'noto-serif-sc-700'],
+    split: 1,
+    ok: two,
+    keys: 'fg,ac,on',
+    opts: [
+      [
+        'lay',
+        '排列',
+        [
+          ['h', '横排'],
+          ['v', '上下'],
+        ],
+      ],
+      [
+        'side',
+        '色块位置',
+        [
+          ['last', '后半段'],
+          ['first', '前半段'],
+        ],
+      ],
+    ],
+    draw: (c) => wordInBlock(c, { px: 0.2, py: 0.2, r: 0.34, gap: 0.09, row: 0.16 }),
+  },
+  {
+    // 名字放在粗圆角边框里，边框可以留开口
+    id: 'iqiyi',
+    name: '爱奇艺风格',
+    fl: ['outfit-700', 'montserrat-800', 'lexend-600', 'rubik-700', 'poppins-700', 'fredoka-600'],
+    fc: HC,
+    ok: () => 1,
+    keys: 'fg,ac',
+    lines: 1,
+    opts: [
+      [
+        'gap',
+        '边框开口',
+        [
+          ['side', '左右两侧'],
+          ['corner', '对角'],
+          ['none', '不开口'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c, 1),
+        H = cap(c.f),
+        sw = H * 0.17,
+        x0 = r.x0 - H * 0.62,
+        x1 = r.x1 + H * 0.62,
+        y0 = Math.min(-H, r.y0) - H * 0.55,
+        y1 = Math.max(0, r.y1) + H * 0.55,
+        q = H * 0.5,
+        m = (y0 + y1) / 2,
+        o = sw / 2,
+        P = (...v) => v.map(n2).join(' '),
+        A = (x, y) => `A${P(q, q)} 0 0 1 ${P(x, y)}`;
+      // 两侧的开口要看得出来，圆角之外不够高时就从圆角上让出来
+      const e = Math.min(H * 0.34, (y1 - y0) / 2 - q),
+        d = {
+          none: `M${P(x0 + q, y0)}H${n2(x1 - q)}${A(x1, y0 + q)}V${n2(y1 - q)}${A(x1 - q, y1)}H${n2(x0 + q)}${A(x0, y1 - q)}V${n2(y0 + q)}${A(x0 + q, y0)}Z`,
+          side: `M${P(x0, m - e)}V${n2(y0 + q)}${A(x0 + q, y0)}H${n2(x1 - q)}${A(x1, y0 + q)}V${n2(m - e)}M${P(x1, m + e)}V${n2(y1 - q)}${A(x1 - q, y1)}H${n2(x0 + q)}${A(x0, y1 - q)}V${n2(m + e)}`,
+          corner: `M${P(x0, y1 - q * 1.2)}V${n2(y0 + q)}${A(x0 + q, y0)}H${n2(x1 - q * 1.2)}M${P(x1, y0 + q * 1.2)}V${n2(y1 - q)}${A(x1 - q, y1)}H${n2(x0 + q * 1.2)}`,
+        }[c.gap];
+      return [
+        `<path d="${d}" fill="none" stroke="${c.p.ac}" stroke-width="${n2(sw)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+          text(r, c.p.fg),
+        [x0 - o, y0 - o, x1 + o, y1 + o],
+      ];
+    },
+  },
+  {
+    // 圆头粗体，前后两段各一种颜色
+    id: 'youku',
+    name: '优酷风格',
+    fl: ['fredoka-600', 'comfortaa-700', 'outfit-700', 'poppins-700', 'lexend-600'],
+    fc: ['zcool-kuaile', 'noto-sans-sc-900', 'zcool-qingke'],
+    split: 1,
+    ok: two,
+    keys: 'fg,ac',
+    cs: 'upper',
+    opts: [
+      [
+        'lay',
+        '排列',
+        [
+          ['h', '横排'],
+          ['v', '上下'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const v = c.lay === 'v',
+        H = cap(c.f);
+      // 颜色跟着阅读顺序走：从右往左读的名字，前半段在右边
+      const col = c.rtl && !v ? [c.p.ac, c.p.fg] : [c.p.fg, c.p.ac],
+        [a, b] = halves(c, v).map((t) => run(c.f, t, c.track)),
+        wa = a.x1 - a.x0,
+        wb = b.x1 - b.x0;
+      if (v) {
+        const W = Math.max(wa, wb),
+          y = Math.max(0, a.y1) + H * 0.22 - Math.min(-H, b.y0);
+        return [
+          text(a, col[0], (W - wa) / 2 - a.x0) + text(b, col[1], (W - wb) / 2 - b.x0, y),
+          [0, a.y0, W, y + b.y1],
+        ];
+      }
+      const x = wa + Math.max(H * 0.04, H * (spaced(c) ? 0.36 : 0.09) + c.track * E);
+      return [
+        text(a, col[0], -a.x0) + text(b, col[1], x - b.x0),
+        [0, Math.min(a.y0, b.y0), x + wb, Math.max(a.y1, b.y1)],
+      ];
+    },
+  },
+  {
+    // Picas 的做法：一款有个性的字体、一种颜色，默认斜着
+    id: 'picas',
+    name: 'Picas 风格',
+    fl: [
+      'playball-400',
+      'shrikhand-400',
+      'bungee-400',
+      'rampart-one-400',
+      'chonburi-400',
+      'pacifico-400',
+    ],
+    fc: ['zcool-kuaile', 'zcool-xiaowei', 'zcool-qingke', 'noto-serif-sc-700'],
+    ok: () => 1,
+    keys: 'fg',
+    lines: 1,
+    opts: [
+      [
+        'slant',
+        '正体或斜体',
+        [
+          ['it', '斜体'],
+          ['up', '正体'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = name1(c),
+        b = bx(r);
+      // 已经选了真正的斜体，就不再推斜
+      if (c.slant === 'up' || ital(c.f)) return [text(r, c.p.fg), b];
+      const K = Math.tan((12 * Math.PI) / 180);
+      return [
+        `<g transform="skewX(-12)">${text(r, c.p.fg)}</g>`,
+        [b[0] - K * b[3], b[1], b[2] - K * b[1], b[3]],
+      ];
+    },
+  },
+  {
+    // 三块颜色拼成的播放键，旁边放名字
+    id: 'play',
+    name: '三色播放键',
+    fl: SANS,
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'fg,c1,c2,c3',
+    tri: 1,
+    lines: 1,
+    opts: [
+      [
+        'cut',
+        '切法',
+        [
+          ['v', '竖切'],
+          ['h', '横切'],
+          ['step', '三个箭头'],
+        ],
+      ],
+      [
+        'lay',
+        '排列',
+        [
+          ['h', '左右'],
+          ['v', '上下'],
+        ],
+      ],
+      [
+        'txt',
+        '名字',
+        [
+          ['yes', '显示'],
+          ['no', '只要播放键'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const solo = c.txt === 'no',
+        v = c.lay === 'v',
+        r = name1(c, v),
+        H = cap(c.f),
+        S = solo ? H * 3 : v ? H * 2.3 : r.two ? (r.y1 - r.y0) * 1.05 : H * 1.75,
+        W = c.cut === 'step' ? S * 1.08 : S * 0.94,
+        w = r.x1 - r.x0,
+        y0 = solo ? 0 : v ? Math.min(-H, r.y0) - H * 0.5 - S : r.mid - S / 2,
+        x0 = solo || !v ? 0 : w / 2 - W / 2;
+      const g = playShape(c.cut, W, S)
+        .map(
+          (p, i) =>
+            `<path fill="${c.p['c' + (i + 1)]}" d="${roundPoly(
+              p.map(([x, y]) => [x0 + x, y0 + y]),
+              S * 0.035,
+            )}"/>`,
+        )
+        .join('');
+      if (solo) return [g, [0, 0, W, S]];
+      if (v)
+        return [
+          g + text(r, c.p.fg, -r.x0),
+          [Math.min(0, x0), y0, Math.max(w, x0 + W), Math.max(0, r.y1)],
+        ];
+      const x = W + H * (r.two ? 0.5 : 0.36);
+      return [
+        g + text(r, c.p.fg, x - r.x0),
+        [0, Math.min(y0, r.y0), x + w, Math.max(y0 + S, r.y1)],
+      ];
+    },
+  },
+  {
+    // 名字里的字一块一块拼成爱心
+    id: 'heart',
+    name: '拼字爱心',
+    fl: HEAVY.concat('rubik-700', 'fredoka-600'),
+    fc: ALLC,
+    ok: () => 1,
+    keys: 'fg,ac,on',
+    cs: 'upper',
+    noTrack: 1,
+    opts: [
+      [
+        'kind',
+        '拼块',
+        [
+          ['tile', '方块'],
+          ['bare', '只有字'],
+        ],
+      ],
+      [
+        'n',
+        '字数',
+        [
+          ['5', '少一点'],
+          ['7', '多一点'],
+        ],
+      ],
+      [
+        'txt',
+        '名字',
+        [
+          ['no', '只要爱心'],
+          ['yes', '显示'],
+        ],
+      ],
+    ],
+    draw(c) {
+      const r = run(c.f, c.L.replace(/\s/g, '')),
+        g = r.gl.filter((x) => !x.q.empty),
+        H = cap(c.f),
+        bare = c.kind === 'bare' && !c.plain,
+        my = (r.y0 + r.y1) / 2,
+        // 每块一样大，放得下最宽和最高的字
+        S = Math.max(H * 1.15, r.y1 - r.y0, ...g.map((x) => x.x1 - x.x0)) * (bare ? 1.14 : 1.3),
+        u = S * (bare ? 1 : 1.07),
+        rows = HEARTS[c.n],
+        N = rows[0].length;
+      let s = '',
+        i = 0;
+      rows.forEach((row, y) => {
+        // 从右往左读的名字，每一行也从右往左排
+        const xs = [...row].flatMap((on, x) => (on === '#' ? [x] : []));
+        for (const x of c.rtl ? xs.reverse() : xs) {
+          const q = g[i++ % g.length],
+            X = x * u,
+            Y = y * u;
+          if (!bare) s += rect(X, Y, S, S, c.p.ac, S * 0.16);
+          if (!c.plain)
+            s += text(
+              { gl: [q] },
+              bare ? c.p.ac : c.p.on,
+              X + S / 2 - (q.x0 + q.x1) / 2,
+              Y + S / 2 - my,
+            );
+        }
+      });
+      const W = N * u - (u - S),
+        h = rows.length * u - (u - S);
+      if (c.txt !== 'yes' || c.plain) return [s, [0, 0, W, h]];
+      // 名字放在下面，和爱心差不多宽
+      const t0 = run(c.f, c.t, 0),
+        k = Math.min((W * 1.1) / (t0.x1 - t0.x0), (S * 1.15) / H),
+        t = run(c.f, c.t, 0, k),
+        w = t.x1 - t.x0,
+        T = Math.max(W, w),
+        y = h + S * 0.35 - t.y0;
+      return [
+        `<g transform="translate(${n2((T - W) / 2)} 0)">${s}</g>` +
+          text(t, c.p.fg, (T - w) / 2 - t.x0, y),
+        [0, 0, T, y + t.y1],
       ];
     },
   },
@@ -2155,6 +2469,115 @@ const STYLES = [
     },
   },
 ];
+// 一段直接写，另一段压在圆角色块上。k 里的尺寸都按字高算：色块的左右和上下留白、圆角、两段之间的距离
+function wordInBlock(c, k) {
+  const H = cap(c.f),
+    v = c.lay === 'v',
+    side = v ? c.side : flip(c, 'side', 'first', 'last').side;
+  const [a, b] = halves(c, v).map((t, i) => {
+    const r = run(c.f, t, c.track),
+      box = (i === 0) === (side === 'first');
+    return {
+      r,
+      box,
+      w: r.x1 - r.x0 + (box ? 2 * k.px * H : 0),
+      top: box ? Math.min(-H, r.y0) - k.py * H : Math.min(-H, r.y0),
+      bot: box ? Math.max(0, r.y1) + k.py * H : Math.max(0, r.y1),
+    };
+  });
+  const part = (s, x, y, w) =>
+    (s.box ? rect(x, y + s.top, w, s.bot - s.top, c.p.ac, H * k.r) : '') +
+    text(s.r, s.box ? c.p.on : c.p.fg, x + (w - (s.r.x1 - s.r.x0)) / 2 - s.r.x0, y);
+  if (v) {
+    const W = Math.max(a.w, b.w),
+      y = a.bot + H * k.row - b.top;
+    return [part(a, 0, 0, W) + part(b, 0, y, W), [0, a.top, W, y + b.bot]];
+  }
+  const x = a.w + H * k.gap;
+  return [
+    part(a, 0, 0, a.w) + part(b, x, 0, b.w),
+    [0, Math.min(a.top, b.top), x + b.w, Math.max(a.bot, b.bot)],
+  ];
+}
+// 圆一点角的多边形
+function roundPoly(p, q) {
+  const toward = ([x, y], [u, v]) => {
+    const l = Math.hypot(u - x, v - y),
+      k = Math.min(q, l / 2) / l;
+    return [x + (u - x) * k, y + (v - y) * k].map(n2).join(' ');
+  };
+  return (
+    p
+      .map((a, i) => {
+        const before = p[(i + p.length - 1) % p.length],
+          after = p[(i + 1) % p.length];
+        return `${i ? 'L' : 'M'}${toward(a, before)}Q${a.map(n2).join(' ')} ${toward(a, after)}`;
+      })
+      .join('') + 'Z'
+  );
+}
+// 朝右的三角形切成三块，或者换成三个箭头
+function playShape(cut, W, S) {
+  const g = S * 0.055;
+  if (cut === 'step') {
+    const t = (W - S * 0.42 - 2 * g) / 3;
+    return [0, 1, 2].map((i) => {
+      const x = i * (t + g),
+        d = S * 0.42;
+      return [
+        [x, 0],
+        [x + t, 0],
+        [x + t + d, S / 2],
+        [x + t, S],
+        [x, S],
+        [x + d, S / 2],
+      ];
+    });
+  }
+  if (cut === 'v') {
+    const edge = (x) => (S / 2) * (x / W),
+      slice = (a, b) => [
+        [a, edge(a)],
+        [b, edge(b)],
+        [b, S - edge(b)],
+        [a, S - edge(a)],
+      ];
+    return [
+      slice(0, W * 0.25),
+      slice(W * 0.25 + g, W * 0.54),
+      [
+        [W * 0.54 + g, edge(W * 0.54 + g)],
+        [W, S / 2],
+        [W * 0.54 + g, S - edge(W * 0.54 + g)],
+      ],
+    ];
+  }
+  const h = (S - 2 * g) / 3,
+    x = (y) => W * (1 - Math.abs(1 - (2 * y) / S));
+  return [
+    [
+      [0, 0],
+      [x(h), h],
+      [0, h],
+    ],
+    [
+      [0, h + g],
+      [x(h + g), h + g],
+      [W, S / 2],
+      [x(h + g), 2 * h + g],
+      [0, 2 * h + g],
+    ],
+    [
+      [0, S - h],
+      [x(h), S - h],
+      [0, S],
+    ],
+  ];
+}
+const HEARTS = {
+  5: ['##.##', '#####', '#####', '.###.', '..#..'],
+  7: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
+};
 const subFont = (s) =>
   HANGUL.test(s)
     ? KOREAN_FOR['noto-sans-sc-500']
@@ -2491,7 +2914,13 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
               ? false
               : s.keys.split(',').includes('on');
   const [tile, inkc] =
-    id === 'tiles' ? [p.fg, p.bg] : filled ? [p.ac, p.on] : [p.bg, s.tri ? p.c1 : p.fg];
+    id === 'tiles'
+      ? [p.fg, p.bg]
+      : id === 'heart'
+        ? [p.bg, p.ac]
+        : filled
+          ? [p.ac, p.on]
+          : [p.bg, s.tri ? p.c1 : p.fg];
   const shape = full ? 'square' : /^(badge|combo)$/.test(id) ? c.shape : 'round',
     q = S / 2;
   const base =
@@ -2511,8 +2940,9 @@ async function mark(cfg, raw, icon, { full = false, size = 0 } = {}) {
     `<g transform="translate(${n2(q - z / 2)} ${n2(q - z / 2)}) scale(${n2(z / 24)})" fill="none" color="${col}" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`;
   if (id === 'icon') g = pic(filled ? p.on : c.base === 'color' ? p.ac : p.fg);
   else if (id === 'ring' && c.mid === 'icon') g = pic(p.ac);
-  else if (id === 'pattern') {
-    const [svg, b] = s.draw({ ...c, txt: 'no' });
+  else if (id === 'pattern' || id === 'play' || id === 'heart') {
+    // 爱心缩小以后看不清字，只留方块
+    const [svg, b] = s.draw({ ...c, txt: 'no', ...(id === 'heart' && { plain: 1, n: 5 }) });
     g = `<g transform="${glyphs({ x0: b[0], y0: b[1], x1: b[2], y1: b[3] }, 62, 62)[1]}">${svg}</g>`;
   } else if (id === 'overlap' && len(name) > 1) {
     const [svg, b] = s.draw({
@@ -2589,6 +3019,8 @@ function onGround(cfg, dark) {
     (s.id === 'stack' && cfg.o.base !== 'fill') ||
     (s.id === 'skew' && cfg.o.kind === 'line');
   if (o.ac && bare && contrast(o.ac, g) < 1.5) p.ac = p.fg;
+  // 整颗爱心都是色块，和背景一个颜色就看不见了
+  if (s.id === 'heart' && contrast(o.ac, g) < 1.5) [p.ac, p.on] = [p.fg, g];
   return { ...cfg, p };
 }
 

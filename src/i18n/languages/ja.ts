@@ -185,7 +185,7 @@ const ja: Messages = {
     changesKept: '変更したロゴは一覧に残っています。保存するにはハートを押してください。',
   },
 
-  notAffiliated: 'LogolyはPornhubとは一切関係ありません。',
+  notAffiliated: 'LogolyはPornhub、YouTube、iQIYI、Youku、Picasとは一切関係ありません。',
   source: 'ソースコード',
   notFoundTitle: 'ページが見つかりません',
   backHome: 'ホームに戻る',
@@ -231,6 +231,47 @@ const ja: Messages = {
       opts: {
         lay: ['レイアウト', { h: '横並び', v: '縦並び' }],
         side: ['ブロックの位置', { last: '後半', first: '前半' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube風',
+      opts: {
+        lay: ['レイアウト', { h: '横並び', v: '縦並び' }],
+        side: ['ブロックの位置', { last: '後半', first: '前半' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI風',
+      opts: {
+        gap: ['枠の開き', { side: '左右', corner: '対角', none: 'なし' }],
+      },
+    },
+    youku: {
+      name: 'Youku風',
+      opts: {
+        lay: ['レイアウト', { h: '横並び', v: '縦並び' }],
+      },
+    },
+    picas: {
+      name: 'Picas風',
+      opts: {
+        slant: ['正体またはイタリック', { it: 'イタリック', up: '正体' }],
+      },
+    },
+    play: {
+      name: '3色の再生ボタン',
+      opts: {
+        cut: ['形', { v: '縦に分割', h: '横に分割', step: '3つの矢印' }],
+        lay: ['レイアウト', { h: '横並び', v: '縦並び' }],
+        txt: ['名前', { yes: '表示', no: '再生ボタンだけ' }],
+      },
+    },
+    heart: {
+      name: '文字のハート',
+      opts: {
+        kind: ['文字', { tile: 'タイル付き', bare: '文字だけ' }],
+        n: ['文字の数', { 5: '少なめ', 7: '多め' }],
+        txt: ['名前', { no: 'ハートだけ', yes: '表示' }],
       },
     },
     block: {

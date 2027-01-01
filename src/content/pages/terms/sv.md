@@ -14,9 +14,9 @@ Logoly kontrollerar inte om ett namn eller en design redan används. Andra kan s
 
 Innan du använder en logotyp ska du kontrollera att den inte gör intrång i någon annans varumärke eller andra rättigheter. Du ansvarar för namnen du anger och för hur du använder logotyperna.
 
-## PornHub-stil
+## Stilar uppkallade efter varumärken
 
-En av stilarna efterliknar den välkända layouten med ett ord i ett färgat block. Logoly har ingen koppling till Pornhub och är varken sponsrat eller godkänt av Pornhub. Pornhubs namn och varumärken tillhör sin ägare. Använd stilen med dina egna ord och aldrig på ett sätt som antyder en koppling till Pornhub.
+Några stilar efterliknar det välkända utseendet på ett varumärkes logotyp och är uppkallade efter det: PornHub, YouTube, iQIYI, Youku och Picas. Logoly har ingen koppling till något av dem och är varken sponsrat eller godkänt av dem. Namnen och varumärkena tillhör sina ägare. Använd stilarna med dina egna ord och aldrig på ett sätt som antyder en koppling till dessa varumärken.
 
 ## Vad som inte är tillåtet
 

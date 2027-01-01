@@ -191,7 +191,7 @@ const no: Messages = {
     changesKept: 'Endringene dine blir på veggen. Trykk på hjertet for å lagre dem.',
   },
 
-  notAffiliated: 'Logoly har ingen tilknytning til Pornhub.',
+  notAffiliated: 'Logoly har ingen tilknytning til Pornhub, YouTube, iQIYI, Youku eller Picas.',
   source: 'Kildekode',
   notFoundTitle: 'Fant ikke siden',
   backHome: 'Gå til forsiden',
@@ -239,6 +239,50 @@ const no: Messages = {
       opts: {
         lay: ['Layout', { h: 'Side om side', v: 'Under hverandre' }],
         side: ['Plassering av blokken', { last: 'Siste halvdel', first: 'Første halvdel' }],
+      },
+    },
+    youtube: {
+      name: 'YouTube-stil',
+      opts: {
+        lay: ['Layout', { h: 'Side om side', v: 'Under hverandre' }],
+        side: ['Plassering av blokken', { last: 'Siste halvdel', first: 'Første halvdel' }],
+      },
+    },
+    iqiyi: {
+      name: 'iQIYI-stil',
+      opts: {
+        gap: [
+          'Åpning i rammen',
+          { side: 'Venstre og høyre', corner: 'To hjørner', none: 'Lukket' },
+        ],
+      },
+    },
+    youku: {
+      name: 'Youku-stil',
+      opts: {
+        lay: ['Layout', { h: 'Side om side', v: 'Under hverandre' }],
+      },
+    },
+    picas: {
+      name: 'Picas-stil',
+      opts: {
+        slant: ['Rett eller kursiv', { it: 'Kursiv', up: 'Rett' }],
+      },
+    },
+    play: {
+      name: 'Trefarget avspillingsknapp',
+      opts: {
+        cut: ['Form', { v: 'Loddrette snitt', h: 'Vannrette snitt', step: 'Tre piler' }],
+        lay: ['Layout', { h: 'Side om side', v: 'Under hverandre' }],
+        txt: ['Navn', { yes: 'Vis', no: 'Bare avspillingsknapp' }],
+      },
+    },
+    heart: {
+      name: 'Bokstavhjerte',
+      opts: {
+        kind: ['Bokstaver', { tile: 'På fliser', bare: 'Uten fliser' }],
+        n: ['Antall', { 5: 'Færre', 7: 'Flere' }],
+        txt: ['Navn', { no: 'Bare hjerte', yes: 'Vis' }],
       },
     },
     block: {
