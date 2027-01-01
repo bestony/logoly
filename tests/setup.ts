@@ -13,10 +13,11 @@ vi.stubGlobal('fetch', async (url: string) => {
 // jsdom 没有实现的浏览器功能
 window.scrollTo = () => {};
 window.IntersectionObserver = class {
-  constructor(private report: (entries: { isIntersecting: boolean }[]) => void) {}
-  observe() {
-    this.report([{ isIntersecting: true }]);
+  constructor(private report: (entries: { target: Element; isIntersecting: boolean }[]) => void) {}
+  observe(target: Element) {
+    this.report([{ target, isIntersecting: true }]);
   }
+  unobserve() {}
   disconnect() {}
 } as unknown as typeof IntersectionObserver;
 window.ResizeObserver = class {
