@@ -3,6 +3,7 @@ import { isDark } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
 import { fill } from '~/i18n/messages';
+import { countCard } from '~/lib/bench';
 import { useI18n } from '~/i18n/use-i18n';
 import { isSquare, specKey } from '~/lib/specs';
 import { useNearViewport } from '~/lib/use-near-viewport';
@@ -38,6 +39,7 @@ export const LogoCard = memo(function LogoCard({
   onAim,
   onToggleFavorite,
 }: Props) {
+  countCard();
   const { t } = useI18n();
   const [ref, near] = useNearViewport<HTMLDivElement>();
   const drawn = useDrawn(spec, near);

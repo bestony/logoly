@@ -1,6 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import { render } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
+import { countDraw } from '~/lib/bench';
 import { iconMarkup } from '~/lib/specs';
 
 export interface AsyncResult<T> {
@@ -37,7 +38,7 @@ export function useDrawing<T>(draw: () => Promise<T>): AsyncResult<T> {
 }
 
 export const useLogo = (spec: FullSpec) =>
-  useDrawing(useCallback(() => render(spec, spec.name, iconMarkup(spec.icon)), [spec]));
+  useDrawing(useCallback(() => (countDraw(), render(spec, spec.name, iconMarkup(spec.icon))), [spec]));
 
 interface MarkupProps {
   svg: string | undefined;
