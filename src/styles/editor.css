@@ -541,6 +541,32 @@ input[type="color"]::-webkit-color-swatch {
   margin: 0;
 }
 
+/* 自己填的宽和高，平分一行 */
+.row.size {
+  flex-wrap: nowrap;
+}
+
+.row.size label {
+  flex: 1;
+  min-width: 0;
+}
+
+.row.size input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+}
+
+.row.size input[aria-invalid="true"] {
+  border-color: light-dark(#c4261d, #ff8a80);
+}
+
+/* 几种格式排得进一行 */
+.formats .plain {
+  padding: 0 12px;
+}
+
 /* 网站图标的实际大小 */
 .icon-sizes {
   display: flex;

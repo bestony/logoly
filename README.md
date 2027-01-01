@@ -17,7 +17,7 @@ Type a name and see it as finished logos: in the PornHub style, and in 25 more.
 ## Features
 
 - generate logos like **PornHub**, side by side or stacked, and in 25 other styles
-- download your own logo in PNG/SVG/PDF format, as website icons with a `favicon.ico`, or as a full set of files
+- download your own logo in PNG/GIF/SVG/PDF format, at a preset size or your own width and height, as website icons with a `favicon.ico`, or as a full set of files
 - customize the font: 1690 families from Google Fonts, in every weight and italic
 - customize the colors, icon, layout, letter case and spacing, with undo
 - see the logo in a navigation bar, in a browser tab, as an app icon and in one color
@@ -33,7 +33,7 @@ Logos are drawn in your browser, and the name is never uploaded. The text in eve
 2. type your name in the box
 3. click a logo you like, or choose a style from the menu first
 4. change the font, colors and layout as you like
-5. click **Download full set**, or **Single file** for one PNG, SVG, PDF or favicon
+5. click **Download full set**, or **Single file** for one PNG, GIF, SVG, PDF or favicon
 
 ## Changelog
 

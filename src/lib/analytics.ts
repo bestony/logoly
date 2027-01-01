@@ -117,6 +117,6 @@ function startClarity(consented: boolean) {
 }
 
 /** 只报文件格式。用户输入的名字和文件名都不发出去 */
-export function trackDownload(format: 'zip' | 'png' | 'svg' | 'pdf' | 'ico' | 'icons') {
+export function trackDownload(format: 'zip' | 'png' | 'gif' | 'svg' | 'pdf' | 'ico' | 'icons') {
   window.gtag?.('event', 'download', { format });
 }

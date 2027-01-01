@@ -127,7 +127,11 @@ const zh: Messages = {
   fontRetry: '字体没有加载成功。',
 
   // 导出
-  pngSize: 'PNG 尺寸',
+  exportSize: '尺寸',
+  customSize: '自定义',
+  width: '宽',
+  height: '高',
+  sizeRange: '宽和高要填 {min} 到 {max} 的整数。',
   withBackground: '带底色',
   square: '正方形',
   downloadKit: '下载整套',
@@ -137,6 +141,7 @@ const zh: Messages = {
   working: '处理中…',
   savedSvg: '已导出 SVG。',
   savedPng: '已导出 PNG。',
+  savedGif: '已导出 GIF。',
   savedPdf: '已导出 PDF。',
   savedIco: '已导出 favicon.ico。',
   savedIcons: '网站图标已保存，用法写在“说明.txt”里。',

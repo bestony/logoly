@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { clean, contrast, mark, STYLES } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
@@ -11,9 +11,13 @@ import {
   buildKit,
   download,
   drawForExport,
+  type ExportSize,
   fileName,
-  PNG_SIZES,
+  gifBlob,
+  pixelSize,
   pngBlob,
+  SIZE_LIMIT,
+  SIZES,
   svgBlob,
 } from '~/lib/export';
 import { pdfBlob } from '~/lib/pdf';
@@ -44,6 +48,18 @@ export function hasLowContrast({ style: id, p, o }: FullSpec) {
   );
 }
 
+const CUSTOM = 'custom';
+
+const inLimit = (length: number) => length >= SIZE_LIMIT.min && length <= SIZE_LIMIT.max;
+
+/** 填的宽或高。空着是 undefined，不能用的是 NaN。中文输入法打出来的全角数字也认 */
+function readLength(text: string) {
+  const digits = text.normalize('NFKC').trim();
+  if (!digits) return undefined;
+  const length = /^\d+$/.test(digits) ? Number(digits) : Number.NaN;
+  return inLimit(length) ? length : Number.NaN;
+}
+
 interface Props {
   spec: FullSpec;
   /** 名字不适合这种风格的原因，适合时是空串 */
@@ -54,14 +70,42 @@ export function ExportBar({ spec, problem }: Props) {
   const { t } = useI18n();
   // 手机上先收起单个文件，给上面的调节留地方
   const [showSingle, setShowSingle] = useState(() => window.innerWidth > 860);
-  const [size, setSize] = useState(1024);
+  const [preset, setPreset] = useState(1024);
+  const [custom, setCustom] = useState(false);
+  const [widthText, setWidthText] = useState(String(preset));
+  const [heightText, setHeightText] = useState('');
   const [background, setBackground] = useState(true);
   const [square, setSquare] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 设计一改，上次导出的结果就过时了
-  useEffect(() => setStatus(''), [spec]);
+  const hintId = useId();
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 设计或尺寸一改，上次导出的结果就过时了
+  useEffect(() => setStatus(''), [spec, custom, widthText, heightText]);
+
+  const disabled = Boolean(problem);
+  const width = readLength(widthText);
+  const height = readLength(heightText);
+  const fixed = custom && Boolean(width && height);
+  const size: ExportSize = custom ? { width, height } : preset;
+  const { value: shape } = useDrawing(
+    useCallback(
+      async () =>
+        disabled || !custom || fixed
+          ? undefined
+          : drawForExport(spec, { size: SIZE_LIMIT.max, background, square }),
+      [spec, disabled, custom, fixed, background, square],
+    ),
+  );
+  // 只填了一边时，另一边会是多少
+  const pixels = shape && !fixed && (width || height) ? pixelSize(shape, size) : undefined;
+  const wrongSize =
+    custom &&
+    (Number.isNaN(width) ||
+      Number.isNaN(height) ||
+      !(width || height) ||
+      (pixels && Math.max(pixels.width, pixels.height) > SIZE_LIMIT.max));
 
   const run = async (task: () => Promise<void>, done: string, failed = t.saveFailed) => {
     if (busy) return;
@@ -77,7 +121,8 @@ export function ExportBar({ spec, problem }: Props) {
       setBusy(false);
     }
   };
-  const draw = (length: number) => drawForExport(spec, { size: length, background, square });
+  const blocked = disabled || Boolean(wrongSize);
+  const draw = () => drawForExport(spec, { size, background, square });
 
   const saveKit = () =>
     run(async () => {
@@ -89,17 +134,22 @@ export function ExportBar({ spec, problem }: Props) {
     }, t.savedKit);
   const savePng = () =>
     run(async () => {
-      download(fileName(spec.name, 'png'), await pngBlob(await draw(size), size));
+      download(fileName(spec.name, 'png'), await pngBlob(await draw(), size));
       trackDownload('png');
     }, t.savedPng);
+  const saveGif = () =>
+    run(async () => {
+      download(fileName(spec.name, 'gif'), await gifBlob(await draw(), size));
+      trackDownload('gif');
+    }, t.savedGif);
   const saveSvg = () =>
     run(async () => {
-      download(fileName(spec.name, 'svg'), svgBlob((await draw(1024)).svg));
+      download(fileName(spec.name, 'svg'), svgBlob((await draw()).svg));
       trackDownload('svg');
     }, t.savedSvg);
   const savePdf = () =>
     run(async () => {
-      download(fileName(spec.name, 'pdf'), pdfBlob(await draw(1024)));
+      download(fileName(spec.name, 'pdf'), pdfBlob(await draw()));
       trackDownload('pdf');
     }, t.savedPdf);
   const saveIco = () =>
@@ -113,19 +163,20 @@ export function ExportBar({ spec, problem }: Props) {
       trackDownload('icons');
     }, t.savedIcons);
   const copySvg = () =>
-    run(async () => navigator.clipboard.writeText((await draw(1024)).svg), t.copied, t.copyFailed);
+    run(async () => navigator.clipboard.writeText((await draw()).svg), t.copied, t.copyFailed);
 
   const missing = [
     ...new Set([...clean(spec.name).bad, ...(spec.style === 'sub' ? clean(spec.sub).bad : [])]),
   ];
   const warning = problem
     ? fill(t.notFit, { name: spec.name, style: styleName(t, spec.style), why: problem })
-    : missing.length
-      ? fill(t.fontMissing, { chars: missing.join(' ') })
-      : hasLowContrast(spec)
-        ? t.lowContrast
-        : '';
-  const disabled = Boolean(problem);
+    : wrongSize
+      ? fill(t.sizeRange, SIZE_LIMIT)
+      : missing.length
+        ? fill(t.fontMissing, { chars: missing.join(' ') })
+        : hasLowContrast(spec)
+          ? t.lowContrast
+          : '';
   const { value: icon } = useDrawing(
     useCallback(
       async () => (disabled ? undefined : (await mark(spec, spec.name, iconMarkup(spec.icon))).svg),
@@ -153,10 +204,16 @@ export function ExportBar({ spec, problem }: Props) {
         <div className="row">
           <SelectBox
             className="inline"
-            label={t.pngSize}
-            value={String(size)}
-            items={PNG_SIZES.map((value) => ({ value: String(value), label: String(value) }))}
-            onChange={(value) => setSize(Number(value))}
+            label={t.exportSize}
+            value={custom ? CUSTOM : String(preset)}
+            items={[
+              ...SIZES.map((value) => ({ value: String(value), label: String(value) })),
+              { value: CUSTOM, label: t.customSize },
+            ]}
+            onChange={(value) => {
+              setCustom(value === CUSTOM);
+              if (value !== CUSTOM) setPreset(Number(value));
+            }}
           />
           <label>
             <input
@@ -169,23 +226,48 @@ export function ExportBar({ spec, problem }: Props) {
           <label>
             <input
               type="checkbox"
-              checked={square}
+              checked={square && !fixed}
+              disabled={fixed}
               onChange={(event) => setSquare(event.target.checked)}
             />
             <span>{t.square}</span>
           </label>
         </div>
-        <div className="row">
-          <button type="button" className="plain" disabled={disabled} onClick={savePng}>
+        {custom && (
+          <div className="row size">
+            <SizeInput
+              label={t.width}
+              value={widthText}
+              placeholder={pixels?.width}
+              hintId={hintId}
+              wrong={Number.isNaN(width)}
+              onChange={setWidthText}
+            />
+            <span aria-hidden="true">×</span>
+            <SizeInput
+              label={t.height}
+              value={heightText}
+              placeholder={pixels?.height}
+              hintId={hintId}
+              wrong={Number.isNaN(height)}
+              onChange={setHeightText}
+            />
+          </div>
+        )}
+        <div className="row formats">
+          <button type="button" className="plain" disabled={blocked} onClick={savePng}>
             PNG
           </button>
-          <button type="button" className="plain" disabled={disabled} onClick={saveSvg}>
+          <button type="button" className="plain" disabled={blocked} onClick={saveGif}>
+            GIF
+          </button>
+          <button type="button" className="plain" disabled={blocked} onClick={saveSvg}>
             SVG
           </button>
-          <button type="button" className="plain" disabled={disabled} onClick={savePdf}>
+          <button type="button" className="plain" disabled={blocked} onClick={savePdf}>
             PDF
           </button>
-          <button type="button" className="plain" disabled={disabled} onClick={copySvg}>
+          <button type="button" className="plain" disabled={blocked} onClick={copySvg}>
             {t.copySvg}
           </button>
         </div>
@@ -204,9 +286,36 @@ export function ExportBar({ spec, problem }: Props) {
           </button>
         </div>
       </div>
-      <p className="hint" role="status" data-clarity-mask="true">
+      <p id={hintId} className="hint" role="status" data-clarity-mask="true">
         {status || warning}
       </p>
     </div>
   );
 }
+
+interface SizeInputProps {
+  label: string;
+  value: string;
+  /** 空着时显示按比例算出来的数 */
+  placeholder?: number;
+  hintId: string;
+  wrong: boolean;
+  onChange: (value: string) => void;
+}
+
+const SizeInput = ({ label, value, placeholder, hintId, wrong, onChange }: SizeInputProps) => (
+  <label>
+    <span>{label}</span>
+    <input
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      dir="ltr"
+      value={value}
+      placeholder={placeholder === undefined ? undefined : String(placeholder)}
+      aria-invalid={wrong}
+      aria-describedby={hintId}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  </label>
+);

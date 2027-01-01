@@ -373,6 +373,60 @@ describe('微调', () => {
     expect(blob?.type).toBe('application/pdf');
   });
 
+  it('自己填宽和高，PNG、GIF、SVG 都按这个尺寸', async () => {
+    const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
+    const png = vi.spyOn(exporter, 'pngBlob').mockResolvedValue(new Blob(['png']));
+    const gif = vi.spyOn(exporter, 'gifBlob').mockResolvedValue(new Blob(['gif']));
+    window.gtag = vi.fn();
+    const dialog = await openFirst('word');
+    expect(within(dialog).queryByLabelText('宽')).toBeNull();
+    await choose('尺寸', '自定义');
+    await within(dialog).findByLabelText('宽');
+
+    // 先是原来的宽，高空着，显示按比例算出来的
+    const height = within(dialog).getByLabelText('高') as HTMLInputElement;
+    expect((within(dialog).getByLabelText('宽') as HTMLInputElement).value).toBe('1024');
+    await waitFor(() => expect(Number(height.placeholder)).toBeGreaterThan(16));
+    type('宽', '２００', dialog);
+    type('高', '200', dialog);
+    expect((within(dialog).getByLabelText('正方形') as HTMLInputElement).disabled).toBe(true);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'PNG' }));
+    await within(dialog).findByText('已导出 PNG。');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'GIF' }));
+    await within(dialog).findByText('已导出 GIF。');
+    for (const made of [png, gif]) {
+      expect(made.mock.lastCall?.[1]).toEqual({ width: 200, height: 200 });
+      expect(made.mock.lastCall?.[0].svg).toContain('width="200" height="200"');
+    }
+    expect(download.mock.lastCall?.[0]).toBe('Logoly-logo.gif');
+    expect(vi.mocked(window.gtag).mock.lastCall).toEqual(['event', 'download', { format: 'gif' }]);
+    delete window.gtag;
+  });
+
+  it('尺寸填得不对时说明范围，单个文件不能下载，整套不受影响', async () => {
+    const dialog = await openFirst('word');
+    await choose('尺寸', '自定义');
+    await within(dialog).findByLabelText('宽');
+    const button = (name: string) =>
+      within(dialog).getByRole('button', { name }) as HTMLButtonElement;
+    const problem = () => within(dialog).queryByText('宽和高要填 16 到 4096 的整数。');
+    for (const wrong of ['5000', '15', '1.5', 'abc', '']) {
+      type('宽', wrong, dialog);
+      expect(problem(), wrong).toBeTruthy();
+      for (const name of ['PNG', 'GIF', 'SVG', 'PDF', '复制 SVG']) {
+        expect(button(name).disabled, name).toBe(true);
+      }
+      expect(button('下载整套').disabled).toBe(false);
+    }
+    // 横着的 Logo 高 4096，宽就超出了；再把宽也填上就可以
+    type('高', '4096', dialog);
+    await waitFor(() => expect(problem()).toBeTruthy());
+    type('宽', '4096', dialog);
+    expect(problem()).toBeNull();
+    expect(button('PNG').disabled).toBe(false);
+  });
+
   it('下载 favicon.ico 和全部网站图标', async () => {
     const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
     vi.spyOn(exporter, 'buildFavicon').mockResolvedValue(new Blob(['ico']));

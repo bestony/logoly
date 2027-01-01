@@ -11,56 +11,98 @@ import {
 import type { ColorKey, FullSpec } from '~/engine/types';
 import { fontName, styleName } from '~/i18n/engine-labels';
 import { fill, type Messages } from '~/i18n/messages';
+import { gif } from './gif';
 import { colorKeys } from './palettes';
 import { pdfBlob } from './pdf';
 import { iconMarkup } from './specs';
 import { encodeText, ico, type PackedFile, zip } from './zip';
 
-export const PNG_SIZES = [512, 1024, 2048, 4096];
+export const SIZES = [512, 1024, 2048, 4096];
+/** 自己填的宽和高。4096 见方是 iPhone 上画布的上限 */
+export const SIZE_LIMIT = { min: 16, max: 4096 };
+
+/** 一个数是长边的像素；宽和高只给一个时，另一个按比例算 */
+export type ExportSize = number | { width?: number; height?: number };
 
 export interface ExportOptions {
-  size: number;
+  size: ExportSize;
   background: boolean;
   square: boolean;
 }
 
-export const drawForExport = (spec: FullSpec, { size, background, square }: ExportOptions) =>
-  render(spec, spec.name, iconMarkup(spec.icon), {
-    size,
-    bg: background,
-    square,
-    // 有底色或正方形时四周留白，否则只留一点边，避免贴着裁掉
-    pad: background || square ? 0.22 : 0.02,
-  });
+/** 这张图导出来的宽和高，单位是像素 */
+export function pixelSize({ w, h }: Pick<Drawing, 'w' | 'h'>, size: ExportSize) {
+  const { width, height } =
+    typeof size === 'number' ? (w < h ? { height: size } : { width: size }) : size;
+  const scale = width ? width / w : height ? height / h : 1;
+  return {
+    width: width || Math.max(1, Math.round(w * scale)),
+    height: height || Math.max(1, Math.round(h * scale)),
+  };
+}
+
+/** 宽和高都填了就是固定的画布，Logo 放在正中间 */
+export async function drawForExport(
+  spec: FullSpec,
+  { size, background, square }: ExportOptions,
+): Promise<Drawing> {
+  const { width, height } = typeof size === 'number' ? {} : size;
+  const fixed = Boolean(width && height);
+  const draw = (length?: number) =>
+    render(spec, spec.name, iconMarkup(spec.icon), {
+      size: length,
+      bg: background,
+      square,
+      ratio: width && height ? width / height : undefined,
+      // 有底色或正方形时四周留白，否则只留一点边，避免贴着裁掉
+      pad: background || (square && !fixed) ? 0.22 : 0.02,
+    });
+  if (typeof size === 'number') return draw(size);
+  const pixels = pixelSize(await draw(), size);
+  return draw(Math.max(pixels.width, pixels.height));
+}
 
 export const fileName = (name: string, extension: string, kind = 'logo') =>
   `${name.replace(/[\\/:*?"<>|\s]+/g, '-')}-${kind}.${extension}`;
 
 export const svgBlob = (svg: string) => new Blob([svg], { type: 'image/svg+xml' });
 
-/** size 是长边的像素 */
-export async function pngBlob({ svg, w, h }: Drawing, size: number): Promise<Blob> {
-  const url = URL.createObjectURL(svgBlob(svg));
+/** 画成像素。宽和高取整以后比例会差一点点，铺满画布，不在边上留出半透明的缝 */
+async function paint(drawing: Drawing, size: ExportSize) {
+  const url = URL.createObjectURL(
+    svgBlob(drawing.svg.replace('<svg ', '<svg preserveAspectRatio="none" ')),
+  );
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
-    const scale = size / Math.max(w, h);
+    const { width, height } = pixelSize(drawing, size);
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(w * scale));
-    canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.width = width;
+    canvas.height = height;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('canvas 2d context unavailable');
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return await new Promise((resolve, reject) =>
-      canvas.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('png encoding failed'))),
-        'image/png',
-      ),
-    );
+    context.drawImage(image, 0, 0, width, height);
+    return { canvas, context };
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+export async function pngBlob(drawing: Drawing, size: ExportSize): Promise<Blob> {
+  const { canvas } = await paint(drawing, size);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('png encoding failed'))),
+      'image/png',
+    ),
+  );
+}
+
+export async function gifBlob(drawing: Drawing, size: ExportSize): Promise<Blob> {
+  const { canvas, context } = await paint(drawing, size);
+  const { width, height } = canvas;
+  return gif(context.getImageData(0, 0, width, height).data, width, height);
 }
 
 export function download(name: string, blob: Blob) {
