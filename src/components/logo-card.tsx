@@ -1,48 +1,59 @@
-import { type CSSProperties, memo } from 'react';
+import { type CSSProperties, memo, useState } from 'react';
 import { isDark } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { styleName } from '~/i18n/engine-labels';
 import { fill } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
-import { isSquare } from '~/lib/specs';
+import { isSquare, specKey } from '~/lib/specs';
+import { useNearViewport } from '~/lib/use-near-viewport';
 import { Markup, useLogo } from './logo-svg';
 
-export const cardClass = (spec: FullSpec, ready: unknown) =>
-  ['card', isSquare(spec) && 'sq', !ready && 'wait'].filter(Boolean).join(' ');
+export const cardClass = (spec: FullSpec) => (isSquare(spec) ? 'card sq' : 'card');
 
 /** 卡片底色，和压在上面看得清的字色 */
 export const cardColors = ({ p }: FullSpec) =>
   ({ '--b': p.bg, '--f': isDark(p.bg) ? '#ffffff' : '#111113' }) as CSSProperties;
 
+/** 快滚到才画，画过的留着。滚远了或者墙藏起来时内容变了，等再滚到才重画；画出来一样的不重画 */
+function useDrawn(spec: FullSpec, near: boolean) {
+  const [drawn, setDrawn] = useState<FullSpec>();
+  if (near && drawn !== spec && !(drawn && specKey(drawn) === specKey(spec))) setDrawn(spec);
+  return drawn;
+}
+
 interface Props {
+  /** 内容没变时要传同一个对象，卡片才不用跟着更新 */
   spec: FullSpec;
-  /** 墙上第几张 */
-  index: number;
   favorite: boolean;
-  onOpen: (index: number) => void;
+  onOpen: (spec: FullSpec) => void;
+  /** 鼠标移上来，或者焦点到了，可能马上要打开 */
+  onAim: () => void;
   onToggleFavorite: (spec: FullSpec) => void;
 }
 
 export const LogoCard = memo(function LogoCard({
   spec,
-  index,
   favorite,
   onOpen,
+  onAim,
   onToggleFavorite,
 }: Props) {
   const { t } = useI18n();
-  const { value: drawing, failed } = useLogo(spec);
+  const [ref, near] = useNearViewport<HTMLDivElement>();
+  const drawn = useDrawn(spec, near);
   const label = styleName(t, spec.style);
   return (
-    <div className={cardClass(spec, drawing || failed)} style={cardColors(spec)}>
+    <div className={cardClass(spec)} style={cardColors(spec)} ref={ref}>
       <button
         type="button"
         className="open"
         data-logo={spec.id}
         aria-label={fill(t.openCard, { style: label })}
-        onClick={() => onOpen(index)}
+        onPointerEnter={onAim}
+        onFocus={onAim}
+        onClick={() => onOpen(spec)}
       >
-        {failed ? <span className="failed">{t.fontFailed}</span> : <Markup svg={drawing?.svg} />}
+        {drawn ? <Drawing spec={drawn} /> : <Markup svg={undefined} />}
       </button>
       <button
         type="button"
@@ -59,3 +70,9 @@ export const LogoCard = memo(function LogoCard({
     </div>
   );
 });
+
+function Drawing({ spec }: { spec: FullSpec }) {
+  const { t } = useI18n();
+  const { value: drawing, failed } = useLogo(spec);
+  return failed ? <span className="failed">{t.fontFailed}</span> : <Markup svg={drawing?.svg} />;
+}

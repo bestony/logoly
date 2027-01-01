@@ -79,7 +79,7 @@
 }
 
 /* 还没画好时的占位 */
-.card.wait .open::after {
+.open .art:empty::after {
   content: "";
   position: absolute;
   inset-inline-start: 33%;
