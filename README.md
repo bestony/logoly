@@ -61,10 +61,6 @@ Before you open a pull request, I suggest you read the [Contributing Guide](Cont
 5. check them with `npm run check`, `npm run typecheck` and `npm test`
 6. build with `npm run build`
 
-## Sponsors
-
-[<img src="https://postimg.aliavv.com/picgo/20190331211014.png" height="40" alt="LeanCloud">](http://www.leancloud.app/)
-
 ## LICENSE
 
 [WTFPL 2](LICENSE) for the code. The fonts in this repository keep their own [SIL Open Font License 1.1](public/fonts/licenses). Fonts loaded from Google are under the OFL, Apache 2.0 or Ubuntu Font Licence. The icons come from Lucide, under the [ISC license](src/engine/lucide-LICENSE.txt).
