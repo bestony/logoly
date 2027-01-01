@@ -77,12 +77,25 @@ describe('首页', () => {
   });
 
   it('旧网址都跳到首页', () => {
+    expect(vercel.trailingSlash).toBe(false);
+    expect(vercel.redirects.every((r) => r.permanent === true)).toBe(true);
     const targets = Object.fromEntries(vercel.redirects.map((r) => [r.source, r.destination]));
     expect(targets).toEqual({
       '/onlyfans{/}?': '/',
       '/make{/}?': '/',
       '/zh/make{/}?': '/zh',
       '/vertical-ph{/}?': '/pornhub/make?layout=stacked',
+      '/tiktok{/}?': '/',
+      '/twitch{/}?': '/',
+      '/youtube{/}?': '/',
+      '/netflix{/}?': '/',
+      '/instagram{/}?': '/',
+      '/spotify{/}?': '/',
+      '/whatsapp{/}?': '/',
+      '/twitter{/}?': '/',
+      '/xiaohongshu{/}?': '/',
+      '/snapchat{/}?': '/',
+      '/discord{/}?': '/',
     });
   });
 
