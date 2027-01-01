@@ -12,6 +12,7 @@
   --soft: light-dark(#5b5b63, #b2b2ba);
   --line: light-dark(#d9d9de, #3a3a40);
   --fill: light-dark(#f1f1f3, #212125);
+  --bad: light-dark(#b3261e, #ff9b90);
   --hot: #ffd60a;
   --on-hot: #111113;
   --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC";

@@ -58,3 +58,10 @@ export function palettesFor(style: StyleDef) {
 export const colorKeys = (style: StyleDef) => [
   ...new Set(['bg', ...style.keys.split(',')] as ColorKey[]),
 ];
+
+/** 人填的色号换成 #rrggbb。#F90、ff9900、全角的都认，不是色号时没有 */
+export function parseColor(text: string): string | undefined {
+  const code = text.normalize('NFKC').trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(code)) return `#${code}`;
+  return /^[0-9a-f]{3}$/.test(code) ? `#${code.replace(/./g, '$&$&')}` : undefined;
+}

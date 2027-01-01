@@ -48,6 +48,10 @@ export interface Spec {
   cs?: LetterCase;
   track?: number;
   split?: number;
+  /** 前后两段（或名字和副标题）的字号倍数，没有就是一样大 */
+  sz?: [number, number];
+  /** 文字怎么翻：左右、上下、倒转 180 度 */
+  flip?: 'h' | 'v' | 'r';
   /** 小图标里放几个字 */
   mk?: string;
   name?: string;

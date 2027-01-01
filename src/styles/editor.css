@@ -427,21 +427,71 @@
 }
 
 .colors {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-items: start;
   gap: 12px;
   margin-top: 10px;
 }
 
-.colors label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* 取色器，旁边是名字和色号 */
+.color {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: end;
+  gap: 4px 8px;
 }
 
-.colors span {
+.color label {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.color .code {
+  height: 44px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.color [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.color p {
+  grid-column: 1 / -1;
   margin: 0;
+  font-size: 14px;
+  color: var(--bad);
+}
+
+.colors .swap {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* 两段的字号：名字、滑块、百分比各一列 */
+.sizes {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) 3em;
+  gap: 4px 12px;
+}
+
+.sizes label {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.sizes span {
+  margin: 0;
+}
+
+.sizes small {
+  text-align: end;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 input[type="color"] {

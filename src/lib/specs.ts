@@ -105,6 +105,8 @@ export function specKey(spec: FullSpec): string {
     spec.cs,
     spec.track,
     spec.split,
+    spec.sz,
+    spec.flip,
     spec.mk,
     spec.style === 'sub' ? spec.sub : '',
     spec.name,

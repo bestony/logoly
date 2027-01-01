@@ -108,6 +108,8 @@ export function onGround<T extends Drawable>(spec: T, dark: boolean): T;
 export function contrast(a: string, b: string): number;
 /** 名字是否排成两行；null 表示这种风格没得选 */
 export function twoLines(spec: Drawable, name: string): boolean | null;
+/** 能分开调字号的两段：halves 是名字的前后两段或两行，sub 是名字和副标题；null 表示没有 */
+export function sizeParts(spec: Drawable, name: string): 'halves' | 'sub' | null;
 export function lineSplit(name: string): number;
 export function autoSplit(name: string): number;
 export function fontOf(spec: Pick<Spec, 'fl' | 'fc' | 'style'>, name: string): FontId;

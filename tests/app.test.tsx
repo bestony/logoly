@@ -351,6 +351,85 @@ describe('微调', () => {
     expect(within(dialog).getByText(/两种颜色太接近/)).toBeTruthy();
   });
 
+  it('直接填色号，写得不对就说明，取色器跟着变', async () => {
+    const dialog = await openFirst('word');
+    const code = within(dialog).getByLabelText('文字色号') as HTMLInputElement;
+    const swatch = within(dialog).getByLabelText('文字') as HTMLInputElement;
+    const before = swatch.value;
+    expect(code.value).toBe(before.toUpperCase());
+
+    // 打到三位时先不换，打满六位马上换
+    type('文字色号', '#1a2', dialog);
+    expect(swatch.value).toBe(before);
+    type('文字色号', '1a2b3c', dialog);
+    expect(swatch.value).toBe('#1a2b3c');
+    fireEvent.blur(code);
+    expect(code.value).toBe('#1A2B3C');
+
+    type('文字色号', '#f90', dialog);
+    fireEvent.keyDown(code, { key: 'Enter' });
+    expect(swatch.value).toBe('#ff9900');
+    expect(code.value).toBe('#FF9900');
+
+    type('文字色号', '#ff99', dialog);
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    fireEvent.blur(code);
+    expect(within(dialog).getByRole('alert').textContent).toContain('#FF9900');
+    expect(code.getAttribute('aria-invalid')).toBe('true');
+    expect(swatch.value).toBe('#ff9900');
+    type('文字色号', 'orange', dialog);
+    expect(within(dialog).getByRole('alert')).toBeTruthy();
+
+    // 从别处换了颜色，填错的就不要了
+    fireEvent.click(within(dialog).getByRole('button', { name: '底色和文字互换' }));
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    expect(code.value).toBe(swatch.value.toUpperCase());
+
+    type('文字色号', '', dialog);
+    fireEvent.blur(code);
+    expect(code.value).toBe(swatch.value.toUpperCase());
+  });
+
+  it('两段字号和翻转：进导出的文件，能撤销，收藏后刷新还在', async () => {
+    const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
+    download.mockClear();
+    const save = async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: 'SVG' }));
+      const count = download.mock.calls.length;
+      await waitFor(() => expect(download.mock.calls.length).toBeGreaterThan(count));
+      return download.mock.calls.at(-1)?.[1].text();
+    };
+    const dialog = await openFirst('pornhub');
+    const plain = await save();
+    type('后半段', '0.5', dialog);
+    const small = await save();
+    expect(small).not.toBe(plain);
+    fireEvent.click(within(dialog).getByRole('button', { name: '180°' }));
+    expect(await save()).not.toBe(small);
+    fireEvent.click(within(dialog).getByRole('button', { name: '收藏' }));
+    expect(stored().favs[0]).toMatchObject({ sz: [1, 0.5], flip: 'r' });
+
+    fireEvent.click(within(dialog).getByRole('button', { name: '撤销' }));
+    expect(await save()).toBe(small);
+    type('后半段', '1', dialog);
+    expect(await save()).toBe(plain);
+
+    const saved = stored();
+    cleanup();
+    resetGenerator();
+    await open('/zh?view=fav', saved);
+    await waitFor(() => expect(cards()).toHaveLength(1));
+    expect(generatorStore.state.favorites[0]).toMatchObject({ sz: [1, 0.5], flip: 'r' });
+  });
+
+  it('只有分成两段的才有字号，副标题也能单独调', async () => {
+    const dialog = await openFirst('word');
+    expect(within(dialog).queryByText('字号')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: '两行' }));
+    expect(within(dialog).getByText('字号')).toBeTruthy();
+    expect(within(dialog).getByLabelText('前半段')).toBeTruthy();
+  });
+
   it('下载 SVG', async () => {
     const download = vi.spyOn(exporter, 'download').mockImplementation(() => {});
     const dialog = await openFirst('icon');

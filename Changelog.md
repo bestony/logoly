@@ -6,6 +6,7 @@
 - Redirected the old addresses `/onlyfans` to the home page and `/vertical-ph` to the stacked PornHub style.
 - Added a logo engine with 26 styles for names in Latin, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew and Thai.
 - Added an editor with undo, and downloads as SVG, PDF, PNG or a full set of files. PDFs are vector, with the text as paths.
+- The two halves of a name, its two lines, or the name and the tagline can have their own font size. Text can be flipped or turned upside down, and colors can be typed as a code such as `#FF9900`.
 - Website icons can be downloaded on their own: a `favicon.ico` with 16, 32 and 48 pixel images, or a zip with the `.ico`, SVG, PNG and home screen icons, a web manifest and the lines for `<head>`. The full set holds the same files.
 - Single files can be a GIF too, still and with up to 256 colors, and take any width and height from 16 to 4096 pixels. With only one of the two, the other follows the proportions.
 - The home page opens straight on the logo wall. Pages carry titles and labels only, without descriptive text.
