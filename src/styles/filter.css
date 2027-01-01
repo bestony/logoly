@@ -85,6 +85,7 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
+  padding-inline: 2px;
   hyphens: auto;
   overflow-wrap: anywhere;
   text-wrap: balance;
