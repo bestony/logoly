@@ -3,7 +3,7 @@
 .style-filter {
   display: flex;
   gap: 6px;
-  padding-block: 14px 10px;
+  padding-block: 18px 12px;
 }
 
 .style-row {
@@ -209,7 +209,7 @@
 }
 
 .styles .search-found {
-  height: 660px;
+  height: 740px;
 }
 
 .styles section + section {
@@ -218,9 +218,8 @@
 
 .styles h3 {
   margin: 0 0 10px;
-  color: var(--soft);
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .style-grid {
