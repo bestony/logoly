@@ -31,7 +31,7 @@ export const LogoCard = memo(function LogoCard({
   onToggleFavorite,
 }: Props) {
   const { t } = useI18n();
-  const { value: drawing, failed } = useLogo(spec);
+  const { value: drawing, failed, ref } = useLogo(spec);
   const label = styleName(t, spec.style);
   return (
     <div className={cardClass(spec, drawing || failed)} style={cardColors(spec)}>
@@ -42,7 +42,7 @@ export const LogoCard = memo(function LogoCard({
         aria-label={fill(t.openCard, { style: label })}
         onClick={() => onOpen(index)}
       >
-        {failed ? <span className="failed">{t.fontFailed}</span> : <Markup svg={drawing?.svg} />}
+        {failed ? <span className="failed">{t.fontFailed}</span> : <Markup ref={ref} svg={drawing?.svg} />}
       </button>
       <button
         type="button"
