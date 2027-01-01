@@ -61,10 +61,6 @@ Before you open a pull request, I suggest you read the [Contributing Guide](Cont
 5. check them with `npm run check`, `npm run typecheck` and `npm test`
 6. build with `npm run build`
 
-## Related Project
-
-- [Logoly.pro MiniProgram](https://github.com/GHLandy/logoly-pro)
-
 ## Sponsors
 
 [<img src="https://postimg.aliavv.com/picgo/20190331211014.png" height="40" alt="LeanCloud">](http://www.leancloud.app/)
