@@ -19,7 +19,6 @@ import {
   ital,
   library,
   libraryFor,
-  render,
   STYLES,
   slant,
   weightId,
@@ -30,6 +29,7 @@ import { fontName } from '~/i18n/engine-labels';
 import { languageOf } from '~/i18n/locales';
 import { fillPlural, type Messages } from '~/i18n/messages';
 import { useI18n } from '~/i18n/use-i18n';
+import { draw } from '~/lib/draw';
 import { useDebounced } from '~/lib/use-debounced';
 import { Markup, useDrawing } from '../logo-svg';
 import { Caret, Check, SelectBox } from '../select-box';
@@ -430,22 +430,24 @@ function FontSample({ id, name, settle = 0 }: FontSampleProps) {
     const timer = setTimeout(() => setReady(true), settle);
     return () => clearTimeout(timer);
   }, [ready, settle]);
-  const draw = useCallback(
-    async () =>
-      ready
-        ? render(
-            {
-              style: 'word',
-              fl: id,
-              fc: id,
-              p: { fg: '#000000', bg: '#ffffff' },
-              o: { ln: '1' },
-            },
-            name,
-          )
-        : undefined,
-    [ready, id, name],
+  const { value } = useDrawing(
+    useCallback(
+      async (queue) =>
+        ready
+          ? draw(
+              {
+                style: 'word',
+                fl: id,
+                fc: id,
+                p: { fg: '#000000', bg: '#ffffff' },
+                o: { ln: '1' },
+                name,
+              },
+              queue,
+            )
+          : undefined,
+      [ready, id, name],
+    ),
   );
-  const { value } = useDrawing(draw);
   return <Markup className="font-sample" svg={value?.svg} />;
 }

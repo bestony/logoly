@@ -24,7 +24,7 @@ src/
   engine/      the logo engine: name and options in, SVG paths out. No React, no page code
   i18n/        languages. languages/ holds one file of interface text per language
   content/     texts in Markdown: pages/ (about, privacy, terms…) and styles/ (about one style)
-  lib/         generating designs, palettes, exporting files
+  lib/         generating designs, palettes, the queue that draws logos (draw.ts), exporting files
   stores/      name, favorites and generated designs, saved in localStorage
   components/  the pages and the editor. Selects, menus, windows and messages use Base UI
   routes/      TanStack Router files; {-$locale} is the optional language prefix
