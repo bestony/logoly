@@ -13,6 +13,7 @@
 - Added the whole Google Fonts library to the editor, with search, categories, weights and italics.
 - Added 28 languages, each with its own address.
 - Gave every style its own address, such as `/overlap/make`, and a page for a text about it.
+- Wrote the texts for the PornHub, pixel, text ring, code and initial badge styles in English and Chinese. Their `/make` pages have their own titles and link to the texts.
 - Added questions, about, contact, privacy, terms and license pages.
 - Languages are chosen in a window with a search field that also knows their English and Chinese names.
 - Selects, the font list, the header menu, the language window and messages use Base UI.

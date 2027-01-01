@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { styleName } from '~/i18n/engine-labels';
 import { fill } from '~/i18n/messages';
+import { stylePageText } from '~/i18n/style-pages';
 import { isStyle } from '~/lib/content';
 import { pageHead } from '~/lib/seo';
 
@@ -17,13 +18,15 @@ export const Route = createFileRoute('/{-$locale}/_wall/$style/make')({
   head: ({ match, params }) => {
     const { locale, t } = match.context;
     const style = styleName(t, params.style);
+    const own = stylePageText(locale, params.style);
     return pageHead({
       locale,
       path: `/${params.style}/make`,
-      title: `${fill(t.makeTitle, { style })} · Logoly`,
+      title: `${own?.title ?? fill(t.makeTitle, { style })} · Logoly`,
       // 很多人是搜着这种风格来的，它有自己的简介
       description:
-        params.style === 'pornhub' ? t.pornhubDescription : fill(t.makeDescription, { style }),
+        own?.description ??
+        (params.style === 'pornhub' ? t.pornhubDescription : fill(t.makeDescription, { style })),
     });
   },
 });

@@ -45,6 +45,10 @@
   columns: 200px;
 }
 
+.article > .main {
+  margin-bottom: 20px;
+}
+
 .samples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

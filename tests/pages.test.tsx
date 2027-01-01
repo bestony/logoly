@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOCALES, languageOf } from '~/i18n/locales';
+import { STYLES } from '~/engine/engine.js';
+import { LOCALES, languageOf, localePath } from '~/i18n/locales';
+import { stylePageText } from '~/i18n/style-pages';
+import { isStyle, loadStyleText, styleLocales } from '~/lib/content';
 import * as exporter from '~/lib/export';
 import { parseMarkdown } from '~/lib/markdown';
 import { pageHead } from '~/lib/seo';
@@ -72,6 +75,35 @@ describe('风格说明页', () => {
     ]);
     const other = pageHead({ ...page, locales: [...page.locales], locale: 'en' });
     expect(other.meta).toContainEqual({ name: 'robots', content: 'noindex' });
+  });
+
+  const written = LOCALES.flatMap((locale) =>
+    STYLES.filter(({ id }) => styleLocales(id).includes(locale)).map(({ id }) => ({ locale, id })),
+  );
+  it.each(written)('$locale 的 $id 有说明，制作页能点到，标题不重复', async ({ locale, id }) => {
+    const path = localePath(locale, `/${id}`);
+    await open(path);
+    expect(meta('robots')).toBeUndefined();
+    expect(canonical()).toBe(`https://www.logoly.pro${path}`);
+    expect(meta('description')?.length).toBeGreaterThan(40);
+    const heading = screen.getByRole('heading', { level: 1 }).textContent;
+    cleanup();
+    await open(`${path}/make`);
+    const own = stylePageText(locale, id);
+    expect(screen.getByRole('link', { name: own?.guide }).getAttribute('href')).toBe(path);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(own?.title);
+    expect(own?.title).not.toBe(heading);
+  });
+
+  it('说明里的站内链接都指向存在的页面', async () => {
+    for (const { locale, id } of written) {
+      const text = await loadStyleText(id, locale);
+      for (const [, href] of text.matchAll(/\]\((\/[^)]*)\)/g)) {
+        const [, style, make] = href.split('/');
+        expect(isStyle(style), `${locale} ${id} ${href}`).toBe(true);
+        if (!make) expect(styleLocales(style)).toContain(locale);
+      }
+    }
   });
 });
 

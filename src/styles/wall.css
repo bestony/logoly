@@ -166,6 +166,12 @@
   padding-block: 28px;
 }
 
+.guide {
+  margin: 0 auto;
+  padding-bottom: 28px;
+  text-align: center;
+}
+
 @media (max-width: 860px) {
   /* 名字和按钮一行，副标题和行业一行，让 Logo 早点露出来 */
   .form {

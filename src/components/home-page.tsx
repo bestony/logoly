@@ -7,6 +7,7 @@ import type { Spec } from '~/engine/types';
 import { fieldName, styleName, styleReason } from '~/i18n/engine-labels';
 import { languageOf, localeParam } from '~/i18n/locales';
 import { fill, fillPlural } from '~/i18n/messages';
+import { stylePageText } from '~/i18n/style-pages';
 import { useI18n } from '~/i18n/use-i18n';
 import { resolveSpec, specKey } from '~/lib/specs';
 import { useDebounced } from '~/lib/use-debounced';
@@ -80,6 +81,7 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
   const saved = useMemo(() => favoriteKeys(favorites, brief), [favorites, brief]);
 
   const params = { locale: localeParam(locale) };
+  const own = style ? stylePageText(locale, style) : undefined;
   const leaveFavorites = () => {
     if (!showingFavorites) return;
     navigate({ to: '/{-$locale}', params, search: {}, replace: true, resetScroll: false });
@@ -197,7 +199,11 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
       )}
       <main hidden={Boolean(showEditor)}>
         <div className="wrap">
-          <h1>{style ? fill(t.makeTitle, { style: styleName(t, style) }) : t.pageTitle}</h1>
+          <h1>
+            {style
+              ? (own?.title ?? fill(t.makeTitle, { style: styleName(t, style) }))
+              : t.pageTitle}
+          </h1>
           <div className="form">
             <label className="name">
               <span>{t.name}</span>
@@ -293,6 +299,17 @@ export function HomePage({ style, showingFavorites, stackedFirst, editing }: Pro
               {t.more}
             </button>
           </div>
+        )}
+        {style && own && (
+          <p className="guide wrap">
+            <Link
+              to="/{-$locale}/$style"
+              params={{ ...params, style }}
+              activeOptions={{ exact: true }}
+            >
+              {own.guide}
+            </Link>
+          </p>
         )}
       </main>
     </>
