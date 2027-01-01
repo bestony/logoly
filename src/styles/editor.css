@@ -444,6 +444,8 @@
 
 .color label {
   display: block;
+  margin-bottom: 4px;
+  line-height: 1.3;
   font-size: 14px;
   color: var(--soft);
 }

@@ -68,6 +68,8 @@ export function ColorField({ label, value, onChange }: Props) {
             const full = text.replace(/[^0-9a-f]/gi, '').length === 6;
             setDraft({ text, at: pasted || full ? apply(text) : value });
           }}
+          // 点进来就全选，直接打或粘贴就换掉
+          onFocus={(event) => event.target.select()}
           onBlur={finish}
           onKeyDown={(event) => {
             if (event.key === 'Enter') finish();

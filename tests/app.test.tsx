@@ -353,31 +353,31 @@ describe('微调', () => {
 
   it('直接填色号，写得不对就说明，取色器跟着变', async () => {
     const dialog = await openFirst('word');
-    const code = within(dialog).getByLabelText('文字色号') as HTMLInputElement;
+    const code = within(dialog).getByLabelText('文字，色号') as HTMLInputElement;
     const swatch = within(dialog).getByLabelText('文字') as HTMLInputElement;
     const before = swatch.value;
     expect(code.value).toBe(before.toUpperCase());
 
     // 打到三位时先不换，打满六位马上换
-    type('文字色号', '#1a2', dialog);
+    type('文字，色号', '#1a2', dialog);
     expect(swatch.value).toBe(before);
-    type('文字色号', '1a2b3c', dialog);
+    type('文字，色号', '1a2b3c', dialog);
     expect(swatch.value).toBe('#1a2b3c');
     fireEvent.blur(code);
     expect(code.value).toBe('#1A2B3C');
 
-    type('文字色号', '#f90', dialog);
+    type('文字，色号', '#f90', dialog);
     fireEvent.keyDown(code, { key: 'Enter' });
     expect(swatch.value).toBe('#ff9900');
     expect(code.value).toBe('#FF9900');
 
-    type('文字色号', '#ff99', dialog);
+    type('文字，色号', '#ff99', dialog);
     expect(within(dialog).queryByRole('alert')).toBeNull();
     fireEvent.blur(code);
     expect(within(dialog).getByRole('alert').textContent).toContain('#FF9900');
     expect(code.getAttribute('aria-invalid')).toBe('true');
     expect(swatch.value).toBe('#ff9900');
-    type('文字色号', 'orange', dialog);
+    type('文字，色号', 'orange', dialog);
     expect(within(dialog).getByRole('alert')).toBeTruthy();
 
     // 从别处换了颜色，填错的就不要了
@@ -385,7 +385,7 @@ describe('微调', () => {
     expect(within(dialog).queryByRole('alert')).toBeNull();
     expect(code.value).toBe(swatch.value.toUpperCase());
 
-    type('文字色号', '', dialog);
+    type('文字，色号', '', dialog);
     fireEvent.blur(code);
     expect(code.value).toBe(swatch.value.toUpperCase());
   });
