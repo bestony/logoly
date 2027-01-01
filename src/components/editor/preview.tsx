@@ -1,8 +1,9 @@
 import { createContext, type ReactNode, useCallback, useContext } from 'react';
-import { clean, isDark, mark, render } from '~/engine/engine.js';
+import { clean, isDark } from '~/engine/engine.js';
 import type { FullSpec } from '~/engine/types';
 import { useI18n } from '~/i18n/use-i18n';
-import { iconMarkup, isSquare } from '~/lib/specs';
+import { type DrawOptions, draw } from '~/lib/draw';
+import { isSquare } from '~/lib/specs';
 import { type AsyncResult, Markup, useDrawing } from '../logo-svg';
 
 const BLACK = '#000000';
@@ -20,12 +21,11 @@ interface Drawings {
  * 制作页每改一下，要画的都在这里。
  * 主图不能换色变成单色版：单色版另有一套黑白配色。黑版和白版只差最后填的颜色，画一次就够。
  */
-export async function drawForEditor(spec: FullSpec): Promise<Drawings> {
-  const icon = iconMarkup(spec.icon);
+export async function drawForEditor(spec: FullSpec, queue: DrawOptions = {}): Promise<Drawings> {
   const [logo, small, black] = await Promise.all([
-    render(spec, spec.name, icon),
-    mark(spec, spec.name, icon),
-    render(spec, spec.name, icon, { mono: BLACK }),
+    draw(spec, queue),
+    draw(spec, { ...queue, mark: true }),
+    draw(spec, { ...queue, mono: BLACK }),
   ]);
   return {
     logo: logo.svg,
@@ -52,7 +52,7 @@ interface EditorDrawingsProps {
 /** 预览和下载栏共用一份图。放在 context 里，图画好时只更新用到图的地方，不带着整个制作页再渲染一遍 */
 export function EditorDrawings({ spec, usable, children }: EditorDrawingsProps) {
   const drawings = useDrawing(
-    useCallback(async () => (usable ? drawForEditor(spec) : undefined), [spec, usable]),
+    useCallback(async (queue) => (usable ? drawForEditor(spec, queue) : undefined), [spec, usable]),
   );
   return <DrawingsContext value={drawings}>{children}</DrawingsContext>;
 }

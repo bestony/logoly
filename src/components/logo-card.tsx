@@ -73,6 +73,10 @@ export const LogoCard = memo(function LogoCard({
 
 function Drawing({ spec }: { spec: FullSpec }) {
   const { t } = useI18n();
-  const { value: drawing, failed } = useLogo(spec);
-  return failed ? <span className="failed">{t.fontFailed}</span> : <Markup svg={drawing?.svg} />;
+  const { value: drawing, failed, ref } = useLogo(spec);
+  return failed ? (
+    <span className="failed">{t.fontFailed}</span>
+  ) : (
+    <Markup ref={ref} svg={drawing?.svg} />
+  );
 }

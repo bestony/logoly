@@ -49,6 +49,7 @@ beforeEach(() => {
         );
         this.report([{ isIntersecting: false, target: element }]);
       }
+      unobserve() {}
       disconnect() {
         for (const element of this.elements) watched.delete(element);
       }
