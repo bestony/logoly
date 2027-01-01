@@ -1,0 +1,71 @@
+(() => {
+  if (!location.hash.startsWith('#measure')) return;
+  const where = location.hash;
+  const I = [], P = [];
+  let box;
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.interactionId) I.push([e.startTime, e.duration, e.name]); show(); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
+  const E = [], M = [], G = [];
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) E.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true });
+  let last = performance.now();
+  (function f() { const n = performance.now(); if (n - last > 34) G.push([last, n - last]); last = n; requestAnimationFrame(f); })();
+  const seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
+  new MutationObserver((rs) => {
+    const t = performance.now();
+    for (const r of rs) {
+      const list = r.type === 'attributes' ? [r.target] : [...r.addedNodes].flatMap((n) => n.nodeType === 1 ? (n.tagName === 'IMG' ? [n] : [...n.querySelectorAll('img')]) : []);
+      for (const n of list) { if (n.tagName === 'IMG' && n.closest('.wall')) M.push([t, seen(n)]); if (n.tagName === 'IMG' && n.closest('.big')) P.push(t); }
+    }
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = [];
+  box = document.createElement('pre');
+  box.id = 'measure';
+  box.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;background:#fff;color:#000;font:12px monospace;margin:0;padding:6px;border:1px solid';
+  function show() { if (box) box.textContent = [...out, 'real events since ready: ' + I.filter(([t]) => t > ready).map(([, d, n]) => n + ' ' + d).slice(-12).join(', ') + ' | max ' + Math.max(0, ...I.filter(([t]) => t > ready).map((x) => x[1]))].join('\n'); }
+  let ready = Infinity;
+  async function phase(name, act) {
+    const s = name === 'open' ? 0 : performance.now();
+    await act?.();
+    await wait(1500);
+    while (performance.now() - Math.max(s, M.at(-1)?.[0] ?? 0, E.at(-1)?.[0] ?? 0) < 1500) await wait(200);
+    const e = E.filter(([t]) => t >= s - 5), m = M.filter(([t]) => t >= s), g = G.filter(([t]) => t >= s - 20);
+    const sum = (a) => Math.round(a.reduce((n, v) => n + v, 0));
+    const top = Math.max(0, ...m.filter(([, v]) => v).map(([t]) => t)) - s;
+    out.push([name.padEnd(9), 'tasks', e.length, 'total', sum(e.map((x) => x[1])), 'longest', Math.round(Math.max(0, ...e.map((x) => x[1]))), 'over50', sum(e.map((x) => Math.max(0, x[1] - 50))), 'frame', Math.round(Math.max(0, ...g.map((x) => x[1]))), 'seen', Math.round(top), 'all', Math.round(Math.max(0, ...m.map(([t]) => t)) - s), 'imgs', m.length, 'preview', P.filter((t) => t >= s).length].join(' '));
+    show();
+  }
+  const input = () => document.querySelector('label.name input');
+  const set = (v) => { const el = input(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new InputEvent('input', { bubbles: true, data: v, inputType: 'insertText' })); };
+  const typing = (word) => async () => { for (let i = 1; i <= word.length; i++) { set(word.slice(0, i)); await wait(180); } };
+  addEventListener('load', async () => {
+    await wait(300);
+    document.body.append(box);
+    await phase('open');
+    await phase('rename', () => set('Harbor'));
+    await phase('back', () => set('Logoly'));
+    await phase('typing', typing('Lantern'));
+    await phase('heart', () => document.querySelectorAll('.card .fav')[2].click());
+    await phase('more', () => document.querySelector('.more button').click());
+    scrollTo(0, document.querySelector('.wall').offsetTop + 2500);
+    await wait(500);
+    await phase('renameLow', () => set('Meadow'));
+    const drag = async () => {
+      const el = document.querySelector('.editor input[type=range][aria-label="Letter spacing"]');
+      const put = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      for (let i = 0; i < 60; i++) { put.call(el, String(i / 200)); el.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(requestAnimationFrame); }
+    };
+    const edit = async (name) => {
+      scrollTo(0, 0);
+      await wait(600);
+      await phase(name + 'Open', () => document.querySelectorAll('.card .open')[1].click());
+      await phase(name + 'Drag', drag);
+      await phase(name + 'Back', () => document.querySelector('.editor .back').click());
+    };
+    await edit('en');
+    await phase('chinese', () => set('山野咖啡'));
+    await edit('zh');
+    ready = performance.now();
+    out.push('DONE ' + where + ' ' + document.querySelectorAll('.card').length + ' cards, cores ' + navigator.hardwareConcurrency + ', window ' + innerWidth + 'x' + innerHeight + ' ' + document.visibilityState);
+    show();
+  });
+})();

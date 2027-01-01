@@ -9,6 +9,7 @@ import { ADSENSE_ID } from '~/lib/ads';
 import { initConsent } from '~/stores/consent';
 import { restore } from '~/stores/generator';
 import appCss from '~/styles/app.css?url';
+import measure from '../measure.txt?raw';
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
@@ -47,6 +48,8 @@ function Root() {
         {/* 同名的 meta 在 head() 里只留得下一个，所以写在这里 */}
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113" />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: 只在预览里量，不上线 */}
+        <script dangerouslySetInnerHTML={{ __html: measure }} />
         <HeadContent />
       </head>
       <body className="google-anno-skip">

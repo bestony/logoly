@@ -64,7 +64,11 @@ function here(work: Work): Promise<unknown> {
   return ({ prepare, render, mark }[job] as Job)(...args);
 }
 
+/** 只在预览里量，不上线：地址带 #measure-page 就在页面里画 */
+const inPage = typeof location !== 'undefined' && location.hash === '#measure-page';
+
 function open() {
+  if (inPage) return null;
   if (typeof Worker === 'undefined') return null;
   try {
     const opened = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
